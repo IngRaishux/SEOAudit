@@ -1,4 +1,3 @@
-import { RiSearchLine } from '@remixicon/react';
 import { BRAND_NAME } from '@/lib/brand';
 
 type BrandLogoProps = {
@@ -9,13 +8,14 @@ type BrandLogoProps = {
 };
 
 /**
- * Logo de la marca: icono + nombre. La lupa es provisional hasta tener el SVG del cangrejo;
- * al cambiarla aquí cambian la cabecera y el pie a la vez.
+ * Logo de la marca: cangrejo en píxel (public/brand/seobab-logo.svg) + nombre.
+ * Al cambiar el SVG cambian la cabecera y el pie a la vez.
  */
-export function BrandLogo({ className = '', iconClassName = 'text-xl', compact = false }: BrandLogoProps) {
+export function BrandLogo({ className = '', iconClassName = 'size-7', compact = false }: BrandLogoProps) {
   return (
     <span className={`flex items-center gap-2 ${className}`}>
-      <RiSearchLine className={iconClassName} aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del propio sitio */}
+      <img src="/brand/seobab-logo.svg" alt="" aria-hidden="true" className={`shrink-0 ${iconClassName}`} />
       <span className={compact ? 'hidden sm:inline' : undefined}>{BRAND_NAME}</span>
     </span>
   );

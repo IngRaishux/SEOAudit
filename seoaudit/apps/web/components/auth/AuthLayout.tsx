@@ -24,7 +24,7 @@ export function AuthLayout({ lang, title, subtitle, children }: AuthLayoutProps)
     <main className="grid min-h-[calc(100vh-4rem)] bg-base-100 lg:grid-cols-2">
       <aside className="hidden lg:flex flex-col justify-center gap-10 bg-gradient-to-br from-base-200 to-base-100 px-12 xl:px-20 py-16 border-r border-base-300">
         <div>
-          <span className="badge badge-secondary gap-1 py-3 mb-4">
+          <span className="badge badge-primary gap-1 py-3 mb-4">
             <RiSparklingLine className="size-4" aria-hidden="true" />
             {hero.badge}
           </span>
