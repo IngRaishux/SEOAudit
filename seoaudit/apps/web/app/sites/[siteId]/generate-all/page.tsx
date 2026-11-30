@@ -249,7 +249,7 @@ function GenerateAllContent() {
 
   if (!jobId) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
+      <div className="min-h-screen bg-base-200 p-8">
         <div className="max-w-5xl mx-auto flex flex-col gap-4">
           <BackButton />
           <div className="alert alert-warning">
@@ -261,7 +261,7 @@ function GenerateAllContent() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black">
+    <div className="min-h-screen bg-base-200">
       <div className="max-w-5xl mx-auto p-4 lg:p-8 flex flex-col gap-6">
         <BackButton />
 
@@ -270,7 +270,7 @@ function GenerateAllContent() {
             {t('generateAll.resultsTitle')}
           </h1>
           {total > 0 && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            <p className="text-sm text-base-content/70 mt-1">
               {rows.length} / {total}
             </p>
           )}
@@ -305,10 +305,10 @@ function GenerateAllContent() {
               {visibleRows.map((row) => (
                 <div
                   key={row.suggestionId}
-                  className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-4 bg-white dark:bg-zinc-900 flex flex-col gap-3"
+                  className="border border-base-300 rounded-lg p-4 bg-base-100 flex flex-col gap-3"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-mono text-zinc-500 break-all">
+                    <p className="text-xs font-mono text-base-content/70 break-all">
                       {row.url}
                     </p>
                     {row.isDirty && (
@@ -352,7 +352,7 @@ function GenerateAllContent() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-base-content/70">
                     <ReadOnlyLang
                       label="en-US"
                       value={row.form.alternateLanguages.M['en-US']?.S}

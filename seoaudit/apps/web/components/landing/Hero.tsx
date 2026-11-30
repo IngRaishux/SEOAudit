@@ -13,7 +13,7 @@ export function Hero({ texts, lang, isAuthenticated }: SectionProps & { isAuthen
         <div className="flex-1 min-w-0 w-full text-center lg:text-left">
           {/* Envoltorio: la transición CSS de .badge sobre opacity chocaría con GSAP */}
           <div data-motion="hero">
-            <span className="badge badge-secondary gap-1 mb-4 py-3 h-auto whitespace-normal">
+            <span className="badge badge-primary gap-1 mb-4 py-3 h-auto whitespace-normal">
               <RiSparklingLine className="size-4" aria-hidden="true" />
               {texts.hero.badge}
             </span>
@@ -26,8 +26,15 @@ export function Hero({ texts, lang, isAuthenticated }: SectionProps & { isAuthen
           </div>
         </div>
 
-        <div className="flex-1 w-full min-w-0">
-          <div data-motion="hero" className="mockup-browser border border-base-300 bg-base-300 shadow-xl">
+        <div className="group relative flex-1 w-full min-w-0">
+          {/* Cangrejo delante del mockup, inclinado; al pasar el cursor se endereza un poco */}
+          <img
+            src="/brand/seobab-logo.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 -right-6 z-10 hidden size-48 -rotate-12 transition-transform duration-500 ease-out group-hover:-rotate-3 group-hover:scale-105 motion-reduce:transition-none sm:block"
+          />
+          <div data-motion="hero" className="relative mockup-browser border border-base-300 bg-base-300 shadow-xl">
             <div className="mockup-browser-toolbar">
               {/* daisyUI v4 fija la barra en 24rem: más ancha que un móvil de 360 px */}
               <div className="input truncate !w-auto max-w-sm flex-1 mx-2">{EXAMPLE_URL}</div>

@@ -25,7 +25,7 @@ export default async function RootLayout({
   const lang = await getRequestLanguage();
 
   return (
-    <html lang={lang} data-theme="cupcake" className="antialiased">
+    <html lang={lang} data-theme="cupcake-blue" className="antialiased">
       <body>
         <LanguageProvider initialLanguage={lang}>
           <SessionProvider>

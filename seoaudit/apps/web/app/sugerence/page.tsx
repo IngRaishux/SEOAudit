@@ -326,41 +326,44 @@ function SugerenciaContent() {
   };
 
   return (
-    <div className="flex flex-col flex-1 bg-zinc-50 font-sans p-8 gap-6 dark:bg-black">
+    <div className="flex flex-col flex-1 bg-base-200 font-sans p-8 gap-6">
       {/* Overlay de loading */}
     {loading && (
       <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-8 flex flex-col items-center gap-4 dark:bg-zinc-900">
-          <span className="loading loading-spinner loading-xl text-neutral"></span>
+        <div className="bg-base-100 rounded-lg p-8 flex flex-col items-center gap-4">
+          <span className="loading loading-spinner loading-xl text-primary"></span>
           <span className="skeleton skeleton-text p-2">Generando sugerencias...</span>
         </div>
       </div>
     )}
-      <BackButton />
+      {/* Pegado arriba al hacer scroll, para volver sin subir hasta la cabecera */}
+      <div className="sticky top-20 z-40 w-fit">
+        <BackButton />
+      </div>
       {/* Content */}
-      <div className="border border-zinc-300 rounded-lg p-4 bg-white">
-        <div className="text-xs uppercase tracking-wide text-zinc-500">
+      <div className="border border-base-300 rounded-lg p-4 bg-base-100">
+        <div className="text-xs uppercase tracking-wide text-base-content/70">
           Generando SEO para
         </div>
         <h1 className="text-xl font-bold mt-1 font-mono break-all">
           {mockPage.url}
         </h1>
-        <div className="flex gap-4 text-sm text-zinc-600 mt-2">
+        <div className="flex gap-4 text-sm text-base-content/70 mt-2">
           <span>Status: {mockPage.statusCode || '—'}</span>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800">
-        <div className="flex flex-wrap border-b border-zinc-200 dark:border-zinc-800">
+      <div className="bg-base-100 rounded-lg border border-base-300">
+        <div className="flex flex-wrap border-b border-base-300">
           {sugerenciaTabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as SugerenciaTabType)}
               className={`flex-1 md:flex-none px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-base-content/70 hover:text-base-content'
               }`}
             >
               <span className="mr-2">{tab.icon}</span>
@@ -376,7 +379,7 @@ function SugerenciaContent() {
             <div className="grid grid-cols-2 gap-4">
               {/* Columna izquierda: valor original */}
               <div className="flex flex-col gap-3">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-base-content/70">
                   Original (del crawl)
                 </h2>
 
@@ -388,7 +391,7 @@ function SugerenciaContent() {
 
               {/* Columna derecha: sugerencia editable */}
               <div className="flex flex-col gap-3">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-blue-600">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-primary">
                   Sugerencia (editable)
                 </h2>
 
@@ -428,8 +431,8 @@ function SugerenciaContent() {
                   }
                   hint={`${form.keywords.SS.length} keywords`}
                 />
-                <div className="border border-blue-300 rounded p-3">
-                  <h3 className="text-xs font-semibold text-blue-600 mb-2">
+                <div className="border border-primary/40 rounded p-3">
+                  <h3 className="text-xs font-semibold text-primary mb-2">
                     Lenguajes Alternos
                   </h3>
                   <EditableField
@@ -467,10 +470,10 @@ function SugerenciaContent() {
               {mockPage.metaTags && mockPage.metaTags.length > 0 ? (
                 <div className="space-y-3">
                   {mockPage.metaTags.map((tag, idx) => (
-                    <div key={idx} className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                    <div key={idx} className="p-4 rounded-lg bg-base-200 border border-base-300">
                       <div className="text-sm">
-                        <span className="font-mono font-medium text-zinc-900 dark:text-white">{tag.name}</span>
-                        <span className="text-zinc-600 dark:text-zinc-400 ml-2">
+                        <span className="font-mono font-medium text-base-content">{tag.name}</span>
+                        <span className="text-base-content/70 ml-2">
                           {tag.content}
                         </span>
                       </div>
@@ -479,7 +482,7 @@ function SugerenciaContent() {
                 </div>
               ) : (
                 <div className="p-8 text-center">
-                  <p className="text-zinc-600 dark:text-zinc-400">
+                  <p className="text-base-content/70">
                     Sin etiquetas meta disponibles para esta página.
                   </p>
                 </div>
