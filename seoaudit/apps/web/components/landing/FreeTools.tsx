@@ -1,6 +1,5 @@
-import { RiSearchEyeLine } from '@remixicon/react';
-import { FREE_LIMITS, freeToolsEnabled, turnstileSiteKey } from '@/lib/free/config';
-import { FreeAnalyzer } from './FreeAnalyzer';
+import { FREE_LIMITS } from '@/lib/free/config';
+import { FreeAnalyzerBlock } from './FreeAnalyzerBlock';
 import type { SectionProps } from './types';
 
 const fill = (template: string, values: Record<string, string | number>) =>
@@ -12,8 +11,6 @@ const fill = (template: string, values: Record<string, string | number>) =>
  */
 export function FreeTools({ texts, lang }: SectionProps) {
   const t = texts.freeTools;
-  const siteKey = turnstileSiteKey();
-  const enabled = freeToolsEnabled() && siteKey !== null;
 
   return (
     <section id="free-tools" className="px-4 py-20 scroll-mt-20">
@@ -26,30 +23,9 @@ export function FreeTools({ texts, lang }: SectionProps) {
           </p>
         </div>
 
-        <article data-motion="reveal" className="card bg-base-100 border border-base-300 shadow-sm">
-          <div className="card-body gap-6 p-4 sm:p-8 min-w-0">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-box bg-primary text-primary-content">
-                <RiSearchEyeLine className="size-6" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h3 className="card-title text-base-content flex-wrap">
-                  {t.analyzer.name}
-                  <span className="badge badge-accent">{t.analyzer.badge}</span>
-                </h3>
-                <p className="text-base-content/70 mt-1">{t.analyzer.desc}</p>
-              </div>
-            </div>
-
-            {enabled ? (
-              <FreeAnalyzer texts={t} lang={lang} siteKey={siteKey} />
-            ) : (
-              <div role="status" className="alert bg-base-200 border-base-300">
-                <span>{t.unavailable}</span>
-              </div>
-            )}
-          </div>
-        </article>
+        <div data-motion="reveal">
+          <FreeAnalyzerBlock lang={lang} />
+        </div>
       </div>
     </section>
   );

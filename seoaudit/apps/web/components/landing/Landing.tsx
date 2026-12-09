@@ -44,7 +44,7 @@ export async function Landing({ lang }: { lang: Language }) {
         <Faq {...section} />
         <FinalCta {...section} isAuthenticated={isAuthenticated} />
       </LandingMotion>
-      <Footer {...section} />
+      <Footer {...section} onLanding />
     </main>
   );
 }

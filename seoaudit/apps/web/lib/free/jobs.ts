@@ -2,7 +2,8 @@ import { crawlSite, NoSitemapError } from '@seo-optimizer/crawler';
 import { jobStore, type Job } from '@/lib/jobStore';
 import { settleCrawl } from '@/lib/repositories/freeUsageRepository';
 import { FREE_SESSION_TTL_MS } from './session';
-import type { FreePageSummary } from './types';
+import type { FreePageSummary, FreeSiteSummary } from './types';
+import { archiveKind } from './wordpress';
 
 /** Resumen por página que ve el visitante: sin HTML ni texto completo. */
 export function summarizePages(job: Job): FreePageSummary[] {
@@ -13,7 +14,17 @@ export function summarizePages(job: Job): FreePageSummary[] {
     description: page.description,
     h1: page.h1 ?? [],
     wordCount: page.wordCount,
+    canonical: page.canonical ?? null,
+    robots: page.robots ?? null,
+    archiveKind: archiveKind(page.url),
   }));
+}
+
+/** Resumen del sitio (WordPress, plugin SEO, sitemap y su fuente) del análisis terminado. */
+export function summarizeSite(job: Job): FreeSiteSummary | null {
+  const site = job.result?.site;
+  if (!site) return null;
+  return { sitemapUrl: site.sitemapUrl, sitemapSource: site.sitemapSource, wordpress: site.wordpress, seoPlugin: site.seoPlugin };
 }
 
 /**

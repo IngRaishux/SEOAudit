@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withContentCollections } from "@content-collections/next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@seo-optimizer/crawler", "@seo-optimizer/ui"],
@@ -13,4 +14,5 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+// Genera las colecciones de content/ (MDX) antes de compilar y las vigila en `next dev`
+export default withContentCollections(nextConfig);

@@ -6,8 +6,8 @@ import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiMagicLine, RiRefreshLi
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
 import { parseSiteInput } from '@/lib/free/input';
-import { pageIssues } from '@/lib/free/issues';
-import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSuggestion } from '@/lib/free/types';
+import { pageIssues, type PageIssue } from '@/lib/free/issues';
+import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSiteSummary, FreeSuggestion } from '@/lib/free/types';
 import type { Language } from '@/lib/i18n/ui';
 import type { HomeTexts } from './types';
 import { useTurnstile } from './useTurnstile';
@@ -48,6 +48,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   const [progress, setProgress] = useState({ processed: 0, total: 0 });
   const [siteUrl, setSiteUrl] = useState('');
   const [pages, setPages] = useState<FreePageSummary[]>([]);
+  const [site, setSite] = useState<FreeSiteSummary | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, SuggestionState>>({});
   const pendingUrl = useRef<string | null>(null);
@@ -114,6 +115,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
         }
         setSiteUrl(url);
         setPages([]);
+        setSite(null);
         setSelected(null);
         setSuggestions({});
         setProgress({ processed: 0, total: 0 });
@@ -150,6 +152,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
         setProgress({ processed: data.processed, total: data.total });
         if (data.status === 'completed') {
           setPages(data.pages ?? []);
+          setSite(data.site ?? null);
           setSelected(data.pages?.[0]?.url ?? null);
           setPhase('done');
           return;
@@ -219,7 +222,8 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   };
 
   const busy = phase === 'verifying' || phase === 'starting' || phase === 'crawling';
-  const issuesByUrl = useMemo(() => new Map(pages.map((page) => [page.url, pageIssues(page)])), [pages]);
+  const issuesByUrl = useMemo(() => new Map(pages.map((page) => [page.url, pageIssues(page, site)])), [pages, site]);
+  const presentIssues = useMemo(() => [...new Set([...issuesByUrl.values()].flat())], [issuesByUrl]);
   const pagesWithIssues = [...issuesByUrl.values()].filter((issues) => issues.length > 0).length;
   const selectedPage = pages.find((page) => page.url === selected) ?? null;
 
@@ -308,6 +312,8 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
             </button>
           </div>
 
+          {site && <SiteSummaryCard texts={texts} site={site} />}
+
           {pages.length === 0 ? (
             <div className="alert bg-base-200 border-base-300">{texts.results.empty}</div>
           ) : (
@@ -323,6 +329,8 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
             />
           )}
 
+          {presentIssues.length > 0 && <IssueLegend texts={texts} issues={presentIssues} />}
+
           {selectedPage && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               <div className="min-w-0">
@@ -334,6 +342,14 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
                   description={selectedPage.description ?? ''}
                   url={selectedPage.url}
                 />
+                <p className="mt-2 text-sm text-base-content/70 [overflow-wrap:anywhere]">
+                  <span className="font-semibold">{texts.site.canonical}:</span>{' '}
+                  {selectedPage.canonical ? (
+                    <span className="font-mono text-xs">{selectedPage.canonical}</span>
+                  ) : (
+                    texts.results.none
+                  )}
+                </p>
               </div>
               <SuggestionPanel
                 texts={texts}
@@ -390,10 +406,67 @@ function QuotaBar({ texts, quota, formatDate }: { texts: Texts; quota: FreeQuota
   );
 }
 
+/** Texto del problema con su detalle: destino de la canonical o tipo de archivo. */
+function issueText(texts: Texts, issue: PageIssue, page: FreePageSummary): string {
+  const label = texts.issueLabels[issue];
+  if ((issue === 'canonical-other-url' || issue === 'canonical-other-host') && page.canonical) {
+    return `${label}: ${issue === 'canonical-other-url' ? displayPath(page.canonical) : page.canonical}`;
+  }
+  if (issue === 'possible-archive-duplicate' && page.archiveKind) {
+    return `${label}: ${texts.archiveKinds[page.archiveKind]}`;
+  }
+  return label;
+}
+
+/** WordPress, plugin SEO y sitemap usado. Las líneas exclusivas de WordPress solo si se detectó. */
+function SiteSummaryCard({ texts, site }: { texts: Texts; site: FreeSiteSummary }) {
+  const t = texts.site;
+  return (
+    <section aria-label={t.title} className="rounded-box border border-base-300 bg-base-200/50 p-4">
+      <h5 className="font-semibold text-base-content mb-2">{t.title}</h5>
+      <dl className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-base-content/60">WordPress</dt>
+        <dd>
+          <span className={`badge badge-sm ${site.wordpress ? 'badge-info' : 'badge-ghost'}`}>
+            {site.wordpress ? t.wordpress : t.notWordpress}
+          </span>
+        </dd>
+        {site.wordpress && (
+          <>
+            <dt className="text-base-content/60">{t.plugin}</dt>
+            <dd>{site.seoPlugin ? t.sources[site.seoPlugin] : t.noPlugin}</dd>
+          </>
+        )}
+        <dt className="text-base-content/60">{t.sitemap}</dt>
+        <dd className="[overflow-wrap:anywhere]">
+          <a href={site.sitemapUrl} target="_blank" rel="noopener noreferrer" className="link link-hover font-mono text-xs">
+            {displayPath(site.sitemapUrl)}
+          </a>{' '}
+          <span className="text-base-content/60">({t.sources[site.sitemapSource]})</span>
+        </dd>
+      </dl>
+    </section>
+  );
+}
+
+/** Por qué importa cada problema que aparece en la tabla. */
+function IssueLegend({ texts, issues }: { texts: Texts; issues: PageIssue[] }) {
+  return (
+    <dl className="space-y-1 text-sm">
+      {issues.map((issue) => (
+        <div key={issue}>
+          <dt className="inline font-semibold text-base-content">{texts.issueLabels[issue]}: </dt>
+          <dd className="inline text-base-content/70">{texts.issueHelp[issue]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 interface ResultsTableProps {
   texts: Texts;
   pages: FreePageSummary[];
-  issuesByUrl: Map<string, ReturnType<typeof pageIssues>>;
+  issuesByUrl: Map<string, PageIssue[]>;
   selected: string | null;
   onSelect: (url: string) => void;
   suggestions: Record<string, SuggestionState>;
@@ -446,8 +519,12 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {issues.map((issue) => (
-                        <span key={issue} className="badge badge-sm badge-warning h-auto min-h-5 py-0.5 whitespace-normal text-left">
-                          {texts.issueLabels[issue]}
+                        <span
+                          key={issue}
+                          title={texts.issueHelp[issue]}
+                          className="badge badge-sm badge-warning h-auto min-h-5 py-0.5 whitespace-normal text-left [overflow-wrap:anywhere]"
+                        >
+                          {issueText(texts, issue, page)}
                         </span>
                       ))}
                     </div>
