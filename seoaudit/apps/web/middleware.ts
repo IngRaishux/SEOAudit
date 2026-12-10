@@ -4,7 +4,7 @@ import { getToken } from 'next-auth/jwt';
 import {
   LANDING_LANGUAGE_HEADER,
   LANGUAGE_COOKIE,
-  landingLanguageForPath,
+  routeLanguageForPath,
 } from '@/lib/i18n/language';
 import type { Language } from '@/lib/i18n/ui';
 
@@ -63,10 +63,11 @@ function continueRequest(request: NextRequest, landingLanguage: Language | null)
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const landingLanguage = landingLanguageForPath(pathname);
+  // Landings, blog y páginas de contenido fijan su idioma por la URL; la app usa la cookie
+  const landingLanguage = routeLanguageForPath(pathname);
 
+  // El idioma no decide la protección: una ruta protegida nunca se abre por fijar idioma
   const isPublicRoute =
-    landingLanguage !== null ||
     LANDING_ROUTES.includes(pathname) ||
     PUBLIC_ROUTES.some(route => pathname.startsWith(route));
 

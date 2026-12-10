@@ -1,6 +1,8 @@
 import pLimit from 'p-limit';
 import { discoverSitemap } from './sitemap/discover';
 import { parseSitemapEntries } from './sitemap/parse';
+import { classifySitemapSource, type SitemapSource } from './sitemap/source';
+import { summarizeSite, type SiteSummary } from './site/platform';
 import { mergeAlternates } from './crawler/alternates';
 import { extractPageSeo } from './crawler/extract';
 import type { PageSeo } from './crawler/parse';
@@ -33,7 +35,12 @@ export interface CrawlOptions {
 
 export interface CrawlResult {
   siteUrl: string;
+  /** URL final del sitemap usado (tras redirecciones). */
   sitemapUrl: string;
+  /** Quién genera ese sitemap: Yoast, Rank Math, WordPress nativo, robots.txt o ruta genérica. */
+  sitemapSource: SitemapSource;
+  /** Plataforma (WordPress), plugin SEO y sitemap, combinando páginas y sitemap sin peticiones extra. */
+  site: SiteSummary;
   /** URLs del sitemap (o el tope de maxUrls); puede ser mayor que pages.length si truncated. */
   total: number;
   /** URLs del sitemap antes de aplicar maxUrls (después del filtro de host); >= total. */
@@ -73,10 +80,19 @@ export async function crawlSite(
   // Se pide en paralelo al crawl; fetchLlmsTxt nunca lanza
   const llmsTxtPromise = fetchLlmsTxt(siteUrl, 10_000, fetchImpl);
 
-  const sitemapUrl = await discoverSitemap(siteUrl, { fetchImpl, accept });
-  if (!sitemapUrl) throw new NoSitemapError(siteUrl);
+  const discovered = await discoverSitemap(siteUrl, { fetchImpl, accept });
+  if (!discovered) throw new NoSitemapError(siteUrl);
+  const sitemapUrl = discovered.url;
 
-  let entries = await parseSitemapEntries(sitemapUrl, { fetchImpl, accept });
+  let rootXml: string | null = null;
+  let entries = await parseSitemapEntries(sitemapUrl, {
+    fetchImpl,
+    accept,
+    onXml: (url, xml) => {
+      if (url === sitemapUrl) rootXml = xml;
+    },
+  });
+  const sitemapSource = classifySitemapSource(sitemapUrl, discovered.origin, rootXml);
   if (accept) entries = entries.filter((entry) => accept(entry.loc));
   const sitemapTotal = entries.length;
   if (maxUrls) entries = entries.slice(0, maxUrls);
@@ -114,6 +130,8 @@ export async function crawlSite(
     return {
       siteUrl,
       sitemapUrl,
+      sitemapSource,
+      site: summarizeSite(sitemapUrl, sitemapSource, crawled),
       total,
       sitemapTotal,
       pages: crawled,
@@ -126,4 +144,6 @@ export async function crawlSite(
 }
 
 export type { PageSeo, LlmsTxtCapture };
+export type { SitemapSource } from './sitemap/source';
+export type { PlatformSignals, SeoPlugin, SiteSummary } from './site/platform';
 export type { JsonLdBlock, PageLink, PageImage, HreflangAlternate, HreflangSource } from './crawler/parse';

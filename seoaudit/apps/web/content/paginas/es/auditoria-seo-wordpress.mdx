@@ -1,0 +1,67 @@
+---
+title: 'Auditoría SEO para WordPress: Yoast, Rank Math y duplicados'
+navTitle: Auditoría SEO WordPress
+description: Audita gratis tu sitio WordPress. Detectamos Yoast SEO o Rank Math, encontramos tu sitemap, revisamos canonicals y marcamos archivos que duplican contenido.
+publishedAt: 2026-12-09
+---
+
+WordPress hace muy fácil publicar, pero también genera páginas que nadie pidió: archivos de categorías, etiquetas, autores, fechas y paginaciones que repiten el mismo contenido una y otra vez. Si además tu plugin SEO no está bien configurado, Google puede terminar indexando esas copias en lugar de tus páginas importantes.
+
+Esta **auditoría SEO para WordPress** revisa justo eso, gratis y sin instalar nada en tu sitio.
+
+## Qué detecta en un sitio WordPress
+
+### Si tu sitio usa WordPress y qué plugin SEO tiene
+
+La herramienta reconoce WordPress por las huellas públicas que deja en tus páginas: las rutas `/wp-content/` y `/wp-includes/`, la etiqueta generator o el enlace a su API. También identifica si usas **Yoast SEO** o **Rank Math** por las marcas que cada plugin escribe en el código y en el sitemap.
+
+Si no encuentra señales, te dice que no detectó WordPress, no que tu sitio no lo use: algunos plugins de caché borran esas huellas.
+
+### Tu sitemap, venga de donde venga
+
+Cada plugin publica el sitemap en un lugar distinto y muchas herramientas no lo encuentran. SEObab lo busca en:
+
+- `/sitemap_index.xml`, la ruta de **Yoast SEO** y **Rank Math**;
+- `/wp-sitemap.xml`, el **sitemap nativo de WordPress** desde la versión 5.5;
+- `/sitemap.xml`, siguiendo la redirección si tu sitio la tiene;
+- las líneas `Sitemap:` de tu `robots.txt`, aunque haya varias.
+
+En el resumen verás qué sitemap usó y quién lo genera.
+
+### Canonicals
+
+La etiqueta canonical le dice a Google cuál es la versión buena de cada página. En cada página revisamos si:
+
+- **no tiene canonical**, y Google decide solo qué versión indexar;
+- **apunta a otra URL** de tu sitio, y te mostramos cuál, para que confirmes que es intencional;
+- **apunta a otro dominio**, algo que suele pasar al migrar o al copiar plantillas, y que puede sacar la página de Google.
+
+### Páginas de archivo que duplican contenido
+
+En sitios WordPress marcamos como **posible duplicado** las páginas de archivo que Google puede indexar:
+
+- archivos de **categoría** (`/category/…`);
+- archivos de **etiqueta** (`/tag/…`);
+- archivos de **autor** (`/author/…`);
+- archivos por **fecha** (`/2026/`, `/2026/05/`);
+- **paginaciones** (`/page/2/`).
+
+Si una de esas páginas ya tiene `noindex` o su canonical apunta a otra URL, no la marcamos: ya le está diciendo a Google qué hacer. Por ahora reconocemos las rutas que WordPress usa por defecto; si cambiaste la base de tus categorías o etiquetas, esas páginas no se marcarán.
+
+## Cómo corregir lo que encuentres
+
+La mayoría de estos problemas se resuelven desde tu plugin SEO, sin tocar código:
+
+- **Archivos duplicados**: en Yoast SEO y en Rank Math puedes marcar con `noindex` las taxonomías, los archivos de autor y los de fecha que no aportan, y quitarlos del sitemap.
+- **Canonicals**: ambos plugins generan la canonical de cada página automáticamente. Si falta o apunta a otro dominio, revisa que el plugin esté activo y que la URL del sitio en **Ajustes > Generales** sea la correcta.
+- **Sitemap**: activa el sitemap de tu plugin o el nativo de WordPress y decláralo en tu `robots.txt`.
+
+## Lo que también revisa en cada página
+
+Además de lo específico de WordPress, la auditoría revisa en cada página el estado HTTP, el title, la meta description y el H1, y te enseña cómo se ve en Google. Te contamos todo lo que incluye y cuánto es gratis en la página de [auditoría SEO gratis](/auditoria-seo-gratis).
+
+## Audita tu WordPress ahora
+
+Escribe la URL de tu sitio WordPress. Puedes rastrear hasta <CupoRastreo /> páginas al día sin registrarte.
+
+<Analizador />

@@ -3,11 +3,20 @@ import {
   AI_CRAWLERS,
   PRIVATE_PATHS,
   buildLlmsTxt,
+  contentJsonLd,
+  publicRoutes,
   landingJsonLd,
   robotsConfig,
   serializeJsonLd,
   sitemapEntries,
 } from './publicSeo';
+import { publishedContent } from '@/lib/content/entries';
+import { FIXTURE_ENTRIES, entry } from '@/lib/content/fixtures';
+
+/** Lo que ve producción: el borrador del fixture queda fuera. */
+const PUBLISHED = publishedContent(FIXTURE_ENTRIES, { env: 'production' });
+/** Solo el contenido de la fase 1 (en español, sin traducciones). */
+const PHASE1 = PUBLISHED.filter((e) => e.lang === 'es').map((e) => ({ ...e, translation: undefined }));
 
 const BASE = 'https://seobab.com';
 
@@ -30,9 +39,21 @@ describe('robots', () => {
   });
 });
 
+describe('robots y contenido', () => {
+  it('ninguna regla Disallow cubre el blog ni el contenido publicado (comparación por prefijo, como robots.txt)', () => {
+    const rules = robotsConfig().rules as Array<{ disallow: string[] }>;
+    const paths = publicRoutes(PUBLISHED).map((r) => r.path).concat(['/blog', '/en/blog']);
+    for (const rule of rules) {
+      for (const path of paths) {
+        expect(rule.disallow.some((d) => path.startsWith(d)), path).toBe(false);
+      }
+    }
+  });
+});
+
 describe('sitemap', () => {
   it('lista las dos landings con alternativas es, en y x-default', () => {
-    const entries = sitemapEntries();
+    const entries = sitemapEntries([]);
     expect(entries.map((e) => e.url)).toEqual([`${BASE}/`, `${BASE}/en`]);
     for (const entry of entries) {
       expect(entry.alternates?.languages).toEqual({
@@ -44,9 +65,65 @@ describe('sitemap', () => {
   });
 });
 
+describe('sitemap con contenido', () => {
+  it('contiene las seis URLs de la fase 1 y el contenido solo en español no declara alternativas', () => {
+    const entries = sitemapEntries(PHASE1);
+    expect(entries.map((e) => e.url).sort()).toEqual(
+      [
+        `${BASE}/`,
+        `${BASE}/en`,
+        `${BASE}/auditoria-seo-gratis`,
+        `${BASE}/auditoria-seo-wordpress`,
+        `${BASE}/blog`,
+        `${BASE}/blog/cuanto-cuesta-auditoria-seo-mexico`,
+      ].sort()
+    );
+    for (const e of entries.filter((x) => !['/', '/en'].includes(new URL(x.url).pathname))) {
+      expect(e.alternates).toBeUndefined();
+    }
+  });
+
+  it('declara lastModified con la fecha de actualización o de publicación', () => {
+    const entries = sitemapEntries(PHASE1);
+    const article = entries.find((e) => e.url.endsWith('/cuanto-cuesta-auditoria-seo-mexico'));
+    expect(article?.lastModified).toBe('2026-12-08');
+    expect(entries.find((e) => e.url === `${BASE}/blog`)?.lastModified).toBe('2026-12-08');
+    expect(entries.find((e) => e.url.endsWith('/auditoria-seo-wordpress'))?.lastModified).toBe('2026-12-01');
+  });
+
+  it('sin artículos en inglés, /en/blog no aparece', () => {
+    expect(sitemapEntries(PHASE1).some((e) => e.url.endsWith('/en/blog'))).toBe(false);
+  });
+
+  it('un par traducido declara sus alternativas en ambas entradas', () => {
+    const entries = sitemapEntries(PUBLISHED);
+    const languages = {
+      es: `${BASE}/auditoria-seo-gratis`,
+      en: `${BASE}/en/free-seo-audit`,
+      'x-default': `${BASE}/auditoria-seo-gratis`,
+    };
+    expect(entries.find((e) => e.url === languages.es)?.alternates?.languages).toEqual(languages);
+    expect(entries.find((e) => e.url === languages.en)?.alternates?.languages).toEqual(languages);
+    expect(entries.some((e) => e.url.endsWith('/en/blog'))).toBe(true);
+  });
+
+  it('nunca incluye borradores en producción', () => {
+    expect(publicRoutes(PUBLISHED).some((r) => r.path.endsWith('/borrador'))).toBe(false);
+  });
+});
+
 describe('llms.txt', () => {
+  it('lista el contenido publicado con su URL canónica y descripción', () => {
+    const txt = buildLlmsTxt(PHASE1);
+    expect(txt).toContain('## Contenido / Content');
+    expect(txt).toContain(`(${BASE}/auditoria-seo-gratis): Descripción auditoria-seo-gratis`);
+    expect(txt).toContain(`(${BASE}/auditoria-seo-wordpress)`);
+    expect(txt).toContain(`(${BASE}/blog/cuanto-cuesta-auditoria-seo-mexico)`);
+    expect(txt.indexOf('## Contenido')).toBeLessThan(txt.indexOf('## Opcional'));
+  });
+
   it('es un solo documento con un H1 y un resumen en cada idioma', () => {
-    const txt = buildLlmsTxt();
+    const txt = buildLlmsTxt([]);
     expect(txt.startsWith('# SEObab\n')).toBe(true);
     expect(txt.match(/^# /gm)).toHaveLength(1);
     expect(txt).toMatch(/^> Rastrea tu sitio/m);
@@ -54,16 +131,49 @@ describe('llms.txt', () => {
   });
 
   it('enlaza las versiones en español e inglés con URL absoluta', () => {
-    const txt = buildLlmsTxt();
+    const txt = buildLlmsTxt([]);
     expect(txt).toContain(`](${BASE}/)`);
     expect(txt).toContain(`](${BASE}/en)`);
   });
 
   it('tiene secciones bilingües y no duplica el archivo por idioma', () => {
-    const txt = buildLlmsTxt();
+    const txt = buildLlmsTxt([]);
     expect(txt).toContain('## Páginas principales / Main pages');
     expect(txt).toContain('## Opcional / Optional');
     expect(txt.match(/^## /gm)).toHaveLength(2);
+  });
+});
+
+describe('JSON-LD del contenido', () => {
+  const graphOf = (data: Record<string, unknown>) => data['@graph'] as Array<Record<string, unknown>>;
+
+  it('artículo: Article con fechas, idioma y editor, más BreadcrumbList Inicio > Blog > artículo', () => {
+    const post = PHASE1.find((e) => e.kind === 'post')!;
+    const graph = graphOf(contentJsonLd(post));
+    const article = graph.find((n) => n['@type'] === 'Article')!;
+    expect(article).toMatchObject({
+      headline: post.title,
+      datePublished: '2026-12-05',
+      dateModified: '2026-12-08',
+      inLanguage: 'es',
+      publisher: { '@id': `${BASE}/#organization` },
+      author: { '@id': `${BASE}/#organization` },
+      isPartOf: { '@id': `${BASE}/#website` },
+    });
+    const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')!.itemListElement as Array<Record<string, unknown>>;
+    expect(crumbs.map((c) => c.name)).toEqual(['Inicio', 'Blog', post.title]);
+    expect(crumbs[2].item).toBe(`${BASE}/blog/cuanto-cuesta-auditoria-seo-mexico`);
+  });
+
+  it('página de contenido: WebPage enlazada a Organization y WebSite', () => {
+    const graph = graphOf(contentJsonLd(entry('page', 'es', 'auditoria-seo-gratis')));
+    expect(graph.map((n) => n['@type'])).toEqual(['Organization', 'WebSite', 'WebPage', 'BreadcrumbList']);
+    expect(graph[2]).toMatchObject({ url: `${BASE}/auditoria-seo-gratis`, isPartOf: { '@id': `${BASE}/#website` } });
+  });
+
+  it('autor con nombre: Person', () => {
+    const graph = graphOf(contentJsonLd(entry('post', 'es', 'x', { author: 'Ana López' })));
+    expect(graph.find((n) => n['@type'] === 'Article')?.author).toEqual({ '@type': 'Person', name: 'Ana López' });
   });
 });
 

@@ -25,6 +25,8 @@ export interface SitemapOptions {
   fetchImpl?: typeof fetch;
   /** Si se indica, los sitemaps hijos de un índice que no lo cumplan se omiten. */
   accept?: (url: string) => boolean;
+  /** Recibe el XML de cada sitemap descargado (el raíz primero): sirve para leer marcas sin pedirlo otra vez. */
+  onXml?: (url: string, xml: string) => void;
 }
 
 export async function parseSitemap(sitemapUrl: string): Promise<string[]> {
@@ -33,6 +35,7 @@ export async function parseSitemap(sitemapUrl: string): Promise<string[]> {
 
 export async function parseSitemapEntries(sitemapUrl: string, options: SitemapOptions = {}): Promise<SitemapEntry[]> {
   const xml = await fetchSitemapXml(sitemapUrl, options.fetchImpl ?? fetch);
+  options.onXml?.(sitemapUrl, xml);
   const doc = parser.parse(xml);
 
   if (doc.sitemapindex) {

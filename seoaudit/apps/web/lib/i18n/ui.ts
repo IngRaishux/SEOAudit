@@ -565,6 +565,23 @@ export const translations = {
     },
 
     // Landing
+    content: {
+      home: 'Inicio',
+      breadcrumb: 'Ruta de navegación',
+      publishedOn: 'Publicado el {{date}}',
+      updatedOn: 'Actualizado el {{date}}',
+      draftNotice: 'Borrador: esta página no se publica en producción ni se indexa. Solo es visible en desarrollo y en deploys de preview.',
+      blog: {
+        title: 'Blog de SEO y GEO',
+        description: 'Guías prácticas de SEO técnico, auditorías y visibilidad en buscadores con IA para negocios en México.',
+        readMore: 'Leer artículo',
+        empty: 'Todavía no hay artículos publicados.',
+      },
+      footer: {
+        resources: 'Recursos',
+        blog: 'Blog',
+      },
+    },
     home: {
       meta: {
         title: 'SEObab · Auditoría SEO y GEO con IA',
@@ -700,6 +717,46 @@ export const translations = {
           'description-length': 'Description fuera de 120–170 caracteres',
           'missing-h1': 'Sin H1',
           'multiple-h1': 'Varios H1',
+          'missing-canonical': 'Sin canonical',
+          'canonical-other-url': 'Canonical apunta a otra URL',
+          'canonical-other-host': 'Canonical a otro dominio',
+          'possible-archive-duplicate': 'Posible duplicado',
+        },
+        issueHelp: {
+          status: 'Google no indexa páginas que responden con error o redirección.',
+          'missing-title': 'El title es el titular azul en Google; sin él, Google inventa uno.',
+          'title-length': 'Un title muy corto desaprovecha espacio y uno largo se corta en los resultados.',
+          'missing-description': 'Sin description, Google toma un fragmento cualquiera de la página.',
+          'description-length': 'Fuera de 120–170 caracteres la description se corta o se queda corta.',
+          'missing-h1': 'El H1 le dice al buscador y al lector de qué trata la página.',
+          'multiple-h1': 'Varios H1 diluyen el tema principal de la página.',
+          'missing-canonical': 'Sin canonical, Google decide solo qué versión de la URL indexar (con o sin barra, con parámetros…).',
+          'canonical-other-url': 'Esta página le pide a Google que indexe otra URL en su lugar: comprueba que sea intencional.',
+          'canonical-other-host': 'La canonical apunta a otro dominio: Google puede dejar de indexar esta página.',
+          'possible-archive-duplicate': 'Los archivos de categoría, etiqueta, autor, fecha o paginación repiten contenido de otras páginas. Suele convenir marcarlos con noindex.',
+        },
+        archiveKinds: {
+          category: 'archivo de categoría',
+          tag: 'archivo de etiqueta',
+          author: 'archivo de autor',
+          date: 'archivo por fecha',
+          pagination: 'paginación',
+        },
+        site: {
+          title: 'Resumen del sitio',
+          wordpress: 'WordPress detectado',
+          notWordpress: 'WordPress no detectado',
+          plugin: 'Plugin SEO',
+          noPlugin: 'No se detectó un plugin SEO conocido',
+          sitemap: 'Sitemap',
+          canonical: 'Canonical',
+          sources: {
+            yoast: 'Yoast SEO',
+            'rank-math': 'Rank Math',
+            wordpress: 'WordPress nativo',
+            robots: 'declarado en robots.txt',
+            generic: 'ruta estándar',
+          },
         },
         suggestions: {
           generate: 'Sugerir con IA',
@@ -1378,6 +1435,23 @@ export const translations = {
     },
 
     // Landing
+    content: {
+      home: 'Home',
+      breadcrumb: 'Breadcrumb',
+      publishedOn: 'Published on {{date}}',
+      updatedOn: 'Updated on {{date}}',
+      draftNotice: 'Draft: this page is not published in production or indexed. It is only visible in development and preview deployments.',
+      blog: {
+        title: 'SEO and GEO blog',
+        description: 'Practical guides on technical SEO, audits and visibility in AI search engines.',
+        readMore: 'Read article',
+        empty: 'No articles published yet.',
+      },
+      footer: {
+        resources: 'Resources',
+        blog: 'Blog',
+      },
+    },
     home: {
       meta: {
         title: 'SEObab · AI-powered SEO and GEO audits',
@@ -1513,6 +1587,46 @@ export const translations = {
           'description-length': 'Description outside 120–170 characters',
           'missing-h1': 'Missing H1',
           'multiple-h1': 'Multiple H1s',
+          'missing-canonical': 'No canonical',
+          'canonical-other-url': 'Canonical points to another URL',
+          'canonical-other-host': 'Canonical to another domain',
+          'possible-archive-duplicate': 'Possible duplicate',
+        },
+        issueHelp: {
+          status: 'Google does not index pages that return an error or a redirect.',
+          'missing-title': 'The title is the blue headline in Google; without it, Google makes one up.',
+          'title-length': 'A very short title wastes space and a long one gets cut off in results.',
+          'missing-description': 'Without a description, Google picks any snippet from the page.',
+          'description-length': 'Outside 120–170 characters the description gets cut off or falls short.',
+          'missing-h1': 'The H1 tells search engines and readers what the page is about.',
+          'multiple-h1': 'Several H1s dilute the main topic of the page.',
+          'missing-canonical': 'Without a canonical, Google alone decides which version of the URL to index (trailing slash, parameters…).',
+          'canonical-other-url': 'This page asks Google to index another URL instead: check that it is intentional.',
+          'canonical-other-host': 'The canonical points to another domain: Google may stop indexing this page.',
+          'possible-archive-duplicate': 'Category, tag, author, date and pagination archives repeat content from other pages. Marking them noindex is usually best.',
+        },
+        archiveKinds: {
+          category: 'category archive',
+          tag: 'tag archive',
+          author: 'author archive',
+          date: 'date archive',
+          pagination: 'pagination',
+        },
+        site: {
+          title: 'Site summary',
+          wordpress: 'WordPress detected',
+          notWordpress: 'WordPress not detected',
+          plugin: 'SEO plugin',
+          noPlugin: 'No known SEO plugin detected',
+          sitemap: 'Sitemap',
+          canonical: 'Canonical',
+          sources: {
+            yoast: 'Yoast SEO',
+            'rank-math': 'Rank Math',
+            wordpress: 'native WordPress',
+            robots: 'declared in robots.txt',
+            generic: 'standard path',
+          },
         },
         suggestions: {
           generate: 'Suggest with AI',

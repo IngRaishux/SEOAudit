@@ -1,3 +1,4 @@
+import { PRIVATE_SEGMENTS } from '@/lib/seo/privatePaths';
 import type { Language } from './ui';
 
 // El idioma vive en una cookie para que el servidor renderice el mismo texto que el cliente
@@ -36,6 +37,24 @@ export function landingLanguageForPath(pathname: string): Language | null {
   if (pathname === '/') return 'es';
   if (pathname === '/en' || pathname === '/en/') return 'en';
   return null;
+}
+
+const PRIVATE_SEGMENT_SET = new Set(PRIVATE_SEGMENTS);
+
+/**
+ * Idioma que fija la URL en el sitio público (lo usa el middleware):
+ * - `/en` y todo lo que cuelga de `/en/` → en;
+ * - rutas de la aplicación (primer segmento en PRIVATE_PATHS) y archivos (`/robots.txt`) → null:
+ *   ahí manda la cookie, como siempre;
+ * - el resto (`/`, `/blog/*`, páginas de contenido) → es.
+ * Compara por segmento: `/sites` es de la app, `/sites-web-mexico` no.
+ */
+export function routeLanguageForPath(pathname: string): Language | null {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments[0] === 'en') return 'en';
+  if (segments.length > 0 && PRIVATE_SEGMENT_SET.has(segments[0])) return null;
+  if (segments.length > 0 && segments[segments.length - 1].includes('.')) return null;
+  return 'es';
 }
 
 export function landingPath(lang: Language): string {

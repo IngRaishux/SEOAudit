@@ -20,6 +20,9 @@ export interface FreeQuota {
   resetsAt: string;
 }
 
+/** Tipo de página de archivo de WordPress (bases por defecto), o null si no es un archivo. */
+export type ArchiveKind = 'category' | 'tag' | 'author' | 'date' | 'pagination';
+
 export interface FreePageSummary {
   url: string;
   statusCode: number;
@@ -27,6 +30,21 @@ export interface FreePageSummary {
   description: string | null;
   h1: string[];
   wordCount: number;
+  canonical: string | null;
+  /** Contenido de la meta robots, o null. */
+  robots: string | null;
+  archiveKind: ArchiveKind | null;
+}
+
+/** Fuente del sitemap usado: plugin SEO, WordPress nativo, robots.txt o ruta genérica. */
+export type FreeSitemapSource = 'yoast' | 'rank-math' | 'wordpress' | 'robots' | 'generic';
+
+/** Resumen del sitio analizado. `wordpress: false` significa "no detectado", no "no usa". */
+export interface FreeSiteSummary {
+  sitemapUrl: string;
+  sitemapSource: FreeSitemapSource;
+  wordpress: boolean;
+  seoPlugin: 'yoast' | 'rank-math' | null;
 }
 
 export interface FreeJobStatus {
@@ -35,6 +53,7 @@ export interface FreeJobStatus {
   total: number;
   error: FreeErrorCode | null;
   pages: FreePageSummary[] | null;
+  site: FreeSiteSummary | null;
   quota: FreeQuota;
 }
 

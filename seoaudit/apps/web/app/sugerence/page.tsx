@@ -57,6 +57,11 @@ interface PageData {
     wordCount: number;
   };
 
+/** Nombre del JSON exportado, con marca de tiempo. Fuera del componente: solo se llama al exportar. */
+function exportFileName(slug: string): string {
+  return `seo-${slug}-${Date.now()}.json`;
+}
+
 function SugerenciaContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
@@ -310,7 +315,7 @@ function SugerenciaContent() {
       const downloadUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = downloadUrl;
-      a.download = `seo-${suggestions.slug?.S || new URL(mockPage.url).hostname}-${Date.now()}.json`;
+      a.download = exportFileName(suggestions.slug?.S || new URL(mockPage.url).hostname);
       a.click();
       URL.revokeObjectURL(downloadUrl);
 

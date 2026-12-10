@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { setSelectedOrganization } from '@/app/actions';
@@ -87,12 +88,12 @@ export function OrganizationSelector({
             ))}
           </div>
           <div className="border-t border-zinc-200 dark:border-zinc-700 p-2">
-            <a
+            <Link
               href="/organizations"
               className="block w-full text-left px-3 py-2 rounded text-sm text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               + {t('dashboard.createNewSite')}
-            </a>
+            </Link>
           </div>
         </div>
       )}
