@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { RiSparklingLine } from '@remixicon/react';
 import { SERPPreview } from '@/components/SERPPreview';
 import { CtaButtons } from './CtaButtons';
@@ -28,8 +29,11 @@ export function Hero({ texts, lang, isAuthenticated }: SectionProps & { isAuthen
 
         <div className="group relative flex-1 w-full min-w-0">
           {/* Cangrejo delante del mockup, inclinado; al pasar el cursor se endereza un poco */}
-          <img
+          <Image
             src="/brand/seobab-logo.svg"
+            width={192}
+            height={192}
+            unoptimized
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 -right-6 z-10 hidden size-48 -rotate-12 transition-transform duration-500 ease-out group-hover:-rotate-3 group-hover:scale-105 motion-reduce:transition-none sm:block"
