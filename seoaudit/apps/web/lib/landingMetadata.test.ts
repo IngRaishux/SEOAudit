@@ -8,7 +8,7 @@ describe('landingMetadata', () => {
     const meta = landingMetadata('es');
     expect(meta.alternates?.canonical).toBe('/');
     expect(meta.alternates?.languages).toEqual(ALTERNATES);
-    expect(meta.title).toEqual({ absolute: 'SEObab · Auditoría SEO y GEO con IA' });
+    expect(meta.title).toEqual({ absolute: 'Auditoría SEO y GEO con IA para tu sitio web · SEObab' });
     expect(meta.description).toMatch(/^Rastrea tu sitio/);
     expect(meta.openGraph).toMatchObject({ siteName: 'SEObab', locale: 'es_MX', url: '/' });
   });
@@ -17,8 +17,8 @@ describe('landingMetadata', () => {
     const meta = landingMetadata('en');
     expect(meta.alternates?.canonical).toBe('/en');
     expect(meta.alternates?.languages).toEqual(ALTERNATES);
-    expect(meta.title).toEqual({ absolute: 'SEObab · AI-powered SEO and GEO audits' });
-    expect(meta.description).toMatch(/^Crawl your site/);
+    expect(meta.title).toEqual({ absolute: 'AI-Powered SEO and GEO Audit Tool for Websites · SEObab' });
+    expect(meta.description).toMatch(/^Crawl your website/);
     expect(meta.openGraph).toMatchObject({ siteName: 'SEObab', locale: 'en_US', url: '/en' });
   });
 });

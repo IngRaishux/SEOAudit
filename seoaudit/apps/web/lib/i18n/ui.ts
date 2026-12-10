@@ -584,8 +584,11 @@ export const translations = {
     },
     home: {
       meta: {
-        title: 'SEObab · Auditoría SEO y GEO con IA',
+        title: 'Auditoría SEO y GEO con IA para tu sitio web · SEObab',
         description:
+          'Rastrea tu sitio web, detecta errores técnicos y optimiza tu posicionamiento con IA. Prepara tus datos estructurados y llms.txt fácilmente. ¡Empieza hoy!',
+        /** Resumen factual sin llamada a la acción: llms.txt y JSON-LD de SoftwareApplication. */
+        summary:
           'Rastrea tu sitio, detecta problemas de SEO, genera sugerencias con IA y prepara tus datos estructurados y tu llms.txt para los buscadores con IA.',
       },
       hero: {
@@ -1454,8 +1457,11 @@ export const translations = {
     },
     home: {
       meta: {
-        title: 'SEObab · AI-powered SEO and GEO audits',
+        title: 'AI-Powered SEO and GEO Audit Tool for Websites · SEObab',
         description:
+          'Crawl your website, detect technical SEO issues, and get AI recommendations. Prepare structured data and llms.txt for AI search engines with ease. Try it now!',
+        /** Resumen factual sin llamada a la acción: llms.txt y JSON-LD de SoftwareApplication. */
+        summary:
           'Crawl your site, find SEO issues, get AI suggestions and prepare your structured data and llms.txt for AI search engines.',
       },
       hero: {
