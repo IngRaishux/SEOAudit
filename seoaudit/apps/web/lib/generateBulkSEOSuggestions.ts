@@ -1,6 +1,7 @@
 import { FinishReason, GoogleGenAI } from '@google/genai';
 import type { PageData, SEOSuggestion } from './generateSEOSuggestions';
-import { toDynamoSuggestion, slugFromUrl } from './dynamoSuggestion';
+import { finalizeSuggestion, parseAiProposal } from './suggestions/finalize';
+import { PROPOSAL_RULES, PROPOSAL_SHAPE, promptPageContext } from './suggestions/prompt';
 import { withModelFallback } from './ai/models';
 
 // Una respuesta grande (cientos de páginas) puede tardar varios minutos en generarse
@@ -37,15 +38,9 @@ export async function generateBulkSEOSuggestions(
 
   const genAI = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY });
 
-  const pagesForPrompt = pages.map((page) => ({
-    url: page.url,
-    slug: slugFromUrl(page.url),
-    title: page.title || '(sin título)',
-    description: page.description || '(sin descripción)',
-    wordCount: page.wordCount,
-  }));
+  const pagesForPrompt = pages.map(promptPageContext);
 
-  const prompt = `Eres un experto en SEO. Analiza las siguientes ${pages.length} páginas de un mismo sitio y genera sugerencias optimizadas para los meta tags de CADA UNA, en formato DynamoDB.
+  const prompt = `Eres un experto en SEO. Analiza las siguientes ${pages.length} páginas de un mismo sitio y propone meta tags optimizados para CADA UNA.
 
 Cuenta: ${accountName || 'default'}
 
@@ -53,32 +48,11 @@ Páginas:
 ${JSON.stringify(pagesForPrompt, null, 2)}
 
 Genera ÚNICAMENTE un array JSON válido (sin markdown, sin explicaciones, sin texto adicional) con exactamente ${pages.length} elementos, EN EL MISMO ORDEN que la lista de páginas de entrada. Cada elemento debe tener esta forma exacta:
-{
-  "slug": { "S": "..." },
-  "account": { "S": "" },
-  "canonicalUrl": { "S": "..." },
-  "description": { "S": "Descripción optimizada (150-165 caracteres)" },
-  "keywords": { "SS": ["palabra clave 1", "palabra clave 2", "palabra clave 3"] },
-  "alternateLanguages": {
-    "M": {
-      "en-US": { "S": "English version of the url add the '/en/' slug after canonical url" },
-      "es-MX": { "S": "Versión en español de la url manten la url canonica" },
-      "x-default": { "S": "Versión canonica de la url manten la url canonica" }
-    }
-  },
-  "title": { "S": "Título optimizado (50-65 caracteres)" }
-}
+${PROPOSAL_SHAPE}
 
 Requisitos (aplican a cada elemento):
-- El título debe ser descriptivo y contener palabras clave (50-65 caracteres)
-- La descripción debe invitar a hacer clic (150-165 caracteres)
-- Generar 3-5 palabras clave relevantes
-- Incluir versiones en inglés (en-US) y español mexicano (es-MX)
-- El x-default debe ser la versión en español
-- Asegurar que sean únicos y no genéricos entre páginas
-- Respetar los límites de caracteres
-- Incluye trailing slash en todas las url y en el slug
-- Los valores de "S" deben ser strings, los de "SS" deben ser arrays de strings
+${PROPOSAL_RULES}
+- Los títulos y descripciones no deben repetirse entre páginas
 - Devuelve el array completo, uno por cada página de entrada, sin omitir ninguna`;
 
   let result;
@@ -115,7 +89,7 @@ Requisitos (aplican a cada elemento):
     throw new Error('No response text from model');
   }
 
-  let parsed: SEOSuggestion[];
+  let parsed: unknown;
   try {
     const jsonMatch = responseText.match(/\[[\s\S]*\]/);
     parsed = JSON.parse(jsonMatch ? jsonMatch[0] : responseText);
@@ -130,17 +104,16 @@ Requisitos (aplican a cada elemento):
     );
   }
 
-  // El prompt exige el mismo orden que la entrada; se empareja por posición porque el
-  // modelo puede normalizar la url (trailing slash, http/https) al repetirla
+  // El prompt exige el mismo orden que la entrada; se empareja por posición
   return pages.map((page, index) => {
-    const item = parsed[index];
-    if (!item || !item.slug?.S || !item.title?.S || !item.description?.S) {
+    const proposal = parseAiProposal(parsed[index]);
+    if (!proposal) {
       throw new Error(`Missing or invalid suggestion for page: ${page.url}`);
     }
     return {
       pageId: page.pageId,
       url: page.url,
-      suggestion: toDynamoSuggestion(item),
+      suggestion: finalizeSuggestion(proposal, page),
     };
   });
 }

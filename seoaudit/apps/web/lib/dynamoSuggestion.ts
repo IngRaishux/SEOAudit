@@ -13,21 +13,24 @@ export function toDynamoSuggestion(item: SEOSuggestion): SEOSuggestion {
   };
 }
 
-// Extrae slug incluyendo patrones de idioma como /en/, /es-MX/, etc
+/**
+ * Slug para la clave DynamoDB, incluidos prefijos de idioma (/en/, /es-MX/). Solo lleva barra
+ * final si la URL la lleva: añadirla siempre apuntaba a una URL que redirige. La portada es /home/.
+ */
 export function slugFromUrl(url: string): string {
-  const urlParts = url.split('/').filter(Boolean);
-  let slug = '/home/';
-
-  if (urlParts.length > 0) {
-    const languagePattern = /^[a-z]{2}(-[a-zA-Z]{2})?$/;
-    const languageIndex = urlParts.findIndex(part => languagePattern.test(part));
-
-    if (languageIndex !== -1 && languageIndex < urlParts.length - 1) {
-      slug = '/' + urlParts.slice(languageIndex).join('/') + '/';
-    } else {
-      slug = '/' + urlParts[urlParts.length - 1] + '/';
-    }
+  let pathname: string;
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    pathname = url;
   }
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts.length === 0) return '/home/';
 
-  return slug;
+  const languagePattern = /^[a-z]{2}(-[a-zA-Z]{2})?$/;
+  const languageIndex = parts.findIndex((part) => languagePattern.test(part));
+  const segments =
+    languageIndex !== -1 && languageIndex < parts.length - 1 ? parts.slice(languageIndex) : [parts[parts.length - 1]];
+  const trailing = pathname.endsWith('/') ? '/' : '';
+  return `/${segments.join('/')}${trailing}`;
 }

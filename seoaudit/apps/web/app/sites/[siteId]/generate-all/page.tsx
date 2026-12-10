@@ -30,35 +30,22 @@ interface ResultRow {
 
 type EditableKey = 'slug' | 'title' | 'description' | 'canonicalUrl';
 
-// Mismo criterio que el prompt de generación: es-MX y x-default usan la canonical,
-// en-US agrega el segmento /en/ justo después del dominio.
-function englishUrlFromCanonical(canonical: string): string | null {
-  try {
-    const parsed = new URL(canonical);
-    const segments = parsed.pathname.split('/').filter(Boolean);
-    if (segments.length > 0 && /^[a-z]{2}(-[a-zA-Z]{2})?$/.test(segments[0])) {
-      segments.shift();
-    }
-    const path = ['en', ...segments].join('/');
-    return `${parsed.origin}/${path}/${parsed.search}${parsed.hash}`;
-  } catch {
-    return null;
-  }
-}
-
+/**
+ * Al editar la canonical, los idiomas que apuntaban a la canonical anterior (la propia página)
+ * la siguen. No se deduce ninguna otra versión: inventar /en/ apuntaba a páginas inexistentes.
+ */
 function syncAlternateLanguages(
   alternateLanguages: SEOSuggestion['alternateLanguages'],
+  previousCanonical: string,
   canonical: string
 ): SEOSuggestion['alternateLanguages'] {
-  const englishUrl = englishUrlFromCanonical(canonical);
-  return {
-    M: {
-      ...alternateLanguages.M,
-      'es-MX': { S: canonical },
-      'x-default': { S: canonical },
-      ...(englishUrl ? { 'en-US': { S: englishUrl } } : {}),
-    },
-  };
+  const languages = Object.fromEntries(
+    Object.entries(alternateLanguages.M).map(([code, value]) => [
+      code,
+      previousCanonical && value.S === previousCanonical ? { S: canonical } : value,
+    ])
+  ) as SEOSuggestion['alternateLanguages']['M'];
+  return { M: languages };
 }
 
 function GenerateAllContent() {
@@ -153,7 +140,7 @@ function GenerateAllContent() {
         if (row.suggestionId !== suggestionId) return row;
         const form = { ...row.form, [key]: { S: value } };
         if (key === 'canonicalUrl') {
-          form.alternateLanguages = syncAlternateLanguages(row.form.alternateLanguages, value);
+          form.alternateLanguages = syncAlternateLanguages(row.form.alternateLanguages, row.form.canonicalUrl.S, value);
         }
         return { ...row, form, isDirty: true };
       })

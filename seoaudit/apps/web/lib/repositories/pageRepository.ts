@@ -1,5 +1,6 @@
 import connectMongoose from '@/lib/db/mongoose';
 import Page from '@/lib/models/Page';
+import type { HreflangAlternate } from '@/lib/hreflang/review';
 
 export async function createPage(data: {
   siteId: string;
@@ -28,6 +29,21 @@ export async function createPage(data: {
 export async function createPages(pages: Parameters<typeof createPage>[0][]) {
   await connectMongoose();
   return Page.insertMany(pages);
+}
+
+/** Idioma, encabezados y hreflang de una página rastreada, para completar una sugerencia SEO. */
+export async function findCrawledPageFacts(siteId: string, url: string) {
+  await connectMongoose();
+  const page = (await Page.findOne({ siteId, url }).select('htmlLang headings alternates').lean()) as {
+    htmlLang?: string;
+    headings?: string[];
+    alternates?: HreflangAlternate[];
+  } | null;
+  return {
+    htmlLang: page?.htmlLang ?? null,
+    headings: page?.headings ?? [],
+    alternates: page?.alternates,
+  };
 }
 
 export async function getPageById(pageId: string) {
