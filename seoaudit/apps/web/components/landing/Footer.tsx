@@ -1,9 +1,21 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
+import { blogIndexPath, contentPath, publishedContent } from '@/lib/content';
+import { landingPath } from '@/lib/i18n/language';
+import { getServerTranslations } from '@/lib/i18n/server';
 import type { SectionProps } from './types';
 
-export function Footer({ texts }: SectionProps) {
+/**
+ * Pie del sitio público (landing, páginas de contenido y blog). Fuera de la landing, los enlaces de
+ * sección apuntan a la landing del idioma. "Recursos" enlaza al contenido publicado y al blog del
+ * idioma, y se oculta si no hay nada.
+ */
+export function Footer({ texts, lang, onLanding = false }: SectionProps & { onLanding?: boolean }) {
   const { footer, hero } = texts;
+  const resources = getServerTranslations(lang).content.footer;
+  const section = (anchor: string) => (onLanding ? `#${anchor}` : `${landingPath(lang)}#${anchor}`);
+  const pages = publishedContent({ kind: 'page', lang });
+  const hasPosts = publishedContent({ kind: 'post', lang }).length > 0;
 
   return (
     <footer className="footer p-10 bg-neutral text-neutral-content">
@@ -15,10 +27,25 @@ export function Footer({ texts }: SectionProps) {
       </aside>
       <nav>
         <h6 className="footer-title">{footer.product}</h6>
-        <a href="#tools" className="link link-hover">{footer.tools}</a>
-        <a href="#how-it-works" className="link link-hover">{footer.howItWorks}</a>
-        <a href="#faq" className="link link-hover">{footer.faq}</a>
+        <a href={section('tools')} className="link link-hover">{footer.tools}</a>
+        <a href={section('how-it-works')} className="link link-hover">{footer.howItWorks}</a>
+        <a href={section('faq')} className="link link-hover">{footer.faq}</a>
       </nav>
+      {(pages.length > 0 || hasPosts) && (
+        <nav>
+          <h6 className="footer-title">{resources.resources}</h6>
+          {pages.map((page) => (
+            <Link key={page.slug} href={contentPath(page)} className="link link-hover">
+              {page.navTitle ?? page.title}
+            </Link>
+          ))}
+          {hasPosts && (
+            <Link href={blogIndexPath(lang)} className="link link-hover">
+              {resources.blog}
+            </Link>
+          )}
+        </nav>
+      )}
       <nav>
         <h6 className="footer-title">{footer.account}</h6>
         <Link href="/register" className="link link-hover">{hero.ctaPrimaryGuest}</Link>

@@ -3,6 +3,7 @@ import {
   alternateLandingLanguage,
   landingLanguageForPath,
   landingPath,
+  routeLanguageForPath,
   languageCookie,
   languageFromAcceptLanguage,
   resolveLanguage,
@@ -49,6 +50,23 @@ describe('landingLanguageForPath', () => {
     expect(landingLanguageForPath('/login')).toBeNull();
     expect(landingLanguageForPath('/dashboard')).toBeNull();
   });
+});
+
+describe('routeLanguageForPath', () => {
+  it.each(['/', '/auditoria-seo-gratis', '/blog', '/blog/x', '/sites-web-mexico', '/enterprise'])('%s → es', (path) => {
+    expect(routeLanguageForPath(path)).toBe('es');
+  });
+
+  it.each(['/en', '/en/', '/en/free-seo-audit', '/en/blog', '/en/blog/x'])('%s → en', (path) => {
+    expect(routeLanguageForPath(path)).toBe('en');
+  });
+
+  it.each(['/login', '/register', '/dashboard/x', '/sites/abc', '/api/free/quota', '/invite/t', '/robots.txt', '/llms.txt', '/icon.svg'])(
+    '%s → null (manda la cookie)',
+    (path) => {
+      expect(routeLanguageForPath(path)).toBeNull();
+    }
+  );
 });
 
 describe('landingPath', () => {

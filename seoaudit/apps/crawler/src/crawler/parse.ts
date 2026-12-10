@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { detectPlatform, type PlatformSignals } from '../site/platform';
 
 export interface PageSeo {
   url: string;
@@ -25,6 +26,8 @@ export interface PageSeo {
   alternates: HreflangAlternate[];
   /** Atributo lang de <html>, o null si no existe. */
   htmlLang: string | null;
+  /** Señales de WordPress y de su plugin SEO, leídas del HTML completo. */
+  platform?: PlatformSignals;
   error?: string;
 }
 
@@ -109,6 +112,8 @@ export function parseSeoFromHtml(
     ...signals,
     alternates,
     htmlLang,
+    // Del HTML sin limpiar: los comentarios de Yoast y Rank Math no sobreviven a cleaned_html
+    platform: detectPlatform(fullHtml ?? html),
   };
 }
 
