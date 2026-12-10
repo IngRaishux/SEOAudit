@@ -9,6 +9,7 @@ import {
   type BulkPageData,
 } from '@/lib/generateBulkSEOSuggestions';
 import * as generationJobRepository from '@/lib/repositories/generationJobRepository';
+import type { HreflangAlternate } from '@/lib/hreflang/review';
 import { SITE_PAGE_LIMIT } from '@/lib/limits';
 
 export const runtime = 'nodejs';
@@ -44,6 +45,9 @@ export async function POST(
       url: string;
       title?: string;
       description?: string;
+      htmlLang?: string;
+      headings?: string[];
+      alternates?: HreflangAlternate[];
     }>;
 
     if (pages.length === 0) {
@@ -72,6 +76,9 @@ export async function POST(
       title: page.title || null,
       description: page.description || null,
       wordCount: 0,
+      htmlLang: page.htmlLang ?? null,
+      headings: page.headings ?? [],
+      alternates: page.alternates,
     }));
 
     // after() mantiene viva la función en Vercel hasta que termina la generación

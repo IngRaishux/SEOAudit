@@ -1,6 +1,8 @@
 'use server';
 
 import { requireSiteAccess } from '@/lib/auth/orgAccess';
+import type { HreflangAlternate } from '@/lib/hreflang/review';
+import { findCrawledPageFacts } from '@/lib/repositories/pageRepository';
 import { ModelUnavailableError } from './ai/models';
 import { requestSuggestion } from './seoSuggestionCore';
 
@@ -10,6 +12,10 @@ export interface PageData {
   description: string | null;
   wordCount: number;
   accountName?: string;
+  /** Datos del rastreo: idioma, H1/H2 y hreflang declarados. El servidor los carga, no el cliente. */
+  htmlLang?: string | null;
+  headings?: string[];
+  alternates?: HreflangAlternate[];
 }
 
 export interface DynamoDBString {
@@ -64,7 +70,19 @@ export async function generateSEOSuggestions(
   }
 
   try {
-    return { ok: true, suggestion: await requestSuggestion(pageData) };
+    // Idioma, encabezados y hreflang salen del rastreo guardado, no de lo que mande el cliente
+    const facts = await findCrawledPageFacts(siteId, pageData.url);
+    return {
+      ok: true,
+      suggestion: await requestSuggestion({
+        url: pageData.url,
+        title: pageData.title,
+        description: pageData.description,
+        wordCount: pageData.wordCount,
+        accountName: pageData.accountName,
+        ...facts,
+      }),
+    };
   } catch (error) {
     if (error instanceof ModelUnavailableError) {
       return { ok: false, error: error.message, retryable: true };
