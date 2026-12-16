@@ -149,6 +149,8 @@ async function persistCrawlResult(url: string, organizationId: string, result: C
       description: page.description || undefined,
       statusCode: page.statusCode,
       canonical: page.canonical || undefined,
+      // null = la página no declara og:url; sin el campo = no se pudo leer la página
+      ogUrl: page.error ? undefined : page.ogUrl,
       headings: [...(page.h1 || []), ...(page.h2 || [])],
       metaTags: [
         ...(page.ogTitle ? [{ name: 'og:title', content: page.ogTitle }] : []),

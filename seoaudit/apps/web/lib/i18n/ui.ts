@@ -485,6 +485,13 @@ export const translations = {
       noPagesMessage: 'Sin páginas crawleadas aún.',
       noMetaTagsMessage: 'Sin etiquetas meta disponibles. Ejecuta un crawl para ver las etiquetas de la página de inicio.',
       metaTagsFrom: 'Etiquetas meta de la página de inicio',
+      ogUrl: {
+        column: 'URL OG',
+        mismatch: 'no coincide con la URL',
+        mismatchHelp: 'La etiqueta og:url debe ser la misma URL de la página. Si es otra, las redes sociales atribuyen a esa otra dirección lo que se comparte.',
+        recrawl: 'Vuelve a rastrear el sitio para ver la og:url',
+        summary: '{{count}} página(s) con una og:url que no coincide con su URL',
+      },
       hreflang: {
         column: 'Idiomas',
         summaryWithAlternates: '{{count}} de {{total}} páginas declaran idiomas alternos',
@@ -1358,6 +1365,13 @@ export const translations = {
       noPagesMessage: 'No pages crawled yet.',
       noMetaTagsMessage: 'No meta tags available. Run a crawl to see home page meta tags.',
       metaTagsFrom: 'Meta tags from home page',
+      ogUrl: {
+        column: 'OG URL',
+        mismatch: 'does not match the URL',
+        mismatchHelp: 'The og:url tag should be the same URL as the page. If it differs, social networks attribute shares to that other address.',
+        recrawl: 'Crawl the site again to see the og:url',
+        summary: '{{count}} page(s) with an og:url that does not match their URL',
+      },
       hreflang: {
         column: 'Languages',
         summaryWithAlternates: '{{count}} of {{total}} pages declare alternate languages',

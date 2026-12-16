@@ -12,6 +12,7 @@ import { RiSearchLine, RiFileTextLine, RiPriceTag3Line, RiSparklingLine } from '
 import { GeoTab } from './geo/GeoTab';
 import { HreflangCell, HreflangSummary } from './hreflang/HreflangCell';
 import { normalizeUrl, reviewHreflang, type HreflangAlternate } from '@/lib/hreflang/review';
+import { OgUrlCell, OgUrlSummary } from './OgUrlCell';
 import { Pagination } from './Pagination';
 import { ExportPagesMenu } from './ExportPagesMenu';
 import { DEFAULT_PAGE_SIZE, paginate } from '@/lib/pagination';
@@ -33,6 +34,8 @@ interface Page {
   /** undefined: rastreada antes de capturar hreflang */
   alternates?: HreflangAlternate[];
   htmlLang?: string;
+  /** undefined: rastreada antes de capturar og:url; null: la página no la declara */
+  ogUrl?: string | null;
 }
 
 interface SiteDetailsTabsProps {
@@ -148,13 +151,17 @@ export function SiteDetailsTabs({
                     {canEdit && <GenerateAllDialog siteId={siteId} pageCount={pages.length} />}
                   </div>
                   <HreflangSummary pages={pages} reviews={hreflangReviews} t={t} />
+                  <OgUrlSummary rows={pageRows} t={t} />
                   <div className="overflow-x-auto">
-                  {/* Padding horizontal reducido para que las 7 columnas quepan sin scroll en escritorio */}
+                  {/* Padding horizontal reducido para que las 8 columnas necesiten el menor scroll posible */}
                   <table className="table w-full text-sm [&_th]:px-3 [&_td]:px-3">
                     <thead className="bg-base-200">
                       <tr>
                         <th className="text-base-content">
                           {t('common.url')}
+                        </th>
+                        <th className="text-base-content">
+                          {t('siteDetails.ogUrl.column')}
                         </th>
                         <th className="text-base-content">
                           {t('siteDetails.pageTitle')}
@@ -193,6 +200,9 @@ export function SiteDetailsTabs({
                             >
                               {page.url}
                             </a>
+                          </td>
+                          <td className="text-base-content/80 min-w-40 max-w-52">
+                            <OgUrlCell row={row} t={t} />
                           </td>
                           <td className="text-base-content min-w-36 max-w-48">
                             {page.title ? (
