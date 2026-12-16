@@ -1,4 +1,4 @@
-import type { PageRow, StatusTone } from './rows';
+import { hasOgUrlProblem, type PageRow, type StatusTone } from './rows';
 
 type Translate = (path: string) => string;
 
@@ -12,11 +12,12 @@ export interface ExportMeta {
 }
 
 /** Columnas exportadas, en el orden de la tabla y sin la columna Acción. */
-export const EXPORT_COLUMNS = ['url', 'title', 'description', 'languages', 'headings', 'status'] as const;
+export const EXPORT_COLUMNS = ['url', 'ogUrl', 'title', 'description', 'languages', 'headings', 'status'] as const;
 export type ExportColumn = (typeof EXPORT_COLUMNS)[number];
 
 const HEADER_KEYS: Record<ExportColumn, string> = {
   url: 'common.url',
+  ogUrl: 'siteDetails.ogUrl.column',
   title: 'siteDetails.pageTitle',
   description: 'siteDetails.description',
   languages: 'siteDetails.hreflang.column',
@@ -32,6 +33,7 @@ export function exportHeaders(t: Translate): string[] {
 export function exportCells(row: PageRow): string[] {
   return [
     row.url,
+    row.ogUrlText,
     row.title ?? '—',
     row.description ?? '—',
     row.languagesText,
@@ -74,6 +76,8 @@ const STATUS_COLORS: Record<StatusTone, [number, number, number]> = {
   error: [239, 68, 68],
   info: [14, 165, 233],
 };
+// Equivale al distintivo badge-warning
+const WARNING_TEXT: [number, number, number] = [180, 83, 9];
 const HEADER_FILL: [number, number, number] = [229, 231, 235];
 
 /** PDF horizontal con el formato de la tabla. jsPDF se carga solo al exportar. */
@@ -84,6 +88,7 @@ export async function buildPagesPdf(rows: PageRow[], meta: ExportMeta, t: Transl
   const title = `${t('siteDetails.export.pdfTitle')}: ${meta.siteUrl}`;
   const subtitle = `${date.toLocaleDateString(meta.lang === 'en' ? 'en-US' : 'es-MX')} · ${rows.length} ${t('siteDetails.export.pagesCount')}`;
   const statusIndex = EXPORT_COLUMNS.indexOf('status');
+  const ogUrlIndex = EXPORT_COLUMNS.indexOf('ogUrl');
 
   autoTable(doc, {
     head: [exportHeaders(t)],
@@ -95,16 +100,22 @@ export async function buildPagesPdf(rows: PageRow[], meta: ExportMeta, t: Transl
     headStyles: { fillColor: HEADER_FILL, textColor: [31, 41, 55], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [249, 250, 251] },
     columnStyles: {
-      0: { cellWidth: 160, textColor: [37, 99, 235] },
-      1: { cellWidth: 140 },
-      2: { cellWidth: 'auto' },
-      3: { cellWidth: 120 },
-      4: { cellWidth: 70, halign: 'center' },
-      5: { cellWidth: 55, halign: 'center' },
+      0: { cellWidth: 135, textColor: [37, 99, 235] },
+      1: { cellWidth: 135 },
+      2: { cellWidth: 115 },
+      3: { cellWidth: 'auto' },
+      4: { cellWidth: 95 },
+      5: { cellWidth: 70, halign: 'center' },
+      6: { cellWidth: 50, halign: 'center' },
     },
     didParseCell: (data) => {
-      if (data.section !== 'body' || data.column.index !== statusIndex) return;
+      if (data.section !== 'body') return;
       const row = rows[data.row.index];
+      if (data.column.index === ogUrlIndex && row && hasOgUrlProblem(row.ogUrlStatus)) {
+        data.cell.styles.textColor = WARNING_TEXT;
+        data.cell.styles.fontStyle = 'bold';
+      }
+      if (data.column.index !== statusIndex) return;
       if (!row || row.statusCode === null) return;
       data.cell.styles.fillColor = STATUS_COLORS[row.statusTone];
       data.cell.styles.textColor = [255, 255, 255];
@@ -137,7 +148,7 @@ export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Trans
     views: [{ state: 'frozen', ySplit: 1 }],
   });
 
-  const widths = [60, 40, 60, 30, 14, 10, 80];
+  const widths = [60, 60, 40, 60, 30, 14, 10, 80];
   sheet.columns = [...exportHeaders(t), t('siteDetails.export.headingsList')].map((header, i) => ({
     header,
     width: widths[i],
@@ -146,6 +157,7 @@ export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Trans
   for (const row of rows) {
     sheet.addRow([
       row.url,
+      row.ogUrlText,
       row.title ?? '',
       row.description ?? '',
       row.languagesText,

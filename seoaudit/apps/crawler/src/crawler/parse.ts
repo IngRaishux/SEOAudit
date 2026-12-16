@@ -10,6 +10,7 @@ export interface PageSeo {
   ogTitle: string | null;
   ogDescription: string | null;
   ogImage: string | null;
+  ogUrl: string | null;
   robots: string | null;
   h1: string[];
   h2: string[];
@@ -84,6 +85,7 @@ export function parseSeoFromHtml(
   const ogTitle = metadata?.['og:title'] ?? (($full && attr($full('meta[property="og:title"]'), 'content')) || null);
   const ogDescription = metadata?.['og:description'] ?? (($full && attr($full('meta[property="og:description"]'), 'content')) || null);
   const ogImage = metadata?.['og:image'] ?? (($full && attr($full('meta[property="og:image"]'), 'content')) || null);
+  const ogUrl = metadata?.['og:url']?.trim() || attr(($full ?? $)('meta[property="og:url"]'), 'content');
   const robots = metadata?.['robots'] ?? (($full && attr($full('meta[name="robots"]'), 'content')) || null);
 
   // JSON-LD, links e imágenes se leen del documento completo: cleaned_html pierde el <head>
@@ -103,6 +105,7 @@ export function parseSeoFromHtml(
     ogTitle,
     ogDescription,
     ogImage,
+    ogUrl,
     robots,
     h1: headings($, 'h1'),
     h2: headings($, 'h2'),
@@ -127,6 +130,7 @@ export function emptyPageSeo(url: string, loadTimeMs: number, error: string): Pa
     ogTitle: null,
     ogDescription: null,
     ogImage: null,
+    ogUrl: null,
     robots: null,
     h1: [],
     h2: [],

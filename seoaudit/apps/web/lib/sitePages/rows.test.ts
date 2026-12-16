@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t as translate } from '@/lib/i18n/ui';
 import type { HreflangReview } from '@/lib/hreflang/review';
-import { pageDescription, statusTone, toPageRow } from './rows';
+import { hasOgUrlProblem, ogUrlStatus, pageDescription, statusTone, toPageRow } from './rows';
 
 const t = (path: string) => translate('es', path);
 
@@ -37,7 +37,46 @@ describe('statusTone', () => {
   });
 });
 
+describe('ogUrlStatus', () => {
+  const url = 'https://ex.com/a';
+
+  it('coincide sin contar barra final, fragmento ni mayúsculas del host', () => {
+    for (const og of [url, 'https://ex.com/a/', 'https://EX.com/a#x', ' https://ex.com/a ']) {
+      expect(ogUrlStatus(url, og)).toBe('match');
+    }
+  });
+
+  it('distinta ruta, host, protocolo o parámetros, o URL relativa', () => {
+    for (const og of ['https://ex.com/', 'https://www.ex.com/a', 'http://ex.com/a', 'https://ex.com/a?x=1', '/a']) {
+      expect(ogUrlStatus(url, og)).toBe('mismatch');
+    }
+  });
+
+  it('distingue entre no declarada y no capturada', () => {
+    expect(ogUrlStatus(url, null)).toBe('missing');
+    expect(ogUrlStatus(url, '  ')).toBe('missing');
+    expect(ogUrlStatus(url, undefined)).toBe('unknown');
+  });
+});
+
+describe('hasOgUrlProblem', () => {
+  it('son problema la distinta y la que falta, no la que aún no se ha capturado', () => {
+    expect((['mismatch', 'missing', 'match', 'unknown'] as const).map(hasOgUrlProblem)).toEqual([true, true, false, false]);
+  });
+});
+
 describe('toPageRow', () => {
+  it('og:url: valor, problema en el texto y avisos', () => {
+    expect(toPageRow({ ...base, ogUrl: 'https://ex.com/a' }, undefined, t).ogUrlText).toBe('https://ex.com/a');
+    expect(toPageRow({ ...base, ogUrl: 'https://ex.com/b' }, undefined, t)).toMatchObject({
+      ogUrl: 'https://ex.com/b',
+      ogUrlStatus: 'mismatch',
+      ogUrlText: 'https://ex.com/b (no coincide con la URL)',
+    });
+    expect(toPageRow({ ...base, ogUrl: null }, undefined, t).ogUrlText).toBe('Falta la og:url');
+    expect(toPageRow(base, undefined, t).ogUrlText).toBe(t('siteDetails.ogUrl.recrawl'));
+  });
+
   it('página rastreada antes de hreflang: pide volver a rastrear', () => {
     const row = toPageRow(base, undefined, t);
     expect(row.languages).toEqual([]);

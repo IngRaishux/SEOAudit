@@ -485,6 +485,16 @@ export const translations = {
       noPagesMessage: 'Sin páginas crawleadas aún.',
       noMetaTagsMessage: 'Sin etiquetas meta disponibles. Ejecuta un crawl para ver las etiquetas de la página de inicio.',
       metaTagsFrom: 'Etiquetas meta de la página de inicio',
+      ogUrl: {
+        column: 'URL OG',
+        mismatch: 'no coincide con la URL',
+        mismatchHelp: 'La etiqueta og:url debe ser la misma URL de la página. Si es otra, las redes sociales atribuyen a esa otra dirección lo que se comparte.',
+        missing: 'Falta la og:url',
+        missingHelp: 'Añade en el <head> la etiqueta og:url con la URL de esta página, para que las redes sociales sepan a qué dirección atribuir lo que se comparte.',
+        recrawl: 'Vuelve a rastrear el sitio para ver la og:url',
+        summaryMismatch: '{{count}} página(s) con una og:url que no coincide con su URL',
+        summaryMissing: '{{count}} página(s) sin og:url',
+      },
       hreflang: {
         column: 'Idiomas',
         summaryWithAlternates: '{{count}} de {{total}} páginas declaran idiomas alternos',
@@ -1358,6 +1368,16 @@ export const translations = {
       noPagesMessage: 'No pages crawled yet.',
       noMetaTagsMessage: 'No meta tags available. Run a crawl to see home page meta tags.',
       metaTagsFrom: 'Meta tags from home page',
+      ogUrl: {
+        column: 'OG URL',
+        mismatch: 'does not match the URL',
+        mismatchHelp: 'The og:url tag should be the same URL as the page. If it differs, social networks attribute shares to that other address.',
+        missing: 'Missing og:url',
+        missingHelp: 'Add an og:url tag with this page\'s URL to the <head>, so social networks know which address to attribute shares to.',
+        recrawl: 'Crawl the site again to see the og:url',
+        summaryMismatch: '{{count}} page(s) with an og:url that does not match their URL',
+        summaryMissing: '{{count}} page(s) without og:url',
+      },
       hreflang: {
         column: 'Languages',
         summaryWithAlternates: '{{count}} of {{total}} pages declare alternate languages',

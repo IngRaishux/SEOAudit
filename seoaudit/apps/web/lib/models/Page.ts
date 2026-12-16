@@ -24,6 +24,8 @@ const pageSchema = new mongoose.Schema(
     contentLength: Number,
     contentType: String,
     canonical: String,
+    // Sin el campo = página rastreada antes de capturar og:url; null = la página no la declara
+    ogUrl: String,
     headings: [String],
     links: [
       {
