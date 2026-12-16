@@ -1,4 +1,4 @@
-import type { PageRow, StatusTone } from './rows';
+import { hasOgUrlProblem, type PageRow, type StatusTone } from './rows';
 
 type Translate = (path: string) => string;
 
@@ -111,7 +111,7 @@ export async function buildPagesPdf(rows: PageRow[], meta: ExportMeta, t: Transl
     didParseCell: (data) => {
       if (data.section !== 'body') return;
       const row = rows[data.row.index];
-      if (data.column.index === ogUrlIndex && row?.ogUrlStatus === 'mismatch') {
+      if (data.column.index === ogUrlIndex && row && hasOgUrlProblem(row.ogUrlStatus)) {
         data.cell.styles.textColor = WARNING_TEXT;
         data.cell.styles.fontStyle = 'bold';
       }
@@ -157,7 +157,7 @@ export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Trans
   for (const row of rows) {
     sheet.addRow([
       row.url,
-      row.ogUrlStatus === 'missing' ? '' : row.ogUrlText,
+      row.ogUrlText,
       row.title ?? '',
       row.description ?? '',
       row.languagesText,

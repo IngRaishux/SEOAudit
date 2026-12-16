@@ -77,6 +77,9 @@ export function ogUrlStatus(pageUrl: string, ogUrl: string | null | undefined): 
   return target !== null && target.href === normalizeUrl(pageUrl)?.href ? 'match' : 'mismatch';
 }
 
+/** Que falte og:url cuenta como problema igual que si apunta a otra URL. */
+export const hasOgUrlProblem = (status: OgUrlStatus) => status === 'missing' || status === 'mismatch';
+
 export function toPageRow(page: SitePageInput, review: HreflangReview | undefined, t: Translate): PageRow {
   const alternates = page.alternates;
   const languages = alternates ? sortAlternates(alternates).map((a) => a.hreflang) : [];
@@ -96,8 +99,9 @@ export function toPageRow(page: SitePageInput, review: HreflangReview | undefine
 
   const ogUrl = clean(page.ogUrl);
   const ogStatus = ogUrlStatus(page.url, page.ogUrl);
-  let ogUrlText = ogUrl ?? '—';
+  let ogUrlText = ogUrl ?? '';
   if (ogStatus === 'unknown') ogUrlText = t('siteDetails.ogUrl.recrawl');
+  else if (ogStatus === 'missing') ogUrlText = t('siteDetails.ogUrl.missing');
   else if (ogStatus === 'mismatch') ogUrlText += ` (${t('siteDetails.ogUrl.mismatch')})`;
 
   const headings = page.headings ?? [];

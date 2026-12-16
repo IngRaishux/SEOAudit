@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t as translate } from '@/lib/i18n/ui';
 import type { HreflangReview } from '@/lib/hreflang/review';
-import { ogUrlStatus, pageDescription, statusTone, toPageRow } from './rows';
+import { hasOgUrlProblem, ogUrlStatus, pageDescription, statusTone, toPageRow } from './rows';
 
 const t = (path: string) => translate('es', path);
 
@@ -59,6 +59,12 @@ describe('ogUrlStatus', () => {
   });
 });
 
+describe('hasOgUrlProblem', () => {
+  it('son problema la distinta y la que falta, no la que aún no se ha capturado', () => {
+    expect((['mismatch', 'missing', 'match', 'unknown'] as const).map(hasOgUrlProblem)).toEqual([true, true, false, false]);
+  });
+});
+
 describe('toPageRow', () => {
   it('og:url: valor, problema en el texto y avisos', () => {
     expect(toPageRow({ ...base, ogUrl: 'https://ex.com/a' }, undefined, t).ogUrlText).toBe('https://ex.com/a');
@@ -67,7 +73,7 @@ describe('toPageRow', () => {
       ogUrlStatus: 'mismatch',
       ogUrlText: 'https://ex.com/b (no coincide con la URL)',
     });
-    expect(toPageRow({ ...base, ogUrl: null }, undefined, t).ogUrlText).toBe('—');
+    expect(toPageRow({ ...base, ogUrl: null }, undefined, t).ogUrlText).toBe('Falta la og:url');
     expect(toPageRow(base, undefined, t).ogUrlText).toBe(t('siteDetails.ogUrl.recrawl'));
   });
 

@@ -47,9 +47,9 @@ describe('columnas exportadas', () => {
 
   it('celdas con guion para valores vacíos', () => {
     expect(exportCells(row)).toEqual(['https://ejemplo.com/a', 'https://ejemplo.com/b (no coincide con la URL)', 'Inicio', '—', 'es', '3', '404']);
-    expect(exportCells({ ...row, ogUrl: null, ogUrlStatus: 'missing', ogUrlText: '—', title: null, headingsCount: 0, statusCode: null })).toEqual([
+    expect(exportCells({ ...row, ogUrl: null, ogUrlStatus: 'missing', ogUrlText: 'Falta la og:url', title: null, headingsCount: 0, statusCode: null })).toEqual([
       'https://ejemplo.com/a',
-      '—',
+      'Falta la og:url',
       '—',
       '—',
       'es',
