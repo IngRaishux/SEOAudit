@@ -12,6 +12,7 @@ export async function createPage(data: {
   contentLength?: number;
   contentType?: string;
   canonical?: string;
+  ogUrl?: string | null;
   headings?: string[];
   links?: Array<{ url: string; text?: string; isExternal?: boolean }>;
   metaTags?: Array<{ name: string; content: string }>;
@@ -58,7 +59,7 @@ export async function listPagesBySite(
   await connectMongoose();
   const { limit = 100, skip = 0 } = options;
   const query = Page.find({ siteId })
-    .select('_id siteId url organizationId title description statusCode canonical headings metaTags alternates htmlLang createdAt')
+    .select('_id siteId url organizationId title description statusCode canonical ogUrl headings metaTags alternates htmlLang createdAt')
     // _id crece en el orden de inserción (el del sitemap): orden estable para que la vista y
     // "Generar todas" tomen las mismas páginas bajo el tope
     .sort({ _id: 1 })

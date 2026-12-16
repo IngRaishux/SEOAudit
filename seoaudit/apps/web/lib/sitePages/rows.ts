@@ -1,3 +1,4 @@
+import { normalizeUrl } from '@/lib/free/issues';
 import { sortAlternates, type HreflangAlternate, type HreflangReview } from '@/lib/hreflang/review';
 
 type Translate = (path: string) => string;
@@ -12,13 +13,21 @@ export interface SitePageInput {
   metaTags?: Array<{ name: string; content: string }>;
   /** undefined: rastreada antes de capturar hreflang */
   alternates?: HreflangAlternate[];
+  /** undefined: rastreada antes de capturar og:url; null: la página no la declara */
+  ogUrl?: string | null;
 }
+
+export type OgUrlStatus = 'unknown' | 'missing' | 'match' | 'mismatch';
 
 export type StatusTone = 'success' | 'error' | 'info';
 
 /** Fila con los valores que comparten la tabla, el PDF y el XLSX. */
 export interface PageRow {
   url: string;
+  ogUrl: string | null;
+  ogUrlStatus: OgUrlStatus;
+  /** og:url con su problema como texto plano, para los archivos exportados. */
+  ogUrlText: string;
   title: string | null;
   description: string | null;
   /** Códigos de los alternos en el orden de la tabla (x-default al final). */
@@ -55,6 +64,19 @@ export function statusTone(statusCode: number | null | undefined): StatusTone {
   return 'info';
 }
 
+/**
+ * Compara og:url con la URL de la página. Ignora el fragmento y la barra final, igual que la
+ * revisión de canonical; protocolo, host, ruta y parámetros deben coincidir. Una og:url relativa
+ * no es válida en Open Graph y cuenta como distinta.
+ */
+export function ogUrlStatus(pageUrl: string, ogUrl: string | null | undefined): OgUrlStatus {
+  if (ogUrl === undefined) return 'unknown';
+  const value = clean(ogUrl);
+  if (!value) return 'missing';
+  const target = normalizeUrl(value);
+  return target !== null && target.href === normalizeUrl(pageUrl)?.href ? 'match' : 'mismatch';
+}
+
 export function toPageRow(page: SitePageInput, review: HreflangReview | undefined, t: Translate): PageRow {
   const alternates = page.alternates;
   const languages = alternates ? sortAlternates(alternates).map((a) => a.hreflang) : [];
@@ -72,10 +94,19 @@ export function toPageRow(page: SitePageInput, review: HreflangReview | undefine
     }
   }
 
+  const ogUrl = clean(page.ogUrl);
+  const ogStatus = ogUrlStatus(page.url, page.ogUrl);
+  let ogUrlText = ogUrl ?? '—';
+  if (ogStatus === 'unknown') ogUrlText = t('siteDetails.ogUrl.recrawl');
+  else if (ogStatus === 'mismatch') ogUrlText += ` (${t('siteDetails.ogUrl.mismatch')})`;
+
   const headings = page.headings ?? [];
   const statusCode = page.statusCode ?? null;
   return {
     url: page.url,
+    ogUrl,
+    ogUrlStatus: ogStatus,
+    ogUrlText,
     title: clean(page.title),
     description: pageDescription(page),
     languages,

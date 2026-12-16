@@ -28,6 +28,24 @@ describe('parseSeoFromHtml — JSON-LD', () => {
   });
 });
 
+describe('parseSeoFromHtml — og:url', () => {
+  const html = '<html><head><meta property="og:url" content=" https://ex.com/a "></head><body></body></html>';
+  const cleaned = '<html><body></body></html>';
+
+  it('la lee del HTML completo', () => {
+    expect(parseSeoFromHtml('https://ex.com/a', cleaned, 200, 0, undefined, html).ogUrl).toBe('https://ex.com/a');
+  });
+
+  it('prefiere la metadata de Crawl4AI', () => {
+    const metadata = { title: null, description: null, 'og:url': 'https://ex.com/b' };
+    expect(parseSeoFromHtml('https://ex.com/a', cleaned, 200, 0, metadata, html).ogUrl).toBe('https://ex.com/b');
+  });
+
+  it('sin la etiqueta devuelve null', () => {
+    expect(parseSeoFromHtml('https://ex.com/a', cleaned, 200, 0).ogUrl).toBeNull();
+  });
+});
+
 describe('parseSeoFromHtml — links e imágenes', () => {
   const seo = parseSeoFromHtml(pageUrl, cleanedHtml, 200, 0, undefined, pageHtml);
 

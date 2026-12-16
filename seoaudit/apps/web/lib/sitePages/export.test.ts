@@ -7,6 +7,9 @@ const t = (path: string) => translate('es', path);
 
 const row: PageRow = {
   url: 'https://ejemplo.com/a',
+  ogUrl: 'https://ejemplo.com/b',
+  ogUrlStatus: 'mismatch',
+  ogUrlText: 'https://ejemplo.com/b (no coincide con la URL)',
   title: 'Inicio',
   description: null,
   languages: ['es'],
@@ -36,16 +39,17 @@ describe('buildExportFileName', () => {
 
 describe('columnas exportadas', () => {
   it('siguen el orden de la tabla y no incluyen Acción', () => {
-    expect(EXPORT_COLUMNS).toEqual(['url', 'title', 'description', 'languages', 'headings', 'status']);
+    expect(EXPORT_COLUMNS).toEqual(['url', 'ogUrl', 'title', 'description', 'languages', 'headings', 'status']);
     const headers = exportHeaders(t);
-    expect(headers).toEqual(['URL', t('siteDetails.pageTitle'), 'Descripción', 'Idiomas', t('pages.headings'), t('common.status')]);
+    expect(headers).toEqual(['URL', 'URL OG', t('siteDetails.pageTitle'), 'Descripción', 'Idiomas', t('pages.headings'), t('common.status')]);
     expect(headers).not.toContain(t('sites.actions'));
   });
 
   it('celdas con guion para valores vacíos', () => {
-    expect(exportCells(row)).toEqual(['https://ejemplo.com/a', 'Inicio', '—', 'es', '3', '404']);
-    expect(exportCells({ ...row, title: null, headingsCount: 0, statusCode: null })).toEqual([
+    expect(exportCells(row)).toEqual(['https://ejemplo.com/a', 'https://ejemplo.com/b (no coincide con la URL)', 'Inicio', '—', 'es', '3', '404']);
+    expect(exportCells({ ...row, ogUrl: null, ogUrlStatus: 'missing', ogUrlText: '—', title: null, headingsCount: 0, statusCode: null })).toEqual([
       'https://ejemplo.com/a',
+      '—',
       '—',
       '—',
       'es',
@@ -58,6 +62,9 @@ describe('columnas exportadas', () => {
 describe('archivos generados', () => {
   const rows: PageRow[] = Array.from({ length: 37 }, (_, i) => ({
     url: `https://ejemplo.com/pagina-${i + 1}`,
+    ogUrl: i % 4 === 1 ? 'https://ejemplo.com/' : `https://ejemplo.com/pagina-${i + 1}`,
+    ogUrlStatus: i % 4 === 1 ? 'mismatch' : 'match',
+    ogUrlText: i % 4 === 1 ? 'https://ejemplo.com/ (no coincide con la URL)' : `https://ejemplo.com/pagina-${i + 1}`,
     title: `Página ${i + 1} — Hotel en Cancún`,
     description: i % 5 === 0 ? null : `Descripción larga de la página ${i + 1}. `.repeat(i % 3 === 0 ? 8 : 1).trim(),
     languages: ['es-MX', 'en-US', 'x-default'],
@@ -80,6 +87,7 @@ describe('archivos generados', () => {
     expect(sheet.getRow(1).values).toEqual([
       undefined,
       'URL',
+      'URL OG',
       t('siteDetails.pageTitle'),
       'Descripción',
       'Idiomas',
@@ -88,10 +96,11 @@ describe('archivos generados', () => {
       'Lista de encabezados',
     ]);
     const third = sheet.getRow(4).values as unknown[];
-    expect(third[3]).toBe(rows[2].description);
-    expect(third[6]).toBe(200);
-    expect(sheet.getRow(5).getCell(3).value).toBe(rows[3].description); // descripción larga completa
-    expect(sheet.getRow(6).getCell(7).value).toBe('Encabezado 1 | Encabezado 2 | Encabezado 3 | Encabezado 4');
+    expect(third[4]).toBe(rows[2].description);
+    expect(sheet.getRow(3).getCell(2).value).toBe('https://ejemplo.com/ (no coincide con la URL)');
+    expect(third[7]).toBe(200);
+    expect(sheet.getRow(5).getCell(4).value).toBe(rows[3].description); // descripción larga completa
+    expect(sheet.getRow(6).getCell(8).value).toBe('Encabezado 1 | Encabezado 2 | Encabezado 3 | Encabezado 4');
     if (process.env.EXPORT_SAMPLE_DIR) {
       const { writeFile } = await import('node:fs/promises');
       await writeFile(`${process.env.EXPORT_SAMPLE_DIR}/sample.xlsx`, Buffer.from(await blob.arrayBuffer()));
