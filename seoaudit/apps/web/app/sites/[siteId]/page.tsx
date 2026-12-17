@@ -15,6 +15,7 @@ import type { ISite, IPage } from '@/lib/interfaces';
 import { getRequestLanguage, serverT } from '@/lib/i18n/server';
 import { formatMessage } from '@/lib/i18n/format';
 import { SITE_PAGE_LIMIT } from '@/lib/limits';
+import type { PageMetrics } from '@/lib/sitePages/metrics';
 
 export default async function SiteDetailsPage({
   params,
@@ -74,6 +75,13 @@ export default async function SiteDetailsPage({
     console.error('Error fetching pages:', error);
   }
 
+  // Sin los conteos la vista sigue sirviendo: esos atributos salen sin dato
+  let metrics = new Map<string, PageMetrics>();
+  try {
+    metrics = await pageRepository.listPageMetricsBySite(siteId, { limit: SITE_PAGE_LIMIT });
+  } catch (error) {
+    console.error('Error fetching page metrics:', error);
+  }
 
   // Total de URLs del sitio para el aviso de tope: el del sitemap si el crawl lo registró; en
   // sitios anteriores al tope, las páginas guardadas (pueden pasar del tope)
@@ -89,7 +97,11 @@ export default async function SiteDetailsPage({
   const language = await getRequestLanguage();
 
   // Serialize pages data for client component
-  const serializedPages = JSON.parse(JSON.stringify(pages));  
+  const serializedPages = JSON.parse(
+    JSON.stringify(
+      pages.map((page) => ({ ...page, metrics: metrics.get(String(page._id)) ?? { status: 'unavailable' } }))
+    )
+  );
   return (
     <div className="min-h-screen bg-base-200 text-base-content">
       <div className="max-w-6xl mx-auto p-4 lg:p-8">

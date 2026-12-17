@@ -1,3 +1,4 @@
+import { PDF_COMFORTABLE_COLUMNS, type PageColumnDef } from './columns';
 import { hasOgUrlProblem, type PageRow, type StatusTone } from './rows';
 
 type Translate = (path: string) => string;
@@ -11,35 +12,19 @@ export interface ExportMeta {
   date?: Date;
 }
 
-/** Columnas exportadas, en el orden de la tabla y sin la columna Acción. */
-export const EXPORT_COLUMNS = ['url', 'ogUrl', 'title', 'description', 'languages', 'headings', 'status'] as const;
-export type ExportColumn = (typeof EXPORT_COLUMNS)[number];
-
-const HEADER_KEYS: Record<ExportColumn, string> = {
-  url: 'common.url',
-  ogUrl: 'siteDetails.ogUrl.column',
-  title: 'siteDetails.pageTitle',
-  description: 'siteDetails.description',
-  languages: 'siteDetails.hreflang.column',
-  headings: 'pages.headings',
-  status: 'common.status',
-};
-
-export function exportHeaders(t: Translate): string[] {
-  return EXPORT_COLUMNS.map((column) => t(HEADER_KEYS[column]));
+export function exportHeaders(columns: PageColumnDef[], t: Translate): string[] {
+  return columns.map((column) => t(column.headerKey));
 }
 
-/** Celdas de texto de una fila, en el orden de EXPORT_COLUMNS. */
-export function exportCells(row: PageRow): string[] {
-  return [
-    row.url,
-    row.ogUrlText,
-    row.title ?? '—',
-    row.description ?? '—',
-    row.languagesText,
-    row.headingsCount > 0 ? String(row.headingsCount) : '—',
-    row.statusCode !== null ? String(row.statusCode) : '—',
-  ];
+/** Celdas de texto de una fila, en el orden de las columnas. */
+export function exportCells(row: PageRow, columns: PageColumnDef[], t: Translate): string[] {
+  return columns.map((column) => column.text(row, t));
+}
+
+/** Reparte el ancho útil de la hoja entre las columnas según su peso. */
+export function pdfColumnWidths(columns: PageColumnDef[], available: number): number[] {
+  const total = columns.reduce((sum, column) => sum + column.pdfWeight, 0);
+  return columns.map((column) => (available * column.pdfWeight) / total);
 }
 
 function localDate(date: Date): string {
@@ -79,43 +64,57 @@ const STATUS_COLORS: Record<StatusTone, [number, number, number]> = {
 // Equivale al distintivo badge-warning
 const WARNING_TEXT: [number, number, number] = [180, 83, 9];
 const HEADER_FILL: [number, number, number] = [229, 231, 235];
+const LINK_TEXT: [number, number, number] = [37, 99, 235];
+const PDF_MARGIN_X = 28;
 
 /** PDF horizontal con el formato de la tabla. jsPDF se carga solo al exportar. */
-export async function buildPagesPdf(rows: PageRow[], meta: ExportMeta, t: Translate): Promise<Blob> {
+export async function buildPagesPdf(
+  rows: PageRow[],
+  columns: PageColumnDef[],
+  meta: ExportMeta,
+  t: Translate
+): Promise<Blob> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const date = meta.date ?? new Date();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
   const title = `${t('siteDetails.export.pdfTitle')}: ${meta.siteUrl}`;
   const subtitle = `${date.toLocaleDateString(meta.lang === 'en' ? 'en-US' : 'es-MX')} · ${rows.length} ${t('siteDetails.export.pagesCount')}`;
-  const statusIndex = EXPORT_COLUMNS.indexOf('status');
-  const ogUrlIndex = EXPORT_COLUMNS.indexOf('ogUrl');
+  const widths = pdfColumnWidths(columns, doc.internal.pageSize.getWidth() - PDF_MARGIN_X * 2);
 
   autoTable(doc, {
-    head: [exportHeaders(t)],
-    body: rows.map(exportCells),
+    head: [exportHeaders(columns, t)],
+    body: rows.map((row) => exportCells(row, columns, t)),
     startY: 64,
-    margin: { top: 64, left: 28, right: 28, bottom: 32 },
+    margin: { top: 64, left: PDF_MARGIN_X, right: PDF_MARGIN_X, bottom: 32 },
     showHead: 'everyPage',
-    styles: { fontSize: 8, cellPadding: 4, overflow: 'linebreak', valign: 'top', textColor: [31, 41, 55] },
+    styles: {
+      // Con muchas columnas, letra y relleno menores para que quepa más texto por línea
+      ...(columns.length > PDF_COMFORTABLE_COLUMNS ? { fontSize: 6, cellPadding: 2 } : { fontSize: 8, cellPadding: 4 }),
+      overflow: 'linebreak',
+      valign: 'top',
+      textColor: [31, 41, 55],
+    },
     headStyles: { fillColor: HEADER_FILL, textColor: [31, 41, 55], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [249, 250, 251] },
-    columnStyles: {
-      0: { cellWidth: 135, textColor: [37, 99, 235] },
-      1: { cellWidth: 135 },
-      2: { cellWidth: 115 },
-      3: { cellWidth: 'auto' },
-      4: { cellWidth: 95 },
-      5: { cellWidth: 70, halign: 'center' },
-      6: { cellWidth: 50, halign: 'center' },
-    },
+    columnStyles: Object.fromEntries(
+      columns.map((column, i) => [
+        i,
+        {
+          cellWidth: widths[i],
+          ...(column.align && { halign: column.align }),
+          ...(column.id === 'url' && { textColor: LINK_TEXT }),
+        },
+      ])
+    ),
     didParseCell: (data) => {
       if (data.section !== 'body') return;
       const row = rows[data.row.index];
-      if (data.column.index === ogUrlIndex && row && hasOgUrlProblem(row.ogUrlStatus)) {
+      const columnId = columns[data.column.index]?.id;
+      if (columnId === 'ogUrl' && row && hasOgUrlProblem(row.ogUrlStatus)) {
         data.cell.styles.textColor = WARNING_TEXT;
         data.cell.styles.fontStyle = 'bold';
       }
-      if (data.column.index !== statusIndex) return;
+      if (columnId !== 'status') return;
       if (!row || row.statusCode === null) return;
       data.cell.styles.fillColor = STATUS_COLORS[row.statusTone];
       data.cell.styles.textColor = [255, 255, 255];
@@ -139,7 +138,12 @@ export async function buildPagesPdf(rows: PageRow[], meta: ExportMeta, t: Transl
 }
 
 /** XLSX con una fila por página y valores completos. exceljs se carga solo al exportar. */
-export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Translate): Promise<Blob> {
+export async function buildPagesXlsx(
+  rows: PageRow[],
+  columns: PageColumnDef[],
+  meta: ExportMeta,
+  t: Translate
+): Promise<Blob> {
   const { default: ExcelJS } = await import('exceljs');
   const date = meta.date ?? new Date();
   const workbook = new ExcelJS.Workbook();
@@ -148,22 +152,17 @@ export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Trans
     views: [{ state: 'frozen', ySplit: 1 }],
   });
 
-  const widths = [60, 60, 40, 60, 30, 14, 10, 80];
-  sheet.columns = [...exportHeaders(t), t('siteDetails.export.headingsList')].map((header, i) => ({
-    header,
-    width: widths[i],
-  }));
+  // La lista completa solo acompaña a la columna que la resume
+  const withHeadingsList = columns.some((column) => column.id === 'headings');
+  sheet.columns = [
+    ...columns.map((column) => ({ header: t(column.headerKey), width: column.xlsxWidth })),
+    ...(withHeadingsList ? [{ header: t('siteDetails.export.headingsList'), width: 80 }] : []),
+  ];
 
   for (const row of rows) {
     sheet.addRow([
-      row.url,
-      row.ogUrlText,
-      row.title ?? '',
-      row.description ?? '',
-      row.languagesText,
-      row.headingsCount,
-      row.statusCode ?? '',
-      row.headings.join(' | '),
+      ...columns.map((column) => column.xlsx(row, t)),
+      ...(withHeadingsList ? [row.headings.join(' | ')] : []),
     ]);
   }
 
@@ -176,9 +175,16 @@ export async function buildPagesXlsx(rows: PageRow[], meta: ExportMeta, t: Trans
   return new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-/** Genera el archivo en el formato pedido y lo descarga en el navegador. */
-export async function exportPages(format: ExportFormat, rows: PageRow[], meta: ExportMeta, t: Translate): Promise<void> {
+/** Genera el archivo con las columnas de la vista y lo descarga en el navegador. */
+export async function exportPages(
+  format: ExportFormat,
+  rows: PageRow[],
+  columns: PageColumnDef[],
+  meta: ExportMeta,
+  t: Translate
+): Promise<void> {
   const date = meta.date ?? new Date();
-  const blob = format === 'pdf' ? await buildPagesPdf(rows, { ...meta, date }, t) : await buildPagesXlsx(rows, { ...meta, date }, t);
+  const build = format === 'pdf' ? buildPagesPdf : buildPagesXlsx;
+  const blob = await build(rows, columns, { ...meta, date }, t);
   download(blob, buildExportFileName(meta.siteUrl, date, meta.lang, format));
 }
