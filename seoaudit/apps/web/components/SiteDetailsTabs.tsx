@@ -12,10 +12,14 @@ import { RiSearchLine, RiFileTextLine, RiPriceTag3Line, RiSparklingLine } from '
 import { GeoTab } from './geo/GeoTab';
 import { HreflangCell, HreflangSummary } from './hreflang/HreflangCell';
 import { normalizeUrl, reviewHreflang, type HreflangAlternate } from '@/lib/hreflang/review';
-import { OgUrlCell, OgUrlSummary } from './OgUrlCell';
+import { OgUrlSummary } from './OgUrlCell';
+import { PageAttributeCell } from './PageAttributeCell';
+import { PageAttributeSelector } from './PageAttributeSelector';
 import { Pagination } from './Pagination';
 import { ExportPagesMenu } from './ExportPagesMenu';
 import { DEFAULT_PAGE_SIZE, paginate } from '@/lib/pagination';
+import { BASE_COLUMNS, resolveColumns, type ColumnId } from '@/lib/sitePages/columns';
+import type { PageMetrics } from '@/lib/sitePages/metrics';
 import { toPageRow } from '@/lib/sitePages/rows';
 
 interface MetaTag {
@@ -36,6 +40,8 @@ interface Page {
   htmlLang?: string;
   /** undefined: rastreada antes de capturar og:url; null: la página no la declara */
   ogUrl?: string | null;
+  canonical?: string;
+  metrics?: PageMetrics;
 }
 
 interface SiteDetailsTabsProps {
@@ -68,6 +74,9 @@ export function SiteDetailsTabs({
     () => pages.map((p) => toPageRow(p, hreflangReviews.get(normalizeUrl(p.url)), t)),
     [pages, hreflangReviews, t]
   );
+  // null: vista base. Vive aquí para sobrevivir al cambio de pestaña; al recargar se pierde a propósito
+  const [attributes, setAttributes] = useState<ColumnId[] | null>(null);
+  const columns = attributes ? resolveColumns(attributes) : BASE_COLUMNS;
   const [pagesPage, setPagesPage] = useState(1);
   const [pagesPageSize, setPagesPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const pager = paginate(pagesPage, pagesPageSize, pages.length);
@@ -145,39 +154,32 @@ export function SiteDetailsTabs({
                 </div>
               ) : (
                 <div>
-                  {/* Fuera del contenedor con scroll para que el menú de exportar no quede recortado */}
-                  <div className="flex flex-wrap justify-end gap-2 mb-4">
-                    <ExportPagesMenu rows={pageRows} siteUrl={site.url || siteUrl} lang={lang} t={t} />
+                  {/* Fuera del contenedor con scroll para que los menús no queden recortados */}
+                  <div className="relative flex flex-wrap sm:justify-end gap-2 mb-4">
+                    <PageAttributeSelector applied={attributes} onApply={setAttributes} t={t} />
+                    <ExportPagesMenu rows={pageRows} columns={columns} siteUrl={site.url || siteUrl} lang={lang} t={t} />
                     {canEdit && <GenerateAllDialog siteId={siteId} pageCount={pages.length} />}
                   </div>
                   <HreflangSummary pages={pages} reviews={hreflangReviews} t={t} />
-                  <OgUrlSummary rows={pageRows} t={t} />
+                  {columns.some((column) => column.id === 'ogUrl') && <OgUrlSummary rows={pageRows} t={t} />}
+                  {attributes && (
+                    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4 text-sm text-base-content/70">
+                      <span>{t('siteDetails.attributes.active').replace('{{count}}', String(attributes.length))}</span>
+                      <button type="button" className="link link-primary" onClick={() => setAttributes(null)}>
+                        {t('siteDetails.attributes.backToBase')}
+                      </button>
+                    </div>
+                  )}
                   <div className="overflow-x-auto">
-                  {/* Padding horizontal reducido para que las 8 columnas necesiten el menor scroll posible */}
+                  {/* Padding horizontal reducido para que las columnas necesiten el menor scroll posible */}
                   <table className="table w-full text-sm [&_th]:px-3 [&_td]:px-3">
                     <thead className="bg-base-200">
                       <tr>
-                        <th className="text-base-content">
-                          {t('common.url')}
-                        </th>
-                        <th className="text-base-content">
-                          {t('siteDetails.ogUrl.column')}
-                        </th>
-                        <th className="text-base-content">
-                          {t('siteDetails.pageTitle')}
-                        </th>
-                        <th className="text-base-content">
-                          {t('siteDetails.description')}
-                        </th>
-                        <th className="text-base-content">
-                          {t('siteDetails.hreflang.column')}
-                        </th>
-                        <th className="text-base-content text-center">
-                          {t('pages.headings')}
-                        </th>
-                        <th className="text-base-content">
-                          {t('common.status')}
-                        </th>
+                        {columns.map((column) => (
+                          <th key={column.id} className={`text-base-content ${column.align === 'center' ? 'text-center' : ''}`}>
+                            {t(column.headerKey)}
+                          </th>
+                        ))}
                         {canEdit && (
                           <th className="text-base-content">
                             {t('sites.actions')}
@@ -190,68 +192,24 @@ export function SiteDetailsTabs({
                         const row = pageRows[pager.start + index];
                         return (
                         <tr key={page._id} className="hover">
-                          <td className="text-primary min-w-40 max-w-52">
-                            <a
-                              href={page.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="hover:underline break-all line-clamp-2"
-                              title={page.url}
-                            >
-                              {page.url}
-                            </a>
-                          </td>
-                          <td className="text-base-content/80 min-w-40 max-w-52">
-                            <OgUrlCell row={row} t={t} />
-                          </td>
-                          <td className="text-base-content min-w-36 max-w-48">
-                            {page.title ? (
-                              <span className="line-clamp-2" title={page.title}>
-                                {page.title}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td className="text-base-content/80 min-w-48 max-w-64">
-                            {row.description ? (
-                              <span className="line-clamp-2" title={row.description}>
-                                {row.description}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td className="align-top">
-                            <HreflangCell
-                              pageUrl={page.url}
-                              pagesByUrl={pagesByUrl}
-                              alternates={page.alternates}
-                              htmlLang={page.htmlLang}
-                              review={hreflangReviews.get(normalizeUrl(page.url))}
+                          {columns.map((column) => (
+                            <PageAttributeCell
+                              key={column.id}
+                              column={column.id}
+                              row={row}
+                              languages={
+                                <HreflangCell
+                                  pageUrl={page.url}
+                                  pagesByUrl={pagesByUrl}
+                                  alternates={page.alternates}
+                                  htmlLang={page.htmlLang}
+                                  review={hreflangReviews.get(normalizeUrl(page.url))}
+                                  t={t}
+                                />
+                              }
                               t={t}
                             />
-                          </td>
-                          <td className="text-base-content/70 text-center">
-                            {page.headings.length > 0 ? (
-                              <span title={page.headings.join('\n')}>{page.headings.length}</span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td>
-                            <span
-                              className={`badge ${
-                                row.statusTone === 'success'
-                                  ? 'badge-success'
-                                  : row.statusTone === 'error'
-                                    ? 'badge-error'
-                                    : 'badge-info'
-                              }`}
-                            >
-                              {page.statusCode || '—'}
-                            </span>
-                          </td>
+                          ))}
                           {canEdit && (
                             <td className="whitespace-nowrap">
                               <Link

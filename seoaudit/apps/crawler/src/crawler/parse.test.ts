@@ -61,6 +61,21 @@ describe('parseSeoFromHtml — links e imágenes', () => {
   it('resuelve imágenes relativas y omite data URIs', () => {
     expect(seo.images).toEqual([{ url: 'https://www.lasbrisashotels.com.mx/img/logo.svg', alt: 'Logo' }]);
   });
+
+  it('usa data-src cuando src es un placeholder o está vacío', () => {
+    const html = `<html><body>
+      <img src="data:image/gif;base64,R0lGOD" data-src="/a.jpg" alt="A">
+      <img src=" " data-src="/b.jpg">
+      <img src="/c.jpg" data-src="/c-grande.jpg" alt="C">
+      <img src="data:image/gif;base64,R0lGOD">
+      <img src="data:image/gif;base64,R0lGOD" data-src="data:image/png;base64,iVBOR">
+    </body></html>`;
+    expect(parseSeoFromHtml('https://ex.com/', html, 200, 0).images).toEqual([
+      { url: 'https://ex.com/a.jpg', alt: 'A' },
+      { url: 'https://ex.com/b.jpg', alt: '' },
+      { url: 'https://ex.com/c.jpg', alt: 'C' },
+    ]);
+  });
 });
 
 describe('parseSeoFromHtml — texto', () => {

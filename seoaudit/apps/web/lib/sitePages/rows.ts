@@ -1,5 +1,6 @@
 import { normalizeUrl } from '@/lib/free/issues';
 import { sortAlternates, type HreflangAlternate, type HreflangReview } from '@/lib/hreflang/review';
+import type { PageMetrics } from './metrics';
 
 type Translate = (path: string) => string;
 
@@ -15,6 +16,9 @@ export interface SitePageInput {
   alternates?: HreflangAlternate[];
   /** undefined: rastreada antes de capturar og:url; null: la página no la declara */
   ogUrl?: string | null;
+  canonical?: string | null;
+  htmlLang?: string;
+  metrics?: PageMetrics;
 }
 
 export type OgUrlStatus = 'unknown' | 'missing' | 'match' | 'mismatch';
@@ -38,6 +42,16 @@ export interface PageRow {
   headings: string[];
   statusCode: number | null;
   statusTone: StatusTone;
+  canonical: string | null;
+  robots: string | null;
+  htmlLang: string | null;
+  /** false: rastreada antes de capturar el idioma del HTML (llegó junto con hreflang). */
+  htmlLangCaptured: boolean;
+  ogTitle: string | null;
+  /** Solo la etiqueta; el respaldo entre descripciones es de `description`. */
+  ogDescription: string | null;
+  ogImage: string | null;
+  metrics: PageMetrics;
 }
 
 const fill = (text: string, values: Record<string, string | number>) =>
@@ -48,13 +62,12 @@ const clean = (value: string | undefined | null) => {
   return trimmed ? trimmed : null;
 };
 
+const metaContent = (page: Pick<SitePageInput, 'metaTags'>, name: string) =>
+  clean(page.metaTags?.find((tag) => tag.name === name)?.content);
+
 /** Meta description; si falta, og:description; si tampoco hay, null. */
 export function pageDescription(page: Pick<SitePageInput, 'description' | 'metaTags'>): string | null {
-  return (
-    clean(page.description) ??
-    clean(page.metaTags?.find((tag) => tag.name === 'og:description')?.content) ??
-    null
-  );
+  return clean(page.description) ?? metaContent(page, 'og:description');
 }
 
 /** Mismo criterio de color que el distintivo de estado de la tabla. */
@@ -106,6 +119,7 @@ export function toPageRow(page: SitePageInput, review: HreflangReview | undefine
 
   const headings = page.headings ?? [];
   const statusCode = page.statusCode ?? null;
+  const htmlLang = clean(page.htmlLang);
   return {
     url: page.url,
     ogUrl,
@@ -119,5 +133,13 @@ export function toPageRow(page: SitePageInput, review: HreflangReview | undefine
     headings,
     statusCode,
     statusTone: statusTone(statusCode),
+    canonical: clean(page.canonical),
+    robots: metaContent(page, 'robots'),
+    htmlLang,
+    htmlLangCaptured: htmlLang !== null || alternates !== undefined,
+    ogTitle: metaContent(page, 'og:title'),
+    ogDescription: metaContent(page, 'og:description'),
+    ogImage: metaContent(page, 'og:image'),
+    metrics: page.metrics ?? { status: 'unavailable' },
   };
 }
