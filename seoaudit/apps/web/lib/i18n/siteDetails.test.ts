@@ -21,3 +21,11 @@ describe('textos de hreflang en la vista del sitio', () => {
     }
   });
 });
+
+describe('textos del selector de atributos', () => {
+  it('español e inglés tienen las mismas claves, sin textos vacíos', () => {
+    const entries = (lang: 'es' | 'en') => leaves(translations[lang].siteDetails.attributes);
+    expect(entries('en').map(([k]) => k)).toEqual(entries('es').map(([k]) => k));
+    for (const [, value] of [...entries('es'), ...entries('en')]) expect((value as string).trim()).not.toBe('');
+  });
+});

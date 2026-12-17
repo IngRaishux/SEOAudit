@@ -127,4 +127,54 @@ describe('toPageRow', () => {
     expect(row.headingsCount).toBe(2);
     expect(row.headings).toEqual(['H1', 'H2']);
   });
+
+  it('atributos de texto: valor declarado', () => {
+    const row = toPageRow(
+      {
+        ...base,
+        canonical: ' /hoteles ',
+        htmlLang: 'es-MX',
+        metaTags: [
+          { name: 'og:title', content: 'Hoteles' },
+          { name: 'og:description', content: 'Reserva ya' },
+          { name: 'og:image', content: 'https://ex.com/a.jpg' },
+          { name: 'robots', content: 'noindex' },
+        ],
+      },
+      undefined,
+      t
+    );
+    expect(row).toMatchObject({
+      canonical: '/hoteles',
+      robots: 'noindex',
+      htmlLang: 'es-MX',
+      htmlLangCaptured: true,
+      ogTitle: 'Hoteles',
+      ogDescription: 'Reserva ya',
+      ogImage: 'https://ex.com/a.jpg',
+    });
+  });
+
+  it('atributos de texto ausentes: null, sin tomar la meta description como og:description', () => {
+    const row = toPageRow({ ...base, description: 'Hotel en Cancún', alternates: [] }, undefined, t);
+    expect(row).toMatchObject({
+      description: 'Hotel en Cancún',
+      canonical: null,
+      robots: null,
+      htmlLang: null,
+      htmlLangCaptured: true,
+      ogTitle: null,
+      ogDescription: null,
+      ogImage: null,
+    });
+  });
+
+  it('idioma del HTML anterior a su captura', () => {
+    expect(toPageRow(base, undefined, t)).toMatchObject({ htmlLang: null, htmlLangCaptured: false });
+  });
+
+  it('conteos: los recibidos, o sin dato si no llegaron', () => {
+    expect(toPageRow({ ...base, metrics: { status: 'recrawl' } }, undefined, t).metrics).toEqual({ status: 'recrawl' });
+    expect(toPageRow(base, undefined, t).metrics).toEqual({ status: 'unavailable' });
+  });
 });

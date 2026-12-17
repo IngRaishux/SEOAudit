@@ -207,8 +207,11 @@ function extractGeoSignals($: cheerio.CheerioAPI, pageUrl: string) {
   const seenImages = new Set<string>();
   const images: PageImage[] = [];
   $('img').each((_, el) => {
-    const src = ($(el).attr('src') || $(el).attr('data-src') || '').trim();
-    if (!src || src.startsWith('data:')) return;
+    // Con lazy-load, `src` puede ser un placeholder `data:` y la URL real estar en `data-src`
+    const src = [$(el).attr('src'), $(el).attr('data-src')]
+      .map((value) => (value ?? '').trim())
+      .find((value) => value && !/^data:/i.test(value));
+    if (!src) return;
     const resolved = safeUrl(src, pageUrl)?.href;
     if (!resolved || seenImages.has(resolved)) return;
     seenImages.add(resolved);

@@ -1,6 +1,8 @@
+import mongoose from 'mongoose';
 import connectMongoose from '@/lib/db/mongoose';
 import Page from '@/lib/models/Page';
 import type { HreflangAlternate } from '@/lib/hreflang/review';
+import { toPageMetrics, type PageMetrics, type PageMetricsSource } from '@/lib/sitePages/metrics';
 
 export async function createPage(data: {
   siteId: string;
@@ -71,6 +73,31 @@ export async function listPagesBySite(
   }
 
   return query.lean();
+}
+
+/**
+ * Conteos por página (enlaces, imágenes, tipos de schema) para la vista de páginas, por _id. Mismo
+ * orden y tope que listPagesBySite. Los arreglos y el texto no salen del servidor.
+ */
+export async function listPageMetricsBySite(siteId: string, { limit }: { limit: number }): Promise<Map<string, PageMetrics>> {
+  await connectMongoose();
+  const pages = await Page.aggregate<PageMetricsSource & { _id: mongoose.Types.ObjectId }>([
+    // aggregate no convierte tipos como find
+    { $match: { siteId: new mongoose.Types.ObjectId(siteId) } },
+    { $sort: { _id: 1 } },
+    { $limit: limit },
+    {
+      $project: {
+        statusCode: 1,
+        'links.url': 1,
+        'links.isExternal': 1,
+        'images.alt': 1,
+        'jsonLd.parsed': 1,
+        hasSignals: { $eq: [{ $type: '$bodyText' }, 'string'] },
+      },
+    },
+  ]);
+  return new Map(pages.map((page) => [page._id.toString(), toPageMetrics(page)]));
 }
 
 export async function countPagesBySite(siteId: string) {
