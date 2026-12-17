@@ -1,9 +1,11 @@
+import { cookies } from 'next/headers';
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import connectMongoose from '@/lib/db/mongoose';
 import Organization from '@/lib/models/Organization';
 import Membership from '@/lib/models/Membership';
+import { SIGNUP_METHOD_COOKIE, SIGNUP_METHOD_MAX_AGE } from '@/lib/analytics/signupCookie';
 import { comparePasswords } from '@/lib/password';
 import { createOrganizationWithOwner } from '@/lib/org/createOrganization';
 import { hasPendingInvitation } from '@/lib/invitations/service';
@@ -93,6 +95,17 @@ export const authConfig = {
                 `${user.name || user.email}'s Organization`,
                 result.insertedId.toString()
               );
+            }
+
+            // La medición nunca debe impedir el alta
+            try {
+              (await cookies()).set(SIGNUP_METHOD_COOKIE, 'google', {
+                path: '/',
+                maxAge: SIGNUP_METHOD_MAX_AGE,
+                sameSite: 'lax',
+              });
+            } catch (error) {
+              console.error('Signup cookie error:', error);
             }
           }
 

@@ -59,6 +59,8 @@ export const frontmatterSchema = z
     /** Slug de la traducción en el otro idioma, del mismo tipo. */
     translation: slug.optional(),
     draft: z.boolean().default(false),
+    /** Página pública que no debe indexarse (legales): fuera del sitemap, de llms.txt y de "Recursos". */
+    noindex: z.boolean().default(false),
     lang: z.enum(CONTENT_LANGUAGES).optional(),
     slug: slug.optional(),
   })

@@ -10,7 +10,7 @@ const valid = {
 
 describe('parseFrontmatter', () => {
   it('acepta un frontmatter válido y aplica valores por defecto', () => {
-    expect(parseFrontmatter(FILE, valid)).toEqual({ ...valid, draft: false });
+    expect(parseFrontmatter(FILE, valid)).toEqual({ ...valid, draft: false, noindex: false });
   });
 
   it('normaliza las fechas que YAML convierte en Date', () => {

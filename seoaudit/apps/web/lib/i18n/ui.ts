@@ -1,5 +1,14 @@
 export const translations = {
   es: {
+    consent: {
+      title: 'Aviso de cookies',
+      message:
+        'Usamos cookies de Google Analytics para saber cómo se usa el sitio y mejorarlo. Solo se activan si las aceptas.',
+      accept: 'Aceptar',
+      reject: 'Rechazar',
+      settings: 'Cookies',
+      privacy: 'Política de privacidad',
+    },
     // Equipos: miembros, roles e invitaciones
     pagination: {
       label: 'Paginación',
@@ -912,6 +921,15 @@ export const translations = {
   },
 
   en: {
+    consent: {
+      title: 'Cookie notice',
+      message:
+        'We use Google Analytics cookies to understand how the site is used and improve it. They only run if you accept.',
+      accept: 'Accept',
+      reject: 'Reject',
+      settings: 'Cookies',
+      privacy: 'Privacy policy',
+    },
     // Teams: members, roles and invitations
     pagination: {
       label: 'Pagination',

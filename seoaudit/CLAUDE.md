@@ -246,6 +246,9 @@ FREE_TOOLS_ENABLED=true
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site-key>
 TURNSTILE_SECRET_KEY=<secret-key>
 
+# Google Analytics: definir solo en el entorno Production. Se activa con el consentimiento del visitante
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+
 # URL base del sitio (opcional; por defecto https://seobab.com). Cambiarla requiere un nuevo build
 NEXT_PUBLIC_SITE_URL=https://seobab.com
 ```
