@@ -34,6 +34,8 @@ export function mdxComponents(lang: Language) {
     a: ({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) =>
       href.startsWith('/') || href.startsWith('#') ? (
         <Link href={href} className="link link-primary" {...props} />
+      ) : href.startsWith('mailto:') ? (
+        <a href={href} className="link link-primary" {...props} />
       ) : (
         <a href={href} className="link link-primary" target="_blank" rel="noopener noreferrer" {...props} />
       ),

@@ -35,7 +35,7 @@ export function contentMetadataFor(entry: ContentEntry): Metadata {
         ...(entry.author && { authors: [entry.author] }),
       },
     }),
-    noindex: entry.draft,
+    noindex: entry.draft || entry.noindex,
   });
 }
 

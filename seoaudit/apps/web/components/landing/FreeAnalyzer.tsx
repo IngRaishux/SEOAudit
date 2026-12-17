@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiMagicLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { parseSiteInput } from '@/lib/free/input';
 import { pageIssues, type PageIssue } from '@/lib/free/issues';
 import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSiteSummary, FreeSuggestion } from '@/lib/free/types';
@@ -113,6 +114,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
           setPhase('idle');
           return;
         }
+        trackEvent('free_analysis_start', {});
         setSiteUrl(url);
         setPages([]);
         setSite(null);

@@ -99,7 +99,7 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
     });
   }
 
-  for (const entry of content) {
+  for (const entry of content.filter((e) => !e.noindex)) {
     // `content` ya está filtrado: sin entorno, translationOf no vuelve a descartar borradores
     const translation = translationOf(content, entry, undefined);
     routes.push({
@@ -171,8 +171,9 @@ export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
 
 /** Sección de llms.txt con el contenido publicado (páginas primero, luego artículos). */
 function contentLlmsSection(content: readonly ContentEntry[]): string[] {
-  if (content.length === 0) return [];
-  const ordered = [...content].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'page' ? -1 : 1));
+  const indexable = content.filter((e) => !e.noindex);
+  if (indexable.length === 0) return [];
+  const ordered = indexable.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'page' ? -1 : 1));
   const lines = ordered.map((entry) => {
     const language = entry.lang === 'es' ? 'Español' : 'English';
     return `- [${entry.title} (${language})](${canonicalFor(entry)}): ${entry.description}`;
