@@ -37,3 +37,22 @@ describe('textos de la landing (home)', () => {
     expect(home.faq.items.length).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('textos del menú público (publicNav)', () => {
+  it('español e inglés tienen exactamente las mismas claves', () => {
+    expect(leafPaths(translations.en.publicNav).sort()).toEqual(leafPaths(translations.es.publicNav).sort());
+  });
+
+  it.each(['es', 'en'] as const)('ningún texto en %s está vacío', (lang) => {
+    for (const value of leafValues(translations[lang].publicNav)) {
+      expect(typeof value).toBe('string');
+      expect((value as string).trim()).not.toBe('');
+    }
+  });
+});
+
+describe('formulario del hero', () => {
+  it.each(['es', 'en'] as const)('en %s hay 3 reductores de fricción', (lang) => {
+    expect(translations[lang].home.hero.benefits).toHaveLength(3);
+  });
+});

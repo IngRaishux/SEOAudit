@@ -4,7 +4,6 @@ import { useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { parseCountTarget } from '@/lib/landing/motion';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -37,40 +36,17 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // El CSS oculta el hero mientras espera esta timeline (ver globals.css)
         const hero = q('[data-motion="hero"]');
-        if (hero.length) gsap.from(hero, { y: 24, autoAlpha: 0, duration: 0.6, ease: 'power2.out', stagger: 0.08 });
+        // opacity y no autoAlpha: con visibility hidden el campo de URL no podría recibir el foco ni el
+        // texto durante la entrada. El visibility en línea es lo que anula la ocultación del CSS
+        if (hero.length) {
+          gsap.set(hero, { visibility: 'visible' });
+          gsap.from(hero, { y: 24, opacity: 0, duration: 0.6, ease: 'power2.out', stagger: 0.08 });
+        }
 
         q('[data-motion="reveal"]').forEach((el) => gsap.from(el, { ...REVEAL, scrollTrigger: onEnter(el) }));
         q('[data-motion="stagger"]').forEach((el) =>
           gsap.from(el.children, { ...REVEAL, stagger: 0.1, scrollTrigger: onEnter(el) }),
         );
-
-        const restoreCounters: Array<() => void> = [];
-        q('[data-motion-count]').forEach((el) => {
-          const text = el.textContent ?? '';
-          const target = parseCountTarget(text);
-          if (target === null) return;
-          const counter = { value: 0 };
-          el.textContent = '0';
-          gsap.to(counter, {
-            value: target,
-            duration: 1.2,
-            ease: 'power1.out',
-            snap: { value: 1 },
-            scrollTrigger: onEnter(el),
-            onUpdate: () => {
-              el.textContent = String(counter.value);
-            },
-            // Se restaura el texto exacto del servidor
-            onComplete: () => {
-              el.textContent = text;
-            },
-          });
-          restoreCounters.push(() => {
-            el.textContent = text;
-          });
-        });
-
-        return () => restoreCounters.forEach((restore) => restore());
       });
 
       // Las fuentes web cambian alturas: se recalculan los puntos de disparo cuando terminan de cargar

@@ -1,3 +1,4 @@
+import type { AnalyzeSource } from '@/lib/landing/analyzeHandoff';
 import { SIGNUP_METHOD_COOKIE } from './signupCookie';
 import { analyticsLocation, analyticsReferrer, isMeasuredPath } from './urls';
 
@@ -9,7 +10,8 @@ declare global {
 
 /** Eventos propios. No añadir datos personales ni la URL que analiza el visitante. */
 interface AnalyticsEvents {
-  free_analysis_start: Record<string, never>;
+  /** `source`: formulario desde el que se lanzó (hero, llamada final, sección o página de contenido). */
+  free_analysis_start: { source: AnalyzeSource };
   sign_up: { method: 'email' | 'google' };
 }
 

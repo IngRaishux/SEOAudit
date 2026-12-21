@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth/next';
 import { headers } from 'next/headers';
 import type { Session } from 'next-auth';
 import { handler } from '@/lib/auth/auth';
+import { freeToolsEnabled, turnstileSiteKey } from '@/lib/free/config';
 import { getServerTranslations } from '@/lib/i18n/server';
 import type { Language } from '@/lib/i18n/ui';
 import { Faq } from './Faq';
@@ -13,7 +14,7 @@ import { HowItWorks } from './HowItWorks';
 import { LanguageAlert } from './LanguageAlert';
 import { LandingMotion } from './LandingMotion';
 import { LanguageSync } from './LanguageSync';
-import { Stats } from './Stats';
+import { MobileActionBar } from './MobileActionBar';
 import { Tools } from './Tools';
 import { UseCases } from './UseCases';
 
@@ -23,11 +24,16 @@ export async function Landing({ lang }: { lang: Language }) {
   const session = (await getServerSession(handler)) as Session | null;
   const isAuthenticated = Boolean(session?.user);
   const acceptLanguage = (await headers()).get('accept-language');
-  const texts = getServerTranslations(lang).home;
+  const translations = getServerTranslations(lang);
+  const texts = translations.home;
   const section = { texts, lang };
+  // Mismo criterio que FreeAnalyzerBlock: sin analizador, el hero y la llamada final no muestran el campo
+  const analyzerEnabled = freeToolsEnabled() && turnstileSiteKey() !== null;
+  const showActionBar = !isAuthenticated && analyzerEnabled;
 
   return (
-    <main className="bg-base-100">
+    // pb-16: la barra fija de móvil no tapa el final del pie
+    <main className={`bg-base-100 ${showActionBar ? 'pb-16 sm:pb-0' : ''}`}>
       <LanguageSync lang={lang} />
       <LanguageAlert lang={lang} acceptLanguage={acceptLanguage} />
       {/* Sin JavaScript no hay animación: el hero se muestra desde el principio */}
@@ -35,16 +41,18 @@ export async function Landing({ lang }: { lang: Language }) {
         dangerouslySetInnerHTML={{ __html: "<style>[data-motion='hero']{visibility:visible;animation:none}</style>" }}
       />
       <LandingMotion>
-        <Hero {...section} isAuthenticated={isAuthenticated} />
-        <Stats {...section} />
+        <Hero {...section} isAuthenticated={isAuthenticated} analyzerEnabled={analyzerEnabled} />
         <HowItWorks {...section} />
         <Tools {...section} />
         <FreeTools {...section} />
         <UseCases {...section} />
         <Faq {...section} />
-        <FinalCta {...section} isAuthenticated={isAuthenticated} />
+        <FinalCta {...section} isAuthenticated={isAuthenticated} analyzerEnabled={analyzerEnabled} />
       </LandingMotion>
       <Footer {...section} onLanding />
+      {showActionBar && (
+        <MobileActionBar analyzeLabel={translations.publicNav.analyze} label={translations.publicNav.actionBar} />
+      )}
     </main>
   );
 }

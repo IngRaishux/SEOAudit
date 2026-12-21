@@ -612,6 +612,19 @@ export const translations = {
       noDatabMessage: 'Sin datos de SERP disponibles. Ejecuta un crawl primero.',
     },
 
+    // Menú del sitio público
+    publicNav: {
+      tools: 'Herramientas',
+      blog: 'Blog',
+      login: 'Iniciar sesión',
+      analyze: 'Analizar gratis',
+      startFree: 'Empezar gratis',
+      openMenu: 'Abrir menú',
+      closeMenu: 'Cerrar menú',
+      menuLabel: 'Menú principal',
+      actionBar: 'Acciones rápidas',
+    },
+
     // Landing
     content: {
       home: 'Inicio',
@@ -641,19 +654,17 @@ export const translations = {
       },
       hero: {
         badge: 'Auditoría SEO y GEO con IA',
-        title: 'Haz que Google y la IA entiendan tu sitio',
+        title: 'Haz que Google y ChatGPT entiendan tu sitio',
         subtitle:
-          'Rastrea tu sitio, detecta problemas de SEO, genera sugerencias con IA y prepara tus datos estructurados y tu llms.txt para los buscadores con IA.',
+          'Analiza tu sitio en minutos: detectamos los problemas de SEO que te frenan y te damos correcciones listas para copiar, incluidos tus datos estructurados y tu llms.txt.',
+        inputLabel: 'URL de tu sitio web',
+        inputPlaceholder: 'https://www.tunegocio.com.mx',
+        submit: 'Analizar gratis',
+        benefits: ['Sin registro', 'Sin tarjeta', 'Resultados en minutos'],
+        secondaryLink: 'Ver cómo funciona',
         ctaPrimaryGuest: 'Empezar gratis',
-        ctaSecondaryGuest: 'Iniciar sesión',
         ctaPrimaryUser: 'Ir al rastreador',
         ctaSecondaryUser: 'Ver panel',
-      },
-      stats: {
-        tools: { value: '7', title: 'Herramientas', desc: 'Del rastreo al llms.txt' },
-        languages: { value: '2', title: 'Idiomas', desc: 'Interfaz en español e inglés' },
-        steps: { value: '4', title: 'Pasos', desc: 'De la URL a los cambios listos' },
-        formats: { value: 'JSON-LD', title: 'Formatos estándar', desc: 'Schema.org y llms.txt, sin formatos propietarios' },
       },
       howItWorks: {
         title: 'Cómo funciona',
@@ -717,6 +728,7 @@ export const translations = {
           submit: 'Analizar sitio',
           submitting: 'Verificando…',
           verifying: 'Comprobando que no eres un robot…',
+          busyNotice: 'Ya hay un análisis en curso. Cuando termine, vuelve a enviar {{url}}.',
           crawling: 'Rastreando {{processed}} de {{total}} páginas…',
           crawlingStart: 'Buscando el sitemap…',
           newAnalysis: 'Analizar otro sitio',
@@ -900,6 +912,7 @@ export const translations = {
       finalCta: {
         title: '¿Listo para auditar tu sitio?',
         subtitle: 'Crea tu cuenta y obtén tu primer análisis en minutos.',
+        subtitleAnalyzer: 'Escribe la URL de tu sitio y recibe tu primer análisis en minutos, sin crear cuenta.',
       },
       footer: {
         tagline: 'Auditoría SEO y GEO para equipos de marketing y agencias.',
@@ -1533,6 +1546,19 @@ export const translations = {
       noDatabMessage: 'No SERP data available. Run a crawl first.',
     },
 
+    // Public site menu
+    publicNav: {
+      tools: 'Tools',
+      blog: 'Blog',
+      login: 'Sign in',
+      analyze: 'Analyze for free',
+      startFree: 'Get started free',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      menuLabel: 'Main menu',
+      actionBar: 'Quick actions',
+    },
+
     // Landing
     content: {
       home: 'Home',
@@ -1562,19 +1588,17 @@ export const translations = {
       },
       hero: {
         badge: 'AI-powered SEO and GEO audits',
-        title: 'Make Google and AI understand your site',
+        title: 'Make Google and ChatGPT understand your site',
         subtitle:
-          'Crawl your site, find SEO issues, generate AI suggestions, and get your structured data and llms.txt ready for AI search engines.',
+          'Analyze your site in minutes: we find the SEO issues holding you back and give you ready-to-copy fixes, including your structured data and llms.txt.',
+        inputLabel: 'Your website URL',
+        inputPlaceholder: 'https://www.yourbusiness.com',
+        submit: 'Analyze for free',
+        benefits: ['No sign-up', 'No credit card', 'Results in minutes'],
+        secondaryLink: 'See how it works',
         ctaPrimaryGuest: 'Get started free',
-        ctaSecondaryGuest: 'Sign in',
         ctaPrimaryUser: 'Go to crawler',
         ctaSecondaryUser: 'View dashboard',
-      },
-      stats: {
-        tools: { value: '7', title: 'Tools', desc: 'From crawling to llms.txt' },
-        languages: { value: '2', title: 'Languages', desc: 'Interface in Spanish and English' },
-        steps: { value: '4', title: 'Steps', desc: 'From a URL to ready-to-ship changes' },
-        formats: { value: 'JSON-LD', title: 'Standard formats', desc: 'Schema.org and llms.txt, no proprietary formats' },
       },
       howItWorks: {
         title: 'How it works',
@@ -1638,6 +1662,7 @@ export const translations = {
           submit: 'Analyze site',
           submitting: 'Verifying…',
           verifying: 'Checking you are not a robot…',
+          busyNotice: 'An analysis is already running. When it finishes, submit {{url}} again.',
           crawling: 'Crawling {{processed}} of {{total}} pages…',
           crawlingStart: 'Looking for the sitemap…',
           newAnalysis: 'Analyze another site',
@@ -1821,6 +1846,7 @@ export const translations = {
       finalCta: {
         title: 'Ready to audit your site?',
         subtitle: 'Create your account and get your first analysis in minutes.',
+        subtitleAnalyzer: 'Enter your site URL and get your first analysis in minutes, no account needed.',
       },
       footer: {
         tagline: 'SEO and GEO audits for marketing teams and agencies.',

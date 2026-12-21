@@ -52,7 +52,7 @@ export function Footer({ texts, lang, onLanding = false }: SectionProps & { onLa
       <nav>
         <h6 className="footer-title">{footer.account}</h6>
         <Link href="/register" className="link link-hover">{hero.ctaPrimaryGuest}</Link>
-        <Link href="/login" className="link link-hover">{hero.ctaSecondaryGuest}</Link>
+        <Link href="/login" className="link link-hover">{getServerTranslations(lang).auth.login}</Link>
         {privacy && (
           <Link href={privacy} className="link link-hover">{getServerTranslations(lang).consent.privacy}</Link>
         )}
