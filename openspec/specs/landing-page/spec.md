@@ -81,7 +81,7 @@ La landing SHALL mostrar al menos cinco preguntas frecuentes en elementos plegab
 - **THEN** se despliega su respuesta
 
 ### Requirement: Llamadas a la acción según la sesión
-El hero y la llamada final SHALL mostrar acciones según el estado de autenticación: sin sesión y con las herramientas gratuitas activas, el formulario de URL con "Analizar gratis" (definido en `landing-hero-analyzer`) y, en el hero, un enlace secundario a "Cómo funciona"; sin sesión y con las herramientas gratuitas desactivadas, "Empezar gratis" (a `/register`); con sesión, "Ir al rastreador" (a `/crawler`) y "Ver panel" (a `/dashboard`). Ni el hero ni la llamada final MUST mostrar "Iniciar sesión": ese acceso está en el menú.
+El hero y la llamada final SHALL mostrar acciones según la sesión y según si las herramientas gratuitas están activas: el formulario de URL de `landing-hero-analyzer`, "Empezar gratis" o los accesos de la app. Ni el hero ni la llamada final MUST mostrar "Iniciar sesión": ese acceso está en el menú.
 
 #### Scenario: Visitante sin sesión
 - **WHEN** un visitante sin sesión ve el hero con las herramientas gratuitas activas
