@@ -66,7 +66,8 @@ Desde los resultados, el visitante SHALL poder generar sugerencias con IA (title
 
 #### Scenario: Cupo de sugerencias agotado
 - **WHEN** al visitante no le quedan sugerencias
-- **THEN** el botón de generar indica que el cupo está agotado y cuándo se renueva
+- **THEN** el botón de generar indica que el cupo está agotado, pero sigue activo
+- **AND** al pulsarlo se muestra un mensaje que indica cuándo se renueva el cupo e invita a crear una cuenta, sin pedir la sugerencia al servidor
 
 ### Requirement: Cupo visible
 La sección SHALL mostrar cuántas páginas de rastreo y de sugerencias le quedan hoy al visitante, y MUST actualizarlo tras cada rastreo y cada sugerencia.
