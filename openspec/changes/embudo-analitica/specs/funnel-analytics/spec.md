@@ -1,0 +1,97 @@
+# Spec Delta
+
+## Purpose
+
+Define qué acciones del embudo público (análisis gratuito y registro) se envían a la analítica, con qué parámetros y bajo qué límites de consentimiento y privacidad, para ver dónde se pierden los visitantes.
+
+## ADDED Requirements
+
+### Requirement: Límites comunes de los eventos del embudo
+Los eventos del embudo SHALL enviarse solo si el visitante aceptó la analítica. Ningún evento MUST incluir la URL analizada, la URL de una página del sitio analizado, el nombre, el correo ni otro dato que identifique al visitante, y todos MUST llevar la URL limpia de la página pública donde ocurren.
+
+#### Scenario: Sin consentimiento
+- **WHEN** un visitante que rechazó la analítica, o que aún no decide, completa un análisis gratuito
+- **THEN** no se envía ningún evento
+
+#### Scenario: Sin datos del sitio analizado
+- **WHEN** se envía cualquier evento del embudo
+- **THEN** sus parámetros no contienen la URL ni el dominio del sitio analizado
+
+### Requirement: Análisis gratuito completado
+Cuando un análisis gratuito termina con resultados, el sistema SHALL enviar un evento de análisis completado con el origen desde el que se lanzó (`hero`, `final`, `section` o `content`) y el número de páginas analizadas.
+
+#### Scenario: Análisis lanzado desde el hero
+- **WHEN** un visitante con consentimiento lanza un análisis desde el hero y el análisis termina con 18 páginas
+- **THEN** se envía el evento de análisis completado con origen `hero` y 18 páginas
+
+#### Scenario: Un evento por análisis
+- **WHEN** termina un análisis
+- **THEN** el evento de análisis completado se envía una sola vez, aunque los resultados se sigan mostrando
+
+### Requirement: Análisis gratuito fallido
+Cuando un análisis gratuito no puede iniciarse o termina con error, el sistema SHALL enviar un evento de análisis fallido con el código del error. Los errores de validación de la URL en el navegador, el servicio desactivado y el cupo agotado MUST NOT enviar este evento.
+
+#### Scenario: Sitio sin sitemap
+- **WHEN** el análisis termina con el error `NO_SITEMAP`
+- **THEN** se envía el evento de análisis fallido con el código `NO_SITEMAP`
+
+#### Scenario: URL mal escrita
+- **WHEN** el visitante envía un texto que no es una URL válida
+- **THEN** no se envía el evento de análisis fallido
+
+#### Scenario: Cupo agotado
+- **WHEN** el análisis no se inicia porque el visitante agotó su cupo diario
+- **THEN** no se envía el evento de análisis fallido, sino el de límite alcanzado
+
+### Requirement: Límite diario alcanzado
+Cuando el visitante intenta usar una herramienta gratuita con su cupo diario agotado, el sistema SHALL enviar un evento de límite alcanzado que indique la herramienta: `crawl` (análisis) o `suggestions` (sugerencias con IA). El evento MUST enviarse como máximo una vez por herramienta en cada carga de la página.
+
+#### Scenario: Análisis sin cupo
+- **WHEN** un visitante sin análisis disponibles intenta lanzar uno
+- **THEN** se envía el evento de límite alcanzado con la herramienta `crawl`
+
+#### Scenario: Intentos repetidos
+- **WHEN** el mismo visitante vuelve a intentarlo sin recargar la página
+- **THEN** no se envía un segundo evento de límite alcanzado para `crawl`
+
+#### Scenario: Sugerencias sin cupo
+- **WHEN** un visitante sin sugerencias disponibles pulsa generar una
+- **THEN** se envía el evento de límite alcanzado con la herramienta `suggestions`
+
+#### Scenario: Cupo de sugerencias agotado en el servidor
+- **WHEN** el servidor rechaza una sugerencia porque el cupo de sugerencias se agotó
+- **THEN** se envía el evento de límite alcanzado con la herramienta `suggestions`, salvo que ya se hubiera enviado en esa carga de la página
+
+### Requirement: Sugerencia con IA generada
+Cuando el visitante recibe una sugerencia con IA en el analizador gratuito, el sistema SHALL enviar un evento de sugerencia generada, sin la URL de la página sugerida ni el texto sugerido.
+
+#### Scenario: Sugerencia recibida
+- **WHEN** un visitante pide una sugerencia y el servidor la devuelve
+- **THEN** se envía el evento de sugerencia generada
+
+#### Scenario: Sugerencia con error
+- **WHEN** la sugerencia falla por un error de la IA
+- **THEN** no se envía el evento de sugerencia generada
+
+### Requirement: Inicio del registro
+Cuando el visitante envía el formulario de registro con los datos válidos, o pulsa registrarse con Google, el sistema SHALL enviar un evento de inicio de registro con el método (`email` o `google`), antes de saber si el alta termina. El evento de alta completada (`sign_up`) se mantiene como está.
+
+#### Scenario: Registro con correo
+- **WHEN** un visitante envía el formulario de registro con todos los campos válidos
+- **THEN** se envía el evento de inicio de registro con el método `email`
+- **AND** si el alta termina, se envía después `sign_up` con el método `email`
+
+#### Scenario: Formulario con errores
+- **WHEN** el visitante envía el formulario con un campo inválido
+- **THEN** no se envía el evento de inicio de registro
+
+#### Scenario: Registro con Google
+- **WHEN** el visitante pulsa registrarse con Google
+- **THEN** se envía el evento de inicio de registro con el método `google` antes de salir hacia Google
+
+### Requirement: Acciones medidas en la política de privacidad
+La política de privacidad, en español y en inglés, SHALL enumerar las acciones que se envían a la analítica: iniciar, completar o no completar un análisis gratuito, alcanzar el límite diario, generar una sugerencia con IA, y empezar y terminar el registro. También MUST repetir que no se envía el nombre, el correo ni el sitio analizado.
+
+#### Scenario: Lectura de la política
+- **WHEN** un visitante abre la política de privacidad en español o en inglés
+- **THEN** el apartado de medición lista todas las acciones que se envían a la analítica y aclara que no incluyen el sitio analizado ni sus datos personales

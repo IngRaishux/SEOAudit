@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiMagicLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
-import { trackEvent } from '@/lib/analytics/gtag';
+import { createLimitTracker, reportableAnalysisError } from '@/lib/analytics/funnel';
+import { trackEvent, type FreeTool } from '@/lib/analytics/gtag';
 import { parseSiteInput } from '@/lib/free/input';
 import {
   ANALYZE_EVENT,
@@ -26,6 +27,17 @@ type Phase = 'idle' | 'verifying' | 'starting' | 'crawling' | 'done';
 type SuggestionState = { status: 'loading' } | { status: 'done'; data: FreeSuggestion } | { status: 'error'; code: FreeErrorCode };
 
 const POLL_MS = 1000;
+
+/**
+ * Límites ya enviados a la analítica: uno por herramienta en cada carga de la página. A nivel de módulo
+ * para que volver a la landing sin recargar no lo reinicie. En el servidor nunca se llama (solo desde
+ * manejadores y efectos), así que no se comparte entre visitantes.
+ */
+const firstLimitReach = createLimitTracker();
+
+function reachLimit(tool: FreeTool) {
+  if (firstLimitReach(tool)) trackEvent('free_limit_reached', { tool });
+}
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key] ?? ''));
@@ -76,6 +88,19 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
   const [selected, setSelected] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, SuggestionState>>({});
   const pendingUrl = useRef<AnalyzeDetail | null>(null);
+  // Origen del análisis en curso, para el evento de análisis completado (no en el estado: no debe
+  // reiniciar el sondeo)
+  const sourceRef = useRef<AnalyzeSource>(source);
+  /** Único punto de fallo del análisis: mide el error (o el límite) y lo muestra. */
+  const failAnalysis = useCallback((code: FreeErrorCode) => {
+    if (code === 'QUOTA_EXCEEDED') {
+      reachLimit('crawl');
+    } else {
+      const reportable = reportableAnalysisError(code);
+      if (reportable) trackEvent('free_analysis_error', { code: reportable });
+    }
+    setFormError(code);
+  }, []);
   // Se asigna más abajo: Turnstile la llama cuando entrega el token de un envío pendiente
   const startRef = useRef<(request: AnalyzeDetail, token: string) => void>(() => undefined);
   const { containerRef, token, load, reset } = useTurnstile(siteKey, lang, {
@@ -88,7 +113,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
     onError: () => {
       if (!pendingUrl.current) return;
       pendingUrl.current = null;
-      setFormError('TURNSTILE_FAILED');
+      failAnalysis('TURNSTILE_FAILED');
       setPhase('idle');
     },
   });
@@ -133,11 +158,12 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
         if (!res.ok || !data?.jobId) {
           const code = data?.code ?? 'SERVER_ERROR';
           if (code === 'INVALID_URL') setFieldError(texts.errors.INVALID_URL);
-          else setFormError(code);
+          else failAnalysis(code);
           setPhase('idle');
           return;
         }
         trackEvent('free_analysis_start', { source: origin });
+        sourceRef.current = origin;
         setSiteUrl(url);
         setPages([]);
         setSite(null);
@@ -147,11 +173,11 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
         setJobId(data.jobId);
         setPhase('crawling');
       } catch {
-        setFormError('SERVER_ERROR');
+        failAnalysis('SERVER_ERROR');
         setPhase('idle');
       }
     },
-    [texts.errors.INVALID_URL, reset],
+    [texts.errors.INVALID_URL, reset, failAnalysis],
   );
 
   useEffect(() => {
@@ -169,13 +195,15 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
         const data = await readJson<FreeJobStatus & { code?: FreeErrorCode }>(res);
         if (cancelled) return;
         if (!res.ok || !data) {
-          setFormError(data?.code ?? 'SERVER_ERROR');
+          failAnalysis(data?.code ?? 'SERVER_ERROR');
           setPhase('idle');
           return;
         }
         setQuota(data.quota);
         setProgress({ processed: data.processed, total: data.total });
         if (data.status === 'completed') {
+          // La fase pasa a `done` y el sondeo se detiene: el evento sale una sola vez
+          trackEvent('free_analysis_complete', { source: sourceRef.current, page_count: data.pages?.length ?? 0 });
           setPages(data.pages ?? []);
           setSite(data.site ?? null);
           setSelected(data.pages?.[0]?.url ?? null);
@@ -183,7 +211,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
           return;
         }
         if (data.status === 'failed') {
-          setFormError(data.error ?? 'CRAWL_FAILED');
+          failAnalysis(data.error ?? 'CRAWL_FAILED');
           setPhase('idle');
           return;
         }
@@ -197,7 +225,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [phase, jobId]);
+  }, [phase, jobId, failAnalysis]);
 
   const submitUrl = (value: string, origin: AnalyzeSource) => {
     setFormError(null);
@@ -209,7 +237,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
     }
     setFieldError(null);
     if (crawlLeft === 0) {
-      setFormError('QUOTA_EXCEEDED');
+      failAnalysis('QUOTA_EXCEEDED');
       return;
     }
     const request = { url: parsed.url, source: origin };
@@ -271,6 +299,12 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
 
   const suggest = async (url: string) => {
     if (!jobId) return;
+    // Sin cupo, el botón sigue activo para que el intento se mida: se avisa sin llamar al servidor
+    if (suggestionsLeft === 0) {
+      reachLimit('suggestions');
+      setSuggestions((prev) => ({ ...prev, [url]: { status: 'error', code: 'QUOTA_EXCEEDED' } }));
+      return;
+    }
     setSuggestions((prev) => ({ ...prev, [url]: { status: 'loading' } }));
     try {
       const res = await fetch('/api/free/suggestions', {
@@ -280,6 +314,8 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
       });
       const data = await readJson<{ suggestion?: FreeSuggestion; code?: FreeErrorCode; quota?: FreeQuota }>(res);
       if (data?.quota) setQuota(data.quota);
+      if (res.ok && data?.suggestion) trackEvent('free_suggestion_generated', {});
+      else if (data?.code === 'QUOTA_EXCEEDED') reachLimit('suggestions');
       setSuggestions((prev) => ({
         ...prev,
         [url]:
@@ -614,7 +650,7 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
                     <button
                       type="button"
                       className="btn btn-outline btn-primary btn-xs whitespace-nowrap"
-                      disabled={state?.status === 'loading' || state?.status === 'done' || suggestionsLeft === 0}
+                      disabled={state?.status === 'loading' || state?.status === 'done'}
                       title={suggestionsLeft === 0 ? texts.suggestions.exhausted : undefined}
                       onClick={() => {
                         onSelect(page.url);
@@ -678,14 +714,14 @@ function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, error
       ) : (
         <div className="space-y-3">
           {state?.status === 'error' && (
-            <div role="alert" className="alert alert-error text-sm">
+            <div role="alert" className={`alert ${state.code === 'QUOTA_EXCEEDED' ? 'alert-warning' : 'alert-error'} text-sm`}>
               {errorText(state.code)}
             </div>
           )}
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            disabled={state?.status === 'loading' || suggestionsLeft === 0}
+            disabled={state?.status === 'loading'}
             onClick={onSuggest}
           >
             {state?.status === 'loading' ? (
