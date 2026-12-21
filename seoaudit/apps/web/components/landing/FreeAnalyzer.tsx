@@ -7,6 +7,14 @@ import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
 import { trackEvent } from '@/lib/analytics/gtag';
 import { parseSiteInput } from '@/lib/free/input';
+import {
+  ANALYZE_EVENT,
+  ANALYZER_READY_FLAG,
+  readAnalyzeParam,
+  stripAnalyzeParam,
+  type AnalyzeDetail,
+  type AnalyzeSource,
+} from '@/lib/landing/analyzeHandoff';
 import { pageIssues, type PageIssue } from '@/lib/free/issues';
 import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSiteSummary, FreeSuggestion } from '@/lib/free/types';
 import type { Language } from '@/lib/i18n/ui';
@@ -39,11 +47,26 @@ async function readJson<T>(response: Response): Promise<T | null> {
   }
 }
 
-export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Language; siteKey: string }) {
+interface FreeAnalyzerProps {
+  texts: Texts;
+  lang: Language;
+  siteKey: string;
+  /** Origen de los análisis lanzados desde su propio campo, para la analítica. */
+  source: AnalyzeSource;
+  /**
+   * Acepta URLs de otros formularios de la página (evento `seobab:analyze` y `?analizar=`).
+   * Solo en la sección `#free-tools` de la landing: los analizadores de contenido no reaccionan.
+   */
+  acceptExternal?: boolean;
+}
+
+export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = false }: FreeAnalyzerProps) {
   const [input, setInput] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [formError, setFormError] = useState<FreeErrorCode | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  // URL enviada desde otro formulario mientras había un análisis en marcha: se avisa en vez de perderla
+  const [skippedUrl, setSkippedUrl] = useState<string | null>(null);
   const [quota, setQuota] = useState<FreeQuota | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [progress, setProgress] = useState({ processed: 0, total: 0 });
@@ -52,15 +75,15 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   const [site, setSite] = useState<FreeSiteSummary | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, SuggestionState>>({});
-  const pendingUrl = useRef<string | null>(null);
+  const pendingUrl = useRef<AnalyzeDetail | null>(null);
   // Se asigna más abajo: Turnstile la llama cuando entrega el token de un envío pendiente
-  const startRef = useRef<(url: string, token: string) => void>(() => undefined);
+  const startRef = useRef<(request: AnalyzeDetail, token: string) => void>(() => undefined);
   const { containerRef, token, load, reset } = useTurnstile(siteKey, lang, {
     onToken: (value) => {
-      const url = pendingUrl.current;
-      if (!url) return;
+      const request = pendingUrl.current;
+      if (!request) return;
       pendingUrl.current = null;
-      startRef.current(url, value);
+      startRef.current(request, value);
     },
     onError: () => {
       if (!pendingUrl.current) return;
@@ -96,7 +119,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   const suggestionsLeft = quota ? quota.suggestions.limit - quota.suggestions.used : null;
 
   const startCrawl = useCallback(
-    async (url: string, token: string) => {
+    async ({ url, source: origin }: AnalyzeDetail, token: string) => {
       setPhase('starting');
       reset();
       try {
@@ -114,7 +137,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
           setPhase('idle');
           return;
         }
-        trackEvent('free_analysis_start', {});
+        trackEvent('free_analysis_start', { source: origin });
         setSiteUrl(url);
         setPages([]);
         setSite(null);
@@ -132,7 +155,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   );
 
   useEffect(() => {
-    startRef.current = (url, value) => void startCrawl(url, value);
+    startRef.current = (request, value) => void startCrawl(request, value);
   }, [startCrawl]);
 
   // Sondeo del rastreo
@@ -176,10 +199,9 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
     };
   }, [phase, jobId]);
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const submitUrl = (value: string, origin: AnalyzeSource) => {
     setFormError(null);
-    const parsed = parseSiteInput(input);
+    const parsed = parseSiteInput(value);
     if (!parsed.ok) {
       setFieldError(texts.errors[parsed.error]);
       document.getElementById('free-site-url')?.focus();
@@ -190,15 +212,62 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
       setFormError('QUOTA_EXCEEDED');
       return;
     }
+    const request = { url: parsed.url, source: origin };
     if (token) {
-      void startCrawl(parsed.url, token);
+      void startCrawl(request, token);
     } else {
       // Sin token todavía: se envía en cuanto Turnstile lo entregue (onToken)
-      pendingUrl.current = parsed.url;
+      pendingUrl.current = request;
       setPhase('verifying');
       load();
     }
   };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setSkippedUrl(null);
+    submitUrl(input, source);
+  };
+
+  // URLs de otros formularios de la página: el listener se registra una vez y usa siempre la
+  // versión más reciente de submitUrl (cupo, token y fase actuales)
+  const externalRef = useRef<(request: AnalyzeDetail) => void>(() => undefined);
+  useEffect(() => {
+    externalRef.current = ({ url, source: origin }) => {
+      // Nunca dos análisis a la vez: con uno en marcha, la URL nueva no se analiza, pero se avisa
+      if (phase !== 'idle' && phase !== 'done') {
+        setSkippedUrl(url);
+        return;
+      }
+      setSkippedUrl(null);
+      setInput(url);
+      setFieldError(null);
+      submitUrl(url, origin);
+    };
+  });
+
+  useEffect(() => {
+    if (!acceptExternal) return;
+    const flags = window as unknown as Record<string, unknown>;
+    flags[ANALYZER_READY_FLAG] = true;
+    const onAnalyze = (event: Event) => {
+      const detail = (event as CustomEvent<AnalyzeDetail>).detail;
+      if (detail?.url) externalRef.current(detail);
+    };
+    window.addEventListener(ANALYZE_EVENT, onAnalyze);
+
+    // Envío anterior a la hidratación: el formulario navegó con ?analizar=<url>#free-tools
+    const pending = readAnalyzeParam(window.location.search);
+    if (pending) {
+      window.history.replaceState(window.history.state, '', stripAnalyzeParam(window.location.href));
+      externalRef.current({ url: pending, source: 'hero' });
+    }
+
+    return () => {
+      flags[ANALYZER_READY_FLAG] = false;
+      window.removeEventListener(ANALYZE_EVENT, onAnalyze);
+    };
+  }, [acceptExternal]);
 
   const suggest = async (url: string) => {
     if (!jobId) return;
@@ -262,6 +331,11 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
       <div ref={containerRef} />
 
       <div aria-live="polite" className="space-y-4">
+        {skippedUrl && busy && (
+          <div role="status" className="alert alert-warning text-sm [overflow-wrap:anywhere]">
+            {fill(texts.analyzer.busyNotice, { url: skippedUrl })}
+          </div>
+        )}
         {phase === 'verifying' && <p className="text-sm text-base-content/70">{texts.analyzer.verifying}</p>}
 
         {phase === 'crawling' && (

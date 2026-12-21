@@ -2,14 +2,26 @@ import { RiSearchEyeLine } from '@remixicon/react';
 import { freeToolsEnabled, turnstileSiteKey } from '@/lib/free/config';
 import { getServerTranslations } from '@/lib/i18n/server';
 import type { Language } from '@/lib/i18n/ui';
+import type { AnalyzeSource } from '@/lib/landing/analyzeHandoff';
 import { FreeAnalyzer } from './FreeAnalyzer';
 
 /**
  * Tarjeta del análisis gratuito, renderizada en el servidor: la usan la sección `#free-tools` de
  * la landing y las páginas de contenido (`<Analizador />` en MDX). Comparte cupo, Turnstile y
  * textos en cualquier página; si las herramientas están apagadas invita a crear una cuenta.
+ * `acceptExternal` solo en la landing: ahí el hero y la llamada final le pasan la URL.
  */
-export function FreeAnalyzerBlock({ lang, id }: { lang: Language; id?: string }) {
+export function FreeAnalyzerBlock({
+  lang,
+  id,
+  source = 'content',
+  acceptExternal = false,
+}: {
+  lang: Language;
+  id?: string;
+  source?: AnalyzeSource;
+  acceptExternal?: boolean;
+}) {
   const t = getServerTranslations(lang).home.freeTools;
   const siteKey = turnstileSiteKey();
   const enabled = freeToolsEnabled() && siteKey !== null;
@@ -31,7 +43,7 @@ export function FreeAnalyzerBlock({ lang, id }: { lang: Language; id?: string })
         </div>
 
         {enabled && siteKey ? (
-          <FreeAnalyzer texts={t} lang={lang} siteKey={siteKey} />
+          <FreeAnalyzer texts={t} lang={lang} siteKey={siteKey} source={source} acceptExternal={acceptExternal} />
         ) : (
           <div role="status" className="alert bg-base-200 border-base-300">
             <span>{t.unavailable}</span>

@@ -44,7 +44,7 @@ export function mdxComponents(lang: Language) {
     CupoSugerencias: () => <>{FREE_LIMITS.suggestions}</>,
     Analizador: () => (
       <div className="not-prose my-10">
-        <FreeAnalyzerBlock lang={lang} id="auditar" />
+        <FreeAnalyzerBlock lang={lang} id="auditar" source="content" />
       </div>
     ),
   };
