@@ -1,3 +1,4 @@
+import type { FreeErrorCode } from '@/lib/free/types';
 import type { AnalyzeSource } from '@/lib/landing/analyzeHandoff';
 import { SIGNUP_METHOD_COOKIE } from './signupCookie';
 import { analyticsLocation, analyticsReferrer, isMeasuredPath } from './urls';
@@ -8,10 +9,29 @@ declare global {
   }
 }
 
-/** Eventos propios. No añadir datos personales ni la URL que analiza el visitante. */
+/**
+ * Errores del análisis gratuito que se envían como fallo. La URL mal escrita es un error del campo,
+ * el servicio desactivado no es un intento y el cupo agotado va como `free_limit_reached`.
+ */
+export type ReportableAnalysisError = Exclude<FreeErrorCode, 'INVALID_URL' | 'DISABLED' | 'QUOTA_EXCEEDED'>;
+
+export type FreeTool = 'crawl' | 'suggestions';
+
+/**
+ * Eventos propios: el único catálogo de la propiedad. No añadir datos personales ni la URL que analiza
+ * el visitante (ni sus páginas). La política de privacidad enumera estas acciones: mantenerla al día.
+ */
 interface AnalyticsEvents {
   /** `source`: formulario desde el que se lanzó (hero, llamada final, sección o página de contenido). */
   free_analysis_start: { source: AnalyzeSource };
+  /** `page_count`: páginas con resultados. En GA4 es una métrica personalizada, no una dimensión. */
+  free_analysis_complete: { source: AnalyzeSource; page_count: number };
+  free_analysis_error: { code: ReportableAnalysisError };
+  /** Una vez por herramienta en cada carga de la página. */
+  free_limit_reached: { tool: FreeTool };
+  free_suggestion_generated: Record<string, never>;
+  /** Antes de saber si el alta termina; `sign_up` marca el alta completada. */
+  sign_up_start: { method: 'email' | 'google' };
   sign_up: { method: 'email' | 'google' };
 }
 
