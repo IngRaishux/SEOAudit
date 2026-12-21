@@ -110,6 +110,12 @@ describe('sitemap con contenido', () => {
   it('nunca incluye borradores en producción', () => {
     expect(publicRoutes(PUBLISHED).some((r) => r.path.endsWith('/borrador'))).toBe(false);
   });
+
+  it('una página noindex no aparece en el sitemap ni en llms.txt', () => {
+    const content = [entry('page', 'es', 'politica-de-privacidad', { noindex: true })];
+    expect(sitemapEntries(content)).toEqual(sitemapEntries([]));
+    expect(buildLlmsTxt(content)).toBe(buildLlmsTxt([]));
+  });
 });
 
 describe('llms.txt', () => {

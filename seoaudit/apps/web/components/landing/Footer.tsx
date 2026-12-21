@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
+import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
 import { blogIndexPath, contentPath, publishedContent } from '@/lib/content';
+import { privacyPath } from '@/lib/content/legal';
 import { landingPath } from '@/lib/i18n/language';
 import { getServerTranslations } from '@/lib/i18n/server';
 import type { SectionProps } from './types';
@@ -14,7 +16,8 @@ export function Footer({ texts, lang, onLanding = false }: SectionProps & { onLa
   const { footer, hero } = texts;
   const resources = getServerTranslations(lang).content.footer;
   const section = (anchor: string) => (onLanding ? `#${anchor}` : `${landingPath(lang)}#${anchor}`);
-  const pages = publishedContent({ kind: 'page', lang });
+  const pages = publishedContent({ kind: 'page', lang }).filter((page) => !page.noindex);
+  const privacy = privacyPath(lang);
   const hasPosts = publishedContent({ kind: 'post', lang }).length > 0;
 
   return (
@@ -50,6 +53,12 @@ export function Footer({ texts, lang, onLanding = false }: SectionProps & { onLa
         <h6 className="footer-title">{footer.account}</h6>
         <Link href="/register" className="link link-hover">{hero.ctaPrimaryGuest}</Link>
         <Link href="/login" className="link link-hover">{hero.ctaSecondaryGuest}</Link>
+        {privacy && (
+          <Link href={privacy} className="link link-hover">{getServerTranslations(lang).consent.privacy}</Link>
+        )}
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <CookieSettingsButton label={getServerTranslations(lang).consent.settings} />
+        )}
       </nav>
     </footer>
   );
