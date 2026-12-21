@@ -21,16 +21,24 @@ Si el sistema indica `prefers-reduced-motion: reduce`, la landing MUST mostrar t
 - **WHEN** un visitante con movimiento reducido abre la landing y la recorre
 - **THEN** todo el contenido está visible en su posición final en todo momento
 
+## ADDED Requirements
+
 ### Requirement: Paseo del cangrejo en el hero
-Con el movimiento permitido, el cangrejo decorativo del hero SHALL recorrer el hero en zigzag: de izquierda a derecha, al llegar al borde bajar una fila y seguir de derecha a izquierda, y al terminar la última fila volver a empezar arriba. Mientras avanza MUST balancearse inclinado hacia donde camina. MUST pasar por detrás del contenido sin impedir leer el texto ni usar el formulario, MUST pausarse cuando el hero no está en pantalla y MUST NOT causar desplazamiento horizontal. Con movimiento reducido o sin JavaScript MUST quedarse quieto.
+Con el movimiento permitido, el cangrejo decorativo del hero SHALL recorrer el hero en zigzag, fila por fila, balanceándose hacia donde camina. MUST pasar por detrás del contenido sin estorbar, MUST pausarse fuera de pantalla y MUST NOT causar desplazamiento horizontal. Con movimiento reducido o sin JavaScript MUST quedarse quieto.
 
 #### Scenario: Paseo
 - **WHEN** un visitante abre `/` sin preferencia de movimiento reducido
-- **THEN** el cangrejo avanza hacia la derecha balanceándose y, al llegar al borde, baja y regresa hacia la izquierda
+- **THEN** el cangrejo avanza hacia la derecha balanceándose y, al llegar al borde, baja una fila y regresa hacia la izquierda
+- **AND** al terminar la última fila vuelve a empezar arriba
+
+#### Scenario: Hero fuera de pantalla
+- **WHEN** el visitante hace scroll hasta que el hero deja de verse
+- **THEN** el cangrejo se detiene y retoma el paseo cuando el hero vuelve a verse
 
 #### Scenario: Formulario durante el paseo
 - **WHEN** el cangrejo pasa por detrás del campo de URL
 - **THEN** el visitante puede pulsar en el campo y escribir
+- **AND** el texto del hero sigue legible y la página no se desplaza en horizontal
 
 #### Scenario: Movimiento reducido
 - **WHEN** un visitante con movimiento reducido abre `/`
