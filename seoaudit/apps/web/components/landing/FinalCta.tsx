@@ -1,8 +1,15 @@
 import Image from 'next/image';
-import { CtaButtons } from './CtaButtons';
+import { LandingActions } from './LandingActions';
 import type { SectionProps } from './types';
 
-export function FinalCta({ texts, isAuthenticated }: SectionProps & { isAuthenticated: boolean }) {
+interface FinalCtaProps extends SectionProps {
+  isAuthenticated: boolean;
+  analyzerEnabled: boolean;
+}
+
+export function FinalCta({ texts, isAuthenticated, analyzerEnabled }: FinalCtaProps) {
+  // Misma condición que LandingActions: el texto sobre el campo de URL solo si el campo se muestra
+  const showForm = !isAuthenticated && analyzerEnabled;
   return (
     <section className="px-4 py-20">
       <div data-motion="reveal" className="group relative max-w-4xl mx-auto card bg-primary text-primary-content shadow-xl">
@@ -18,8 +25,15 @@ export function FinalCta({ texts, isAuthenticated }: SectionProps & { isAuthenti
         />
         <div className="card-body items-center text-center py-12 gap-4">
           <h2 className="text-3xl md:text-4xl font-bold">{texts.finalCta.title}</h2>
-          <p className="text-lg opacity-80 mb-2">{texts.finalCta.subtitle}</p>
-          <CtaButtons texts={texts.hero} isAuthenticated={isAuthenticated} onPrimary />
+          <p className="text-lg opacity-80 mb-2">{showForm ? texts.finalCta.subtitleAnalyzer : texts.finalCta.subtitle}</p>
+          <LandingActions
+            texts={texts}
+            isAuthenticated={isAuthenticated}
+            analyzerEnabled={analyzerEnabled}
+            id="final-site-url"
+            source="final"
+            onPrimary
+          />
         </div>
       </div>
     </section>

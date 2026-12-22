@@ -1,15 +1,34 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiMagicLine, RiRefreshLine } from '@remixicon/react';
+import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiLockLine, RiMagicLine, RiMailSendLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
-import { trackEvent } from '@/lib/analytics/gtag';
+import { createLimitTracker, reportableAnalysisError } from '@/lib/analytics/funnel';
+import { trackEvent, type FreeTool } from '@/lib/analytics/gtag';
 import { parseSiteInput } from '@/lib/free/input';
+import {
+  ANALYZE_EVENT,
+  ANALYZER_READY_FLAG,
+  readAnalyzeParam,
+  stripAnalyzeParam,
+  type AnalyzeDetail,
+  type AnalyzeSource,
+} from '@/lib/landing/analyzeHandoff';
 import { pageIssues, type PageIssue } from '@/lib/free/issues';
-import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSiteSummary, FreeSuggestion } from '@/lib/free/types';
+import type {
+  FreeErrorCode,
+  FreeGeoPreview,
+  FreeJobStatus,
+  FreePageSummary,
+  FreeQuota,
+  FreeSiteSummary,
+  FreeSuggestion,
+} from '@/lib/free/types';
 import type { Language } from '@/lib/i18n/ui';
+import { fill } from './fill';
+import { FreeReportForm } from './FreeReportForm';
+import { GeoPreview, LimitNotice, RegisterLink } from './FreeUpsell';
 import type { HomeTexts } from './types';
 import { useTurnstile } from './useTurnstile';
 
@@ -19,8 +38,16 @@ type SuggestionState = { status: 'loading' } | { status: 'done'; data: FreeSugge
 
 const POLL_MS = 1000;
 
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key] ?? ''));
+/**
+ * Límites ya enviados a la analítica: uno por herramienta en cada carga de la página. A nivel de módulo
+ * para que volver a la landing sin recargar no lo reinicie. En el servidor nunca se llama (solo desde
+ * manejadores y efectos), así que no se comparte entre visitantes.
+ */
+const firstLimitReach = createLimitTracker();
+
+function reachLimit(tool: FreeTool) {
+  if (firstLimitReach(tool)) trackEvent('free_limit_reached', { tool });
+}
 
 function displayPath(url: string) {
   try {
@@ -39,33 +66,66 @@ async function readJson<T>(response: Response): Promise<T | null> {
   }
 }
 
-export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Language; siteKey: string }) {
+interface FreeAnalyzerProps {
+  texts: Texts;
+  lang: Language;
+  siteKey: string;
+  /** Origen de los análisis lanzados desde su propio campo, para la analítica. */
+  source: AnalyzeSource;
+  /**
+   * Acepta URLs de otros formularios de la página (evento `seobab:analyze` y `?analizar=`).
+   * Solo en la sección `#free-tools` de la landing: los analizadores de contenido no reaccionan.
+   */
+  acceptExternal?: boolean;
+}
+
+export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = false }: FreeAnalyzerProps) {
   const [input, setInput] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [formError, setFormError] = useState<FreeErrorCode | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  // URL enviada desde otro formulario mientras había un análisis en marcha: se avisa en vez de perderla
+  const [skippedUrl, setSkippedUrl] = useState<string | null>(null);
   const [quota, setQuota] = useState<FreeQuota | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [progress, setProgress] = useState({ processed: 0, total: 0 });
   const [siteUrl, setSiteUrl] = useState('');
+  // Último sitio que se intentó analizar, aunque el cupo lo rechazara: el registro propone ese
+  const [attemptedUrl, setAttemptedUrl] = useState('');
   const [pages, setPages] = useState<FreePageSummary[]>([]);
   const [site, setSite] = useState<FreeSiteSummary | null>(null);
+  const [sitemapTotal, setSitemapTotal] = useState<number | null>(null);
+  const [preview, setPreview] = useState<FreeGeoPreview | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, SuggestionState>>({});
-  const pendingUrl = useRef<string | null>(null);
+  const pendingUrl = useRef<AnalyzeDetail | null>(null);
+  // Origen del análisis en curso, para el evento de análisis completado (no en el estado: no debe
+  // reiniciar el sondeo)
+  const sourceRef = useRef<AnalyzeSource>(source);
+  /** Único punto de fallo del análisis: mide el error (o el límite) y lo muestra. */
+  const failAnalysis = useCallback((code: FreeErrorCode) => {
+    if (code === 'QUOTA_EXCEEDED') {
+      reachLimit('crawl');
+    } else {
+      const reportable = reportableAnalysisError(code);
+      if (reportable) trackEvent('free_analysis_error', { code: reportable });
+    }
+    setFormError(code);
+  }, []);
   // Se asigna más abajo: Turnstile la llama cuando entrega el token de un envío pendiente
-  const startRef = useRef<(url: string, token: string) => void>(() => undefined);
+  const startRef = useRef<(request: AnalyzeDetail, token: string) => void>(() => undefined);
   const { containerRef, token, load, reset } = useTurnstile(siteKey, lang, {
     onToken: (value) => {
-      const url = pendingUrl.current;
-      if (!url) return;
+      const request = pendingUrl.current;
+      if (!request) return;
       pendingUrl.current = null;
-      startRef.current(url, value);
+      startRef.current(request, value);
     },
     onError: () => {
       if (!pendingUrl.current) return;
       pendingUrl.current = null;
-      setFormError('TURNSTILE_FAILED');
+      failAnalysis('TURNSTILE_FAILED');
       setPhase('idle');
     },
   });
@@ -96,7 +156,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
   const suggestionsLeft = quota ? quota.suggestions.limit - quota.suggestions.used : null;
 
   const startCrawl = useCallback(
-    async (url: string, token: string) => {
+    async ({ url, source: origin }: AnalyzeDetail, token: string) => {
       setPhase('starting');
       reset();
       try {
@@ -110,29 +170,33 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
         if (!res.ok || !data?.jobId) {
           const code = data?.code ?? 'SERVER_ERROR';
           if (code === 'INVALID_URL') setFieldError(texts.errors.INVALID_URL);
-          else setFormError(code);
+          else failAnalysis(code);
           setPhase('idle');
           return;
         }
-        trackEvent('free_analysis_start', {});
+        trackEvent('free_analysis_start', { source: origin });
+        sourceRef.current = origin;
         setSiteUrl(url);
         setPages([]);
         setSite(null);
+        setSitemapTotal(null);
+        setPreview(null);
+        setExporting(false);
         setSelected(null);
         setSuggestions({});
         setProgress({ processed: 0, total: 0 });
         setJobId(data.jobId);
         setPhase('crawling');
       } catch {
-        setFormError('SERVER_ERROR');
+        failAnalysis('SERVER_ERROR');
         setPhase('idle');
       }
     },
-    [texts.errors.INVALID_URL, reset],
+    [texts.errors.INVALID_URL, reset, failAnalysis],
   );
 
   useEffect(() => {
-    startRef.current = (url, value) => void startCrawl(url, value);
+    startRef.current = (request, value) => void startCrawl(request, value);
   }, [startCrawl]);
 
   // Sondeo del rastreo
@@ -146,21 +210,25 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
         const data = await readJson<FreeJobStatus & { code?: FreeErrorCode }>(res);
         if (cancelled) return;
         if (!res.ok || !data) {
-          setFormError(data?.code ?? 'SERVER_ERROR');
+          failAnalysis(data?.code ?? 'SERVER_ERROR');
           setPhase('idle');
           return;
         }
         setQuota(data.quota);
         setProgress({ processed: data.processed, total: data.total });
         if (data.status === 'completed') {
+          // La fase pasa a `done` y el sondeo se detiene: el evento sale una sola vez
+          trackEvent('free_analysis_complete', { source: sourceRef.current, page_count: data.pages?.length ?? 0 });
           setPages(data.pages ?? []);
           setSite(data.site ?? null);
+          setSitemapTotal(data.sitemapTotal ?? null);
+          setPreview(data.preview ?? null);
           setSelected(data.pages?.[0]?.url ?? null);
           setPhase('done');
           return;
         }
         if (data.status === 'failed') {
-          setFormError(data.error ?? 'CRAWL_FAILED');
+          failAnalysis(data.error ?? 'CRAWL_FAILED');
           setPhase('idle');
           return;
         }
@@ -174,34 +242,87 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [phase, jobId]);
+  }, [phase, jobId, failAnalysis]);
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const submitUrl = (value: string, origin: AnalyzeSource) => {
     setFormError(null);
-    const parsed = parseSiteInput(input);
+    const parsed = parseSiteInput(value);
     if (!parsed.ok) {
       setFieldError(texts.errors[parsed.error]);
       document.getElementById('free-site-url')?.focus();
       return;
     }
     setFieldError(null);
+    setAttemptedUrl(parsed.url);
     if (crawlLeft === 0) {
-      setFormError('QUOTA_EXCEEDED');
+      failAnalysis('QUOTA_EXCEEDED');
       return;
     }
+    const request = { url: parsed.url, source: origin };
     if (token) {
-      void startCrawl(parsed.url, token);
+      void startCrawl(request, token);
     } else {
       // Sin token todavía: se envía en cuanto Turnstile lo entregue (onToken)
-      pendingUrl.current = parsed.url;
+      pendingUrl.current = request;
       setPhase('verifying');
       load();
     }
   };
 
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setSkippedUrl(null);
+    submitUrl(input, source);
+  };
+
+  // URLs de otros formularios de la página: el listener se registra una vez y usa siempre la
+  // versión más reciente de submitUrl (cupo, token y fase actuales)
+  const externalRef = useRef<(request: AnalyzeDetail) => void>(() => undefined);
+  useEffect(() => {
+    externalRef.current = ({ url, source: origin }) => {
+      // Nunca dos análisis a la vez: con uno en marcha, la URL nueva no se analiza, pero se avisa
+      if (phase !== 'idle' && phase !== 'done') {
+        setSkippedUrl(url);
+        return;
+      }
+      setSkippedUrl(null);
+      setInput(url);
+      setFieldError(null);
+      submitUrl(url, origin);
+    };
+  });
+
+  useEffect(() => {
+    if (!acceptExternal) return;
+    const flags = window as unknown as Record<string, unknown>;
+    flags[ANALYZER_READY_FLAG] = true;
+    const onAnalyze = (event: Event) => {
+      const detail = (event as CustomEvent<AnalyzeDetail>).detail;
+      if (detail?.url) externalRef.current(detail);
+    };
+    window.addEventListener(ANALYZE_EVENT, onAnalyze);
+
+    // Envío anterior a la hidratación: el formulario navegó con ?analizar=<url>#free-tools
+    const pending = readAnalyzeParam(window.location.search);
+    if (pending) {
+      window.history.replaceState(window.history.state, '', stripAnalyzeParam(window.location.href));
+      externalRef.current({ url: pending, source: 'hero' });
+    }
+
+    return () => {
+      flags[ANALYZER_READY_FLAG] = false;
+      window.removeEventListener(ANALYZE_EVENT, onAnalyze);
+    };
+  }, [acceptExternal]);
+
   const suggest = async (url: string) => {
     if (!jobId) return;
+    // Sin cupo, el botón sigue activo para que el intento se mida: se avisa sin llamar al servidor
+    if (suggestionsLeft === 0) {
+      reachLimit('suggestions');
+      setSuggestions((prev) => ({ ...prev, [url]: { status: 'error', code: 'QUOTA_EXCEEDED' } }));
+      return;
+    }
     setSuggestions((prev) => ({ ...prev, [url]: { status: 'loading' } }));
     try {
       const res = await fetch('/api/free/suggestions', {
@@ -211,6 +332,8 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
       });
       const data = await readJson<{ suggestion?: FreeSuggestion; code?: FreeErrorCode; quota?: FreeQuota }>(res);
       if (data?.quota) setQuota(data.quota);
+      if (res.ok && data?.suggestion) trackEvent('free_suggestion_generated', {});
+      else if (data?.code === 'QUOTA_EXCEEDED') reachLimit('suggestions');
       setSuggestions((prev) => ({
         ...prev,
         [url]:
@@ -262,6 +385,11 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
       <div ref={containerRef} />
 
       <div aria-live="polite" className="space-y-4">
+        {skippedUrl && busy && (
+          <div role="status" className="alert alert-warning text-sm [overflow-wrap:anywhere]">
+            {fill(texts.analyzer.busyNotice, { url: skippedUrl })}
+          </div>
+        )}
         {phase === 'verifying' && <p className="text-sm text-base-content/70">{texts.analyzer.verifying}</p>}
 
         {phase === 'crawling' && (
@@ -281,9 +409,9 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
           <div role="alert" className={`alert ${formError === 'QUOTA_EXCEEDED' ? 'alert-warning' : 'alert-error'}`}>
             <span>{errorText(formError)}</span>
             {formError === 'QUOTA_EXCEEDED' && (
-              <Link href="/register" className="btn btn-sm">
+              <RegisterLink siteUrl={attemptedUrl} className="btn btn-sm">
                 {texts.cta.button}
-              </Link>
+              </RegisterLink>
             )}
           </div>
         )}
@@ -300,19 +428,45 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
                 {fill(texts.results.summary, { count: pages.length, issues: pagesWithIssues })}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setPhase('idle');
-                setPages([]);
-                document.getElementById('free-site-url')?.focus();
-              }}
-            >
-              <RiRefreshLine className="size-4" aria-hidden="true" />
-              {texts.analyzer.newAnalysis}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                aria-expanded={exporting}
+                onClick={() => setExporting((open) => !open)}
+              >
+                <RiMailSendLine className="size-4" aria-hidden="true" />
+                {texts.report.open}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setPhase('idle');
+                  setPages([]);
+                  document.getElementById('free-site-url')?.focus();
+                }}
+              >
+                <RiRefreshLine className="size-4" aria-hidden="true" />
+                {texts.analyzer.newAnalysis}
+              </button>
+            </div>
           </div>
+
+          {exporting && jobId && (
+            <FreeReportForm
+              key={jobId}
+              texts={texts.report}
+              lang={lang}
+              jobId={jobId}
+              formatDate={formatDate}
+              onCancel={() => setExporting(false)}
+            />
+          )}
+
+          {sitemapTotal !== null && sitemapTotal > pages.length && (
+            <LimitNotice texts={texts.upsell} lang={lang} siteUrl={siteUrl} analyzed={pages.length} total={sitemapTotal} />
+          )}
 
           {site && <SiteSummaryCard texts={texts} site={site} />}
 
@@ -328,6 +482,7 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
               suggestions={suggestions}
               suggestionsLeft={suggestionsLeft}
               onSuggest={suggest}
+              siteUrl={siteUrl}
             />
           )}
 
@@ -355,6 +510,9 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
               </div>
               <SuggestionPanel
                 texts={texts}
+                siteUrl={siteUrl}
+                // El servidor aplica la misma regla: sin cuenta, solo la primera página
+                locked={selectedPage.url !== pages[0].url}
                 page={selectedPage}
                 state={suggestions[selectedPage.url]}
                 suggestionsLeft={suggestionsLeft}
@@ -364,16 +522,18 @@ export function FreeAnalyzer({ texts, lang, siteKey }: { texts: Texts; lang: Lan
             </div>
           )}
 
+          {preview && <GeoPreview texts={texts.upsell} lang={lang} preview={preview} />}
+
           <p className="text-sm text-base-content/60">{texts.results.notSaved}</p>
           <div className="alert bg-primary/10 border-primary/30 grid-cols-1 sm:grid-cols-[1fr_auto] text-left">
             <div>
               <p className="font-semibold text-base-content">{texts.cta.title}</p>
               <p className="text-sm text-base-content/70">{texts.cta.desc}</p>
             </div>
-            <Link href="/register" className="btn btn-primary landing-cta-primary">
+            <RegisterLink siteUrl={siteUrl} className="btn btn-primary landing-cta-primary">
               {texts.cta.button}
               <RiArrowRightLine className="size-4" aria-hidden="true" />
-            </Link>
+            </RegisterLink>
           </div>
         </div>
       )}
@@ -474,9 +634,20 @@ interface ResultsTableProps {
   suggestions: Record<string, SuggestionState>;
   suggestionsLeft: number | null;
   onSuggest: (url: string) => void;
+  siteUrl: string;
 }
 
-function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestions, suggestionsLeft, onSuggest }: ResultsTableProps) {
+function ResultsTable({
+  texts,
+  pages,
+  issuesByUrl,
+  selected,
+  onSelect,
+  suggestions,
+  suggestionsLeft,
+  onSuggest,
+  siteUrl,
+}: ResultsTableProps) {
   const length = (value: string | null) =>
     value?.trim() ? fill(texts.results.chars, { count: value.trim().length }) : texts.results.none;
 
@@ -498,7 +669,7 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
           </tr>
         </thead>
         <tbody>
-          {pages.map((page) => {
+          {pages.map((page, index) => {
             const issues = issuesByUrl.get(page.url) ?? [];
             const state = suggestions[page.url];
             const isSelected = page.url === selected;
@@ -537,25 +708,37 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
                     <button type="button" className="btn btn-ghost btn-xs" aria-pressed={isSelected} onClick={() => onSelect(page.url)}>
                       {texts.results.select}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-primary btn-xs whitespace-nowrap"
-                      disabled={state?.status === 'loading' || state?.status === 'done' || suggestionsLeft === 0}
-                      title={suggestionsLeft === 0 ? texts.suggestions.exhausted : undefined}
-                      onClick={() => {
-                        onSelect(page.url);
-                        onSuggest(page.url);
-                      }}
-                    >
-                      {state?.status === 'loading' ? (
-                        <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-                      ) : state?.status === 'done' ? (
-                        <RiCheckLine className="size-3.5" aria-hidden="true" />
-                      ) : (
-                        <RiMagicLine className="size-3.5" aria-hidden="true" />
-                      )}
-                      {state?.status === 'loading' ? texts.suggestions.generating : texts.suggestions.generate}
-                    </button>
+                    {index === 0 ? (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-primary btn-xs whitespace-nowrap"
+                        disabled={state?.status === 'loading' || state?.status === 'done'}
+                        title={suggestionsLeft === 0 ? texts.suggestions.exhausted : undefined}
+                        onClick={() => {
+                          onSelect(page.url);
+                          onSuggest(page.url);
+                        }}
+                      >
+                        {state?.status === 'loading' ? (
+                          <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+                        ) : state?.status === 'done' ? (
+                          <RiCheckLine className="size-3.5" aria-hidden="true" />
+                        ) : (
+                          <RiMagicLine className="size-3.5" aria-hidden="true" />
+                        )}
+                        {state?.status === 'loading' ? texts.suggestions.generating : texts.suggestions.generate}
+                      </button>
+                    ) : (
+                      <RegisterLink
+                        siteUrl={siteUrl}
+                        placement="suggestion"
+                        className="btn btn-ghost btn-xs whitespace-nowrap"
+                        label={texts.suggestions.locked}
+                      >
+                        <RiLockLine className="size-3.5" aria-hidden="true" />
+                        {texts.suggestions.unlock}
+                      </RegisterLink>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -569,6 +752,9 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
 
 interface SuggestionPanelProps {
   texts: Texts;
+  siteUrl: string;
+  /** Página sin sugerencias en el modo gratuito: se invita a crear una cuenta. */
+  locked: boolean;
   page: FreePageSummary;
   state: SuggestionState | undefined;
   suggestionsLeft: number | null;
@@ -576,7 +762,7 @@ interface SuggestionPanelProps {
   errorText: (code: FreeErrorCode) => string;
 }
 
-function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, errorText }: SuggestionPanelProps) {
+function SuggestionPanel({ texts, siteUrl, locked, page, state, suggestionsLeft, onSuggest, errorText }: SuggestionPanelProps) {
   return (
     <div className="min-w-0 rounded-box border border-base-300 p-4 space-y-4" aria-live="polite">
       <h5 className="font-semibold text-base-content flex items-center gap-2">
@@ -584,7 +770,15 @@ function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, error
         {texts.suggestions.title}
       </h5>
 
-      {state?.status === 'done' ? (
+      {locked ? (
+        <div className="space-y-3">
+          <p className="text-sm text-base-content/70">{texts.suggestions.locked}</p>
+          <RegisterLink siteUrl={siteUrl} placement="suggestion" className="btn btn-primary btn-sm">
+            <RiLockLine className="size-4" aria-hidden="true" />
+            {texts.cta.button}
+          </RegisterLink>
+        </div>
+      ) : state?.status === 'done' ? (
         <dl className="space-y-4">
           <CompareRow label={texts.results.titleCol} texts={texts} current={page.title} suggested={state.data.title} />
           <CompareRow label={texts.results.descriptionCol} texts={texts} current={page.description} suggested={state.data.description} />
@@ -604,14 +798,14 @@ function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, error
       ) : (
         <div className="space-y-3">
           {state?.status === 'error' && (
-            <div role="alert" className="alert alert-error text-sm">
+            <div role="alert" className={`alert ${state.code === 'QUOTA_EXCEEDED' ? 'alert-warning' : 'alert-error'} text-sm`}>
               {errorText(state.code)}
             </div>
           )}
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            disabled={state?.status === 'loading' || suggestionsLeft === 0}
+            disabled={state?.status === 'loading'}
             onClick={onSuggest}
           >
             {state?.status === 'loading' ? (

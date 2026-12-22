@@ -63,6 +63,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
       return;
     }
 
+    trackEvent('sign_up_start', { method: 'email' });
     setIsLoading(true);
     try {
       const email = values.email.trim();
@@ -105,6 +106,8 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
   }
 
   async function handleGoogleSignUp() {
+    // No se espera al envío: retrasar la salida a Google cuesta más que perder algún inicio
+    trackEvent('sign_up_start', { method: 'google' });
     setIsLoading(true);
     try {
       await signIn('google', { callbackUrl: inviteCallbackUrl(invite), redirect: true });

@@ -1,12 +1,12 @@
-import { crawlSite, NoSitemapError } from '@seo-optimizer/crawler';
-import { jobStore, type Job } from '@/lib/jobStore';
+import { crawlSite, NoSitemapError, type PageSeo } from '@seo-optimizer/crawler';
+import type { FreeJobPage, FreeJobResult, IFreeJob } from '@/lib/models/FreeJob';
+import { completeFreeJob, failFreeJob, updateFreeJobProgress } from '@/lib/repositories/freeJobRepository';
 import { settleCrawl } from '@/lib/repositories/freeUsageRepository';
-import { FREE_SESSION_TTL_MS } from './session';
 import type { FreePageSummary, FreeSiteSummary } from './types';
 import { archiveKind } from './wordpress';
 
 /** Resumen por página que ve el visitante: sin HTML ni texto completo. */
-export function summarizePages(job: Job): FreePageSummary[] {
+export function summarizePages(job: Pick<IFreeJob, 'result'>): FreePageSummary[] {
   return (job.result?.pages ?? []).map((page) => ({
     url: page.url,
     statusCode: page.statusCode,
@@ -21,49 +21,68 @@ export function summarizePages(job: Job): FreePageSummary[] {
 }
 
 /** Resumen del sitio (WordPress, plugin SEO, sitemap y su fuente) del análisis terminado. */
-export function summarizeSite(job: Job): FreeSiteSummary | null {
+export function summarizeSite(job: Pick<IFreeJob, 'result'>): FreeSiteSummary | null {
   const site = job.result?.site;
   if (!site) return null;
   return { sitemapUrl: site.sitemapUrl, sitemapSource: site.sitemapSource, wordpress: site.wordpress, seoPlugin: site.seoPlugin };
 }
 
+/** Lo que se guarda de cada página: el contenido completo no sale del rastreo. */
+const toJobPage = ({ url, statusCode, title, description, canonical, robots, h1, wordCount, htmlLang }: PageSeo): FreeJobPage => ({
+  url,
+  statusCode,
+  title,
+  description,
+  canonical,
+  robots,
+  h1,
+  wordCount,
+  htmlLang,
+});
+
+export interface FreeCrawlInput {
+  jobId: string;
+  url: string;
+  visitor: string;
+  /** Día UTC del cupo reservado, para devolver lo no usado aunque se cruce la medianoche. */
+  day: string;
+  reserved: number;
+}
+
 /**
  * Rastrea un análisis gratuito: como máximo las páginas reservadas, solo del mismo host y sin
- * renderizado. No persiste nada; devuelve al cupo lo que no se rastreó y borra el trabajo a la hora.
+ * renderizado. Guarda el resultado, que caduca a la hora, y devuelve al cupo lo que no se rastreó.
  */
-export async function runFreeCrawl(jobId: string): Promise<void> {
-  const job = jobStore.get(jobId);
-  if (!job?.free) return;
-  const { visitor, day, reserved } = job.free;
-  job.status = 'running';
-
-  let crawled = 0;
+export async function runFreeCrawl({ jobId, url, visitor, day, reserved }: FreeCrawlInput): Promise<void> {
+  let result: FreeJobResult | null = null;
+  let errorCode: 'NO_SITEMAP' | 'CRAWL_FAILED' = 'CRAWL_FAILED';
   try {
-    const result = await crawlSite(job.url, {
+    const crawl = await crawlSite(url, {
       maxUrls: reserved,
       concurrency: 3,
       renderJs: false,
       sameHostOnly: true,
       crawl4aiUrl: process.env.CRAWL4AI_URL || 'http://localhost:11235',
       onProgress: (processed, total) => {
-        job.processed = processed;
-        job.total = total;
+        void updateFreeJobProgress(jobId, processed, total).catch((error) =>
+          console.error('Free crawl: could not save progress', jobId, error),
+        );
       },
     });
-    const pages = result.pages.filter((page) => !page.url.endsWith('.xml'));
-    crawled = pages.length;
-    job.result = { ...result, total: pages.length, pages };
-    job.status = 'completed';
+    const pages = crawl.pages.filter((page) => !page.url.endsWith('.xml'));
+    // Lo que no es una página tampoco cuenta en el total del sitemap: si no, un sitio completo parecería parcial
+    const skipped = crawl.pages.length - pages.length;
+    result = { site: crawl.site, sitemapTotal: crawl.sitemapTotal - skipped, pages: pages.map(toJobPage) };
   } catch (error) {
-    job.status = 'failed';
-    job.free.errorCode = error instanceof NoSitemapError ? 'NO_SITEMAP' : 'CRAWL_FAILED';
-    job.error = error instanceof Error ? error.message : String(error);
-    console.error('Free crawl failed', jobId, job.error);
-  } finally {
-    job.finishedAt = Date.now();
-    await settleCrawl(visitor, day, reserved - crawled).catch((error) =>
-      console.error('Free crawl: could not settle quota', jobId, error),
-    );
-    setTimeout(() => jobStore.delete(jobId), FREE_SESSION_TTL_MS).unref?.();
+    if (error instanceof NoSitemapError) errorCode = 'NO_SITEMAP';
+    console.error('Free crawl failed', jobId, error instanceof Error ? error.message : String(error));
   }
+
+  // Antes de publicar el final: así el último sondeo ya trae el cupo ajustado
+  await settleCrawl(visitor, day, reserved - (result?.pages.length ?? 0)).catch((error) =>
+    console.error('Free crawl: could not settle quota', jobId, error),
+  );
+  await (result ? completeFreeJob(jobId, result) : failFreeJob(jobId, errorCode)).catch((error) =>
+    console.error('Free crawl: could not save result', jobId, error),
+  );
 }
