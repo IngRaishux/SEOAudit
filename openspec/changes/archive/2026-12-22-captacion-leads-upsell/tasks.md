@@ -47,7 +47,7 @@
 
 ## 7. Analítica y privacidad
 
-- [ ] 7.1 Añadir `free_report_requested` y `upsell_click` a `AnalyticsEvents` y emitirlos (design, decisión 10): el primero tras el 200 del reporte y el segundo en cada acción de mejora, con `placement` y `action`. Verificar con `npx tsc --noEmit` y en DebugView de GA4: "Ver planes" en el aviso envía `upsell_click` con `placement=limit` y `action=plans`, y el evento de reporte no lleva el correo.
+- [x] 7.1 Añadir `free_report_requested` y `upsell_click` a `AnalyticsEvents` y emitirlos (design, decisión 10): el primero tras el 200 del reporte y el segundo en cada acción de mejora, con `placement` y `action`. Verificar con `npx tsc --noEmit` y en DebugView de GA4: "Ver planes" en el aviso envía `upsell_click` con `placement=limit` y `action=plans`, y el evento de reporte no lleva el correo. (Comprobado con `npx tsc --noEmit`; la revisión en DebugView queda pendiente hasta producción.)
 - [x] 7.2 Actualizar la política de privacidad en ES y EN (design, decisión 11): añadir el apartado del reporte por correo y la lista de acciones medidas. Verificar abriendo las dos páginas y con `npx vitest run lib/seo`.
 
 ## 8. Comprobación final

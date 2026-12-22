@@ -49,12 +49,16 @@ Cada visitante SHALL poder rastrear como máximo 20 páginas por día natural UT
 - **THEN** el visitante vuelve a tener 20 páginas de rastreo y 20 de sugerencias
 
 ### Requirement: Sugerencias con IA gratuitas
-Desde los resultados, el visitante SHALL poder generar sugerencias con IA (title, description y keywords) para una página rastreada en su análisis. Las sugerencias MUST tener su propio cupo de 20 páginas por día UTC, independiente del de rastreo, y solo MUST descontarse cuando la generación termina bien.
+Desde los resultados, el visitante SHALL poder generar sugerencias con IA (title, description y keywords) solo para la primera página de los resultados de su análisis. Las sugerencias MUST tener su propio cupo de 20 páginas por día UTC, independiente del de rastreo, y solo MUST descontarse cuando la generación termina bien.
 
 #### Scenario: Generar sugerencias
-- **WHEN** el visitante pide sugerencias para una página de sus resultados
+- **WHEN** el visitante pide sugerencias para la primera página de sus resultados
 - **THEN** ve el title, la description y las keywords sugeridos junto a los actuales
 - **AND** su cupo de sugerencias baja en 1
+
+#### Scenario: Otra página del análisis
+- **WHEN** se piden sugerencias para una página del análisis que no es la primera
+- **THEN** la petición se rechaza sin llamar a la IA y sin descontar cupo
 
 #### Scenario: Página ajena al análisis
 - **WHEN** se piden sugerencias para una URL que no forma parte del análisis de ese visitante
@@ -103,7 +107,7 @@ El análisis gratuito MUST aceptar solo URLs `http` o `https` de sitios público
 - **THEN** el formulario muestra el error junto al campo, con la validación propia de la aplicación
 
 ### Requirement: Resultados sin guardar
-Los resultados del modo gratuito MUST NOT guardarse en la base de datos de sitios, páginas o sugerencias, y MUST dejar de estar disponibles al cerrar o recargar la página. La sección SHALL invitar a crear una cuenta para guardarlos.
+Los resultados del modo gratuito MUST NOT guardarse en la base de datos de sitios, páginas o sugerencias, y MUST dejar de mostrarse al cerrar o recargar la página. El servidor SHALL conservar aparte un resumen del análisis, sin el contenido completo de las páginas, durante una hora como máximo aproximado, y solo MUST entregarlo al visitante que lo lanzó. La sección SHALL invitar a crear una cuenta para guardarlos.
 
 #### Scenario: Recarga tras un análisis
 - **WHEN** el visitante recarga la página después de un análisis
@@ -116,6 +120,10 @@ Los resultados del modo gratuito MUST NOT guardarse en la base de datos de sitio
 #### Scenario: Sin rastro en la cuenta
 - **WHEN** el visitante crea una cuenta después de un análisis gratuito
 - **THEN** su organización no contiene el sitio ni las sugerencias del análisis gratuito
+
+#### Scenario: Petición atendida por otra instancia
+- **WHEN** el visitante pide el reporte y lo atiende una instancia del servidor distinta de la que hizo el rastreo
+- **THEN** el reporte se arma con los resultados guardados
 
 ### Requirement: Resultados por página
 La tabla de resultados SHALL mostrar por cada página su URL, estado HTTP, title y description con su longitud, número de H1 y los problemas detectados: sin title, sin description, longitud fuera de rango, sin H1, varios H1 y estado distinto de 200. Al elegir una página MUST mostrarse su vista previa SERP.
