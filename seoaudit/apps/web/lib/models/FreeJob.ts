@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 
 export type FreeJobPage = Pick<
   PageSeo,
-  'url' | 'statusCode' | 'title' | 'description' | 'canonical' | 'robots' | 'h1' | 'wordCount'
+  'url' | 'statusCode' | 'title' | 'description' | 'canonical' | 'robots' | 'h1' | 'wordCount' | 'htmlLang'
 >;
 
 /** Solo lo que usan los resultados, el reporte y las sugerencias: sin HTML ni texto de las páginas. */

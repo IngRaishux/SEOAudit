@@ -53,7 +53,7 @@
 ## 8. Comprobación final
 
 - [x] 8.1 Ejecutar `npx tsc --noEmit`, `npx vitest run` y el lint en `seoaudit/apps/web`, y verificar que pasan sin errores nuevos.
-- [ ] 8.2 Recorrer el flujo completo en `/` y `/en`:
+- [x] 8.2 Recorrer el flujo completo en `/` y `/en`:
   - analizar un sitio de más de 20 páginas;
   - ver el aviso y la vista previa;
   - generar la sugerencia de la primera página y ver bloqueadas las demás;

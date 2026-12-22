@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
       description: page.description,
       wordCount: page.wordCount,
       headings: page.h1,
+      htmlLang: page.htmlLang,
     });
     const suggestion: FreeSuggestion = {
       title: generated.title?.S ?? '',

@@ -28,7 +28,7 @@ export function summarizeSite(job: Pick<IFreeJob, 'result'>): FreeSiteSummary | 
 }
 
 /** Lo que se guarda de cada página: el contenido completo no sale del rastreo. */
-const toJobPage = ({ url, statusCode, title, description, canonical, robots, h1, wordCount }: PageSeo): FreeJobPage => ({
+const toJobPage = ({ url, statusCode, title, description, canonical, robots, h1, wordCount, htmlLang }: PageSeo): FreeJobPage => ({
   url,
   statusCode,
   title,
@@ -37,6 +37,7 @@ const toJobPage = ({ url, statusCode, title, description, canonical, robots, h1,
   robots,
   h1,
   wordCount,
+  htmlLang,
 });
 
 export interface FreeCrawlInput {
