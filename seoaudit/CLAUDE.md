@@ -99,8 +99,7 @@ seoaudit (monorepo - Turbo)
 │   │   │   └── utils/
 │   │   │       ├── password.ts
 │   │   │       ├── chartUtils.ts
-│   │   │       ├── generateSEOSuggestions.ts
-│   │   │       └── jobStore.ts
+│   │   │       └── generateSEOSuggestions.ts
 │   │   │
 │   │   ├── middleware.ts            # NextAuth route protection
 │   │   ├── public/                  # Static assets
@@ -247,6 +246,8 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site-key>
 TURNSTILE_SECRET_KEY=<secret-key>
 
 # Google Analytics: definir solo en el entorno Production. Se activa con el consentimiento del visitante
+# En la medición mejorada de GA4 deben estar apagados "Clics de salida" (enviaría el sitio analizado) y
+# los cambios de página basados en el historial del navegador
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 
 # URL base del sitio (opcional; por defecto https://seobab.com). Cambiarla requiere un nuevo build

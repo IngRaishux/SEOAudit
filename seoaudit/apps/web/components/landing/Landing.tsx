@@ -15,6 +15,7 @@ import { LanguageAlert } from './LanguageAlert';
 import { LandingMotion } from './LandingMotion';
 import { LanguageSync } from './LanguageSync';
 import { MobileActionBar } from './MobileActionBar';
+import { Plans } from './Plans';
 import { Tools } from './Tools';
 import { UseCases } from './UseCases';
 
@@ -46,6 +47,7 @@ export async function Landing({ lang }: { lang: Language }) {
         <Tools {...section} />
         <FreeTools {...section} />
         <UseCases {...section} />
+        <Plans {...section} isAuthenticated={isAuthenticated} analyzerEnabled={analyzerEnabled} />
         <Faq {...section} />
         <FinalCta {...section} isAuthenticated={isAuthenticated} analyzerEnabled={analyzerEnabled} />
       </LandingMotion>

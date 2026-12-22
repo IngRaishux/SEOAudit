@@ -13,9 +13,11 @@ declare global {
  * Errores del análisis gratuito que se envían como fallo. La URL mal escrita es un error del campo,
  * el servicio desactivado no es un intento y el cupo agotado va como `free_limit_reached`.
  */
-export type ReportableAnalysisError = Exclude<FreeErrorCode, 'INVALID_URL' | 'DISABLED' | 'QUOTA_EXCEEDED'>;
+export type ReportableAnalysisError = Exclude<FreeErrorCode, 'INVALID_URL' | 'DISABLED' | 'QUOTA_EXCEEDED' | 'LOCKED'>;
 
 export type FreeTool = 'crawl' | 'suggestions';
+export type UpsellPlacement = 'limit' | 'geo' | 'suggestion';
+export type UpsellAction = 'plans' | 'register';
 
 /**
  * Eventos propios: el único catálogo de la propiedad. No añadir datos personales ni la URL que analiza
@@ -30,6 +32,10 @@ interface AnalyticsEvents {
   /** Una vez por herramienta en cada carga de la página. */
   free_limit_reached: { tool: FreeTool };
   free_suggestion_generated: Record<string, never>;
+  /** Reporte enviado por correo; nunca el correo ni el dominio. */
+  free_report_requested: { marketing_consent: boolean };
+  /** Acción pulsada en una invitación a mejorar del analizador. */
+  upsell_click: { placement: UpsellPlacement; action: UpsellAction };
   /** Antes de saber si el alta termina; `sign_up` marca el alta completada. */
   sign_up_start: { method: 'email' | 'google' };
   sign_up: { method: 'email' | 'google' };
@@ -98,7 +104,9 @@ export function disableAnalytics(id: string) {
 
 /**
  * Las visitas se envían a mano, con la URL limpia. En la propiedad de Analytics debe estar apagado
- * "Cambios en la página basados en eventos del historial del navegador", o se contarían dos veces.
+ * "Cambios en la página basados en eventos del historial del navegador", o se contarían dos veces. También "Clics de salida": enviaría la URL
+ * completa de los enlaces de los resultados, es decir, el sitio analizado, que la política de
+ * privacidad promete no enviar. Desde el código no se puede apagar ninguna de las dos.
  */
 export function trackPageView() {
   if (!measurementId) return;

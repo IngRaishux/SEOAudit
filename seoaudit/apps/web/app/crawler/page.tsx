@@ -6,6 +6,7 @@ import { useEffect, useState, Suspense } from "react";
 import { toastError, toastSuccess, toastWarning } from "@/lib/toast";
 import { useCurrentLanguage, useI18n } from "@/lib/i18n/useI18n";
 import { formatMessage } from "@/lib/i18n/format";
+import { takePendingSite } from "@/lib/free/pendingSite";
 
 function CrawlerContent() {
   const router = useRouter();
@@ -19,6 +20,13 @@ function CrawlerContent() {
 
   // La organización activa llega siempre por ?org= desde el dashboard
   const organizationId = searchParams.get('org');
+
+  // Sitio analizado gratis antes de registrarse: se propone una vez y no se lanza solo
+  useEffect(() => {
+    const pending = takePendingSite();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage no existe en el servidor
+    if (pending) setUrl(pending);
+  }, []);
 
   async function sendInfo(url: string) {
     if (!url) {

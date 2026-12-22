@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   }
   if (typeof body.jobId !== 'string' || typeof body.url !== 'string') return freeError('NOT_IN_JOB', 400);
 
-  const access = freeJobAccess(request, body.jobId);
+  const access = await freeJobAccess(request, body.jobId);
   if (!access.ok) return freeError(access.code, access.code === 'FORBIDDEN' ? 403 : 404);
   const { job, visitor } = access;
 
@@ -31,6 +31,9 @@ export async function POST(request: NextRequest) {
   const target = normalizeUrl(body.url);
   const page = job.result?.pages.find((p) => normalizeUrl(p.url) === target);
   if (!page) return freeError('NOT_IN_JOB', 404);
+
+  // Sin cuenta, solo la primera página de los resultados: se rechaza antes de tocar el cupo
+  if (target !== normalizeUrl(job.result!.pages[0].url)) return freeError('LOCKED', 403);
 
   const now = new Date();
   const day = utcDay(now);
