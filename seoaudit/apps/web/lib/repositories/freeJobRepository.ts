@@ -1,0 +1,60 @@
+import connectMongoose from '@/lib/db/mongoose';
+import { FREE_SESSION_TTL_MS } from '@/lib/free/session';
+import FreeJob, { type FreeJobResult, type IFreeJob } from '@/lib/models/FreeJob';
+
+/** Más que el maxDuration del rastreo (300 s): pasado este plazo, la función que lo ejecutaba ya no existe. */
+const STALE_MS = 6 * 60 * 1000;
+
+export async function createFreeJob(url: string, visitor: string, now: Date = new Date()): Promise<string> {
+  await connectMongoose();
+  const id = crypto.randomUUID();
+  await FreeJob.create({
+    _id: id,
+    url,
+    visitor,
+    status: 'running',
+    startedAt: now,
+    expiresAt: new Date(now.getTime() + FREE_SESSION_TTL_MS),
+  });
+  return id;
+}
+
+/** Análisis del visitante, o null si no existe, caducó o es de otro. */
+export async function getFreeJob(id: string, visitor: string, now: Date = new Date()): Promise<IFreeJob | null> {
+  await connectMongoose();
+  // El borrado por TTL puede tardar un minuto: la caducidad se comprueba también aquí
+  const job = await FreeJob.findOne({ _id: id, visitor, expiresAt: { $gt: now } }).lean<IFreeJob>();
+  if (job?.status === 'running' && now.getTime() - job.startedAt.getTime() > STALE_MS) {
+    return { ...job, status: 'failed', errorCode: 'CRAWL_FAILED' };
+  }
+  return job;
+}
+
+export async function updateFreeJobProgress(id: string, processed: number, total: number): Promise<void> {
+  await connectMongoose();
+  // $max: los avances se guardan sin esperar y pueden llegar desordenados
+  await FreeJob.updateOne({ _id: id, status: 'running' }, { $max: { processed }, $set: { total } });
+}
+
+export async function completeFreeJob(id: string, result: FreeJobResult): Promise<void> {
+  await connectMongoose();
+  await FreeJob.updateOne({ _id: id }, { $set: { status: 'completed', result } });
+}
+
+export async function failFreeJob(id: string, errorCode: NonNullable<IFreeJob['errorCode']>): Promise<void> {
+  await connectMongoose();
+  await FreeJob.updateOne({ _id: id }, { $set: { status: 'failed', errorCode } });
+}
+
+/** Marca el único envío del reporte; false si ya se envió o se está enviando. */
+export async function claimFreeReport(id: string, now: Date = new Date()): Promise<boolean> {
+  await connectMongoose();
+  const result = await FreeJob.updateOne({ _id: id, reportSentAt: null }, { $set: { reportSentAt: now } });
+  return result.matchedCount > 0;
+}
+
+/** Permite reintentar un reporte que no llegó a enviarse. */
+export async function unclaimFreeReport(id: string): Promise<void> {
+  await connectMongoose();
+  await FreeJob.updateOne({ _id: id }, { $set: { reportSentAt: null } });
+}

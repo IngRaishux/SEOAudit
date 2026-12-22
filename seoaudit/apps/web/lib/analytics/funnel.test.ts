@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLimitTracker, reportableAnalysisError } from './funnel';
 
 describe('reportableAnalysisError', () => {
-  it.each(['INVALID_URL', 'DISABLED', 'QUOTA_EXCEEDED'] as const)('no reporta %s', (code) =>
+  it.each(['INVALID_URL', 'DISABLED', 'QUOTA_EXCEEDED', 'LOCKED'] as const)('no reporta %s', (code) =>
     expect(reportableAnalysisError(code)).toBeNull()
   );
 

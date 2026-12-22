@@ -1,11 +1,19 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { BRAND_NAME } from '@/lib/brand';
+import { redactEmails } from './redact';
+
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
 
 export interface MailMessage {
   to: string;
   subject: string;
   html: string;
   text: string;
+  attachments?: MailAttachment[];
 }
 
 export type SendResult = { sent: true } | { sent: false; error: string };
@@ -34,7 +42,9 @@ function getTransporter(): Transporter | null {
 export async function sendMail(message: MailMessage): Promise<SendResult> {
   const transport = getTransporter();
   if (!transport) {
-    console.info(`[mail] SMTP_HOST no configurado; no se envía "${message.subject}" a ${message.to}\n${message.text}`);
+    // El asunto y el texto llevan datos de quien lo recibe: solo se muestran fuera de producción
+    const detail = process.env.NODE_ENV === 'production' ? '' : `\n${message.subject}\n${message.text}`;
+    console.info(`[mail] SMTP_HOST no configurado; no se envía el correo a ${redactEmails(message.to)}${detail}`);
     return { sent: false, error: 'SMTP_NOT_CONFIGURED' };
   }
 
@@ -49,7 +59,8 @@ export async function sendMail(message: MailMessage): Promise<SendResult> {
     const code = (error as { code?: string } | null)?.code;
     const errorMessage = error instanceof Error ? error.message : String(error);
     const reason = errorMessage || code || 'SEND_FAILED';
-    console.error(`[mail] Error enviando "${message.subject}" a ${message.to}:`, reason);
+    // La respuesta del servidor SMTP suele repetir la dirección
+    console.error(`[mail] Error enviando un correo a ${redactEmails(message.to)}:`, redactEmails(reason));
     return { sent: false, error: reason.slice(0, 300) };
   }
 }

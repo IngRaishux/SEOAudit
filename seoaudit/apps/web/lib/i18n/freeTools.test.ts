@@ -26,7 +26,7 @@ describe('textos de las herramientas gratuitas', () => {
   });
 
   it('hay mensaje para cada código de error y cada problema', () => {
-    const codes: FreeErrorCode[] = ['DISABLED', 'INVALID_URL', 'TURNSTILE_FAILED', 'QUOTA_EXCEEDED', 'NO_SITEMAP', 'CRAWL_FAILED', 'FORBIDDEN', 'NOT_FOUND', 'NOT_IN_JOB', 'AI_FAILED', 'SERVER_ERROR'];
+    const codes: FreeErrorCode[] = ['DISABLED', 'INVALID_URL', 'TURNSTILE_FAILED', 'QUOTA_EXCEEDED', 'NO_SITEMAP', 'CRAWL_FAILED', 'FORBIDDEN', 'NOT_FOUND', 'NOT_IN_JOB', 'LOCKED', 'AI_FAILED', 'SERVER_ERROR'];
     const issues: PageIssue[] = ['status', 'missing-title', 'title-length', 'missing-description', 'description-length', 'missing-h1', 'multiple-h1'];
     for (const lang of ['es', 'en'] as const) {
       for (const code of codes) expect(texts(lang).errors[code]).toBeTruthy();

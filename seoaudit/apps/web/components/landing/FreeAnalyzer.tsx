@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiMagicLine, RiRefreshLine } from '@remixicon/react';
+import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiLockLine, RiMagicLine, RiMailSendLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
 import { createLimitTracker, reportableAnalysisError } from '@/lib/analytics/funnel';
@@ -17,8 +16,19 @@ import {
   type AnalyzeSource,
 } from '@/lib/landing/analyzeHandoff';
 import { pageIssues, type PageIssue } from '@/lib/free/issues';
-import type { FreeErrorCode, FreeJobStatus, FreePageSummary, FreeQuota, FreeSiteSummary, FreeSuggestion } from '@/lib/free/types';
+import type {
+  FreeErrorCode,
+  FreeGeoPreview,
+  FreeJobStatus,
+  FreePageSummary,
+  FreeQuota,
+  FreeSiteSummary,
+  FreeSuggestion,
+} from '@/lib/free/types';
 import type { Language } from '@/lib/i18n/ui';
+import { fill } from './fill';
+import { FreeReportForm } from './FreeReportForm';
+import { GeoPreview, LimitNotice, RegisterLink } from './FreeUpsell';
 import type { HomeTexts } from './types';
 import { useTurnstile } from './useTurnstile';
 
@@ -38,9 +48,6 @@ const firstLimitReach = createLimitTracker();
 function reachLimit(tool: FreeTool) {
   if (firstLimitReach(tool)) trackEvent('free_limit_reached', { tool });
 }
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key] ?? ''));
 
 function displayPath(url: string) {
   try {
@@ -83,8 +90,13 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
   const [jobId, setJobId] = useState<string | null>(null);
   const [progress, setProgress] = useState({ processed: 0, total: 0 });
   const [siteUrl, setSiteUrl] = useState('');
+  // Último sitio que se intentó analizar, aunque el cupo lo rechazara: el registro propone ese
+  const [attemptedUrl, setAttemptedUrl] = useState('');
   const [pages, setPages] = useState<FreePageSummary[]>([]);
   const [site, setSite] = useState<FreeSiteSummary | null>(null);
+  const [sitemapTotal, setSitemapTotal] = useState<number | null>(null);
+  const [preview, setPreview] = useState<FreeGeoPreview | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, SuggestionState>>({});
   const pendingUrl = useRef<AnalyzeDetail | null>(null);
@@ -167,6 +179,9 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
         setSiteUrl(url);
         setPages([]);
         setSite(null);
+        setSitemapTotal(null);
+        setPreview(null);
+        setExporting(false);
         setSelected(null);
         setSuggestions({});
         setProgress({ processed: 0, total: 0 });
@@ -206,6 +221,8 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
           trackEvent('free_analysis_complete', { source: sourceRef.current, page_count: data.pages?.length ?? 0 });
           setPages(data.pages ?? []);
           setSite(data.site ?? null);
+          setSitemapTotal(data.sitemapTotal ?? null);
+          setPreview(data.preview ?? null);
           setSelected(data.pages?.[0]?.url ?? null);
           setPhase('done');
           return;
@@ -236,6 +253,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
       return;
     }
     setFieldError(null);
+    setAttemptedUrl(parsed.url);
     if (crawlLeft === 0) {
       failAnalysis('QUOTA_EXCEEDED');
       return;
@@ -391,9 +409,9 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
           <div role="alert" className={`alert ${formError === 'QUOTA_EXCEEDED' ? 'alert-warning' : 'alert-error'}`}>
             <span>{errorText(formError)}</span>
             {formError === 'QUOTA_EXCEEDED' && (
-              <Link href="/register" className="btn btn-sm">
+              <RegisterLink siteUrl={attemptedUrl} className="btn btn-sm">
                 {texts.cta.button}
-              </Link>
+              </RegisterLink>
             )}
           </div>
         )}
@@ -410,19 +428,45 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
                 {fill(texts.results.summary, { count: pages.length, issues: pagesWithIssues })}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setPhase('idle');
-                setPages([]);
-                document.getElementById('free-site-url')?.focus();
-              }}
-            >
-              <RiRefreshLine className="size-4" aria-hidden="true" />
-              {texts.analyzer.newAnalysis}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                aria-expanded={exporting}
+                onClick={() => setExporting((open) => !open)}
+              >
+                <RiMailSendLine className="size-4" aria-hidden="true" />
+                {texts.report.open}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setPhase('idle');
+                  setPages([]);
+                  document.getElementById('free-site-url')?.focus();
+                }}
+              >
+                <RiRefreshLine className="size-4" aria-hidden="true" />
+                {texts.analyzer.newAnalysis}
+              </button>
+            </div>
           </div>
+
+          {exporting && jobId && (
+            <FreeReportForm
+              key={jobId}
+              texts={texts.report}
+              lang={lang}
+              jobId={jobId}
+              formatDate={formatDate}
+              onCancel={() => setExporting(false)}
+            />
+          )}
+
+          {sitemapTotal !== null && sitemapTotal > pages.length && (
+            <LimitNotice texts={texts.upsell} lang={lang} siteUrl={siteUrl} analyzed={pages.length} total={sitemapTotal} />
+          )}
 
           {site && <SiteSummaryCard texts={texts} site={site} />}
 
@@ -438,6 +482,7 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
               suggestions={suggestions}
               suggestionsLeft={suggestionsLeft}
               onSuggest={suggest}
+              siteUrl={siteUrl}
             />
           )}
 
@@ -465,6 +510,9 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
               </div>
               <SuggestionPanel
                 texts={texts}
+                siteUrl={siteUrl}
+                // El servidor aplica la misma regla: sin cuenta, solo la primera página
+                locked={selectedPage.url !== pages[0].url}
                 page={selectedPage}
                 state={suggestions[selectedPage.url]}
                 suggestionsLeft={suggestionsLeft}
@@ -474,16 +522,18 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
             </div>
           )}
 
+          {preview && <GeoPreview texts={texts.upsell} lang={lang} preview={preview} />}
+
           <p className="text-sm text-base-content/60">{texts.results.notSaved}</p>
           <div className="alert bg-primary/10 border-primary/30 grid-cols-1 sm:grid-cols-[1fr_auto] text-left">
             <div>
               <p className="font-semibold text-base-content">{texts.cta.title}</p>
               <p className="text-sm text-base-content/70">{texts.cta.desc}</p>
             </div>
-            <Link href="/register" className="btn btn-primary landing-cta-primary">
+            <RegisterLink siteUrl={siteUrl} className="btn btn-primary landing-cta-primary">
               {texts.cta.button}
               <RiArrowRightLine className="size-4" aria-hidden="true" />
-            </Link>
+            </RegisterLink>
           </div>
         </div>
       )}
@@ -584,9 +634,20 @@ interface ResultsTableProps {
   suggestions: Record<string, SuggestionState>;
   suggestionsLeft: number | null;
   onSuggest: (url: string) => void;
+  siteUrl: string;
 }
 
-function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestions, suggestionsLeft, onSuggest }: ResultsTableProps) {
+function ResultsTable({
+  texts,
+  pages,
+  issuesByUrl,
+  selected,
+  onSelect,
+  suggestions,
+  suggestionsLeft,
+  onSuggest,
+  siteUrl,
+}: ResultsTableProps) {
   const length = (value: string | null) =>
     value?.trim() ? fill(texts.results.chars, { count: value.trim().length }) : texts.results.none;
 
@@ -608,7 +669,7 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
           </tr>
         </thead>
         <tbody>
-          {pages.map((page) => {
+          {pages.map((page, index) => {
             const issues = issuesByUrl.get(page.url) ?? [];
             const state = suggestions[page.url];
             const isSelected = page.url === selected;
@@ -647,25 +708,37 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
                     <button type="button" className="btn btn-ghost btn-xs" aria-pressed={isSelected} onClick={() => onSelect(page.url)}>
                       {texts.results.select}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-primary btn-xs whitespace-nowrap"
-                      disabled={state?.status === 'loading' || state?.status === 'done'}
-                      title={suggestionsLeft === 0 ? texts.suggestions.exhausted : undefined}
-                      onClick={() => {
-                        onSelect(page.url);
-                        onSuggest(page.url);
-                      }}
-                    >
-                      {state?.status === 'loading' ? (
-                        <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-                      ) : state?.status === 'done' ? (
-                        <RiCheckLine className="size-3.5" aria-hidden="true" />
-                      ) : (
-                        <RiMagicLine className="size-3.5" aria-hidden="true" />
-                      )}
-                      {state?.status === 'loading' ? texts.suggestions.generating : texts.suggestions.generate}
-                    </button>
+                    {index === 0 ? (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-primary btn-xs whitespace-nowrap"
+                        disabled={state?.status === 'loading' || state?.status === 'done'}
+                        title={suggestionsLeft === 0 ? texts.suggestions.exhausted : undefined}
+                        onClick={() => {
+                          onSelect(page.url);
+                          onSuggest(page.url);
+                        }}
+                      >
+                        {state?.status === 'loading' ? (
+                          <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+                        ) : state?.status === 'done' ? (
+                          <RiCheckLine className="size-3.5" aria-hidden="true" />
+                        ) : (
+                          <RiMagicLine className="size-3.5" aria-hidden="true" />
+                        )}
+                        {state?.status === 'loading' ? texts.suggestions.generating : texts.suggestions.generate}
+                      </button>
+                    ) : (
+                      <RegisterLink
+                        siteUrl={siteUrl}
+                        placement="suggestion"
+                        className="btn btn-ghost btn-xs whitespace-nowrap"
+                        label={texts.suggestions.locked}
+                      >
+                        <RiLockLine className="size-3.5" aria-hidden="true" />
+                        {texts.suggestions.unlock}
+                      </RegisterLink>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -679,6 +752,9 @@ function ResultsTable({ texts, pages, issuesByUrl, selected, onSelect, suggestio
 
 interface SuggestionPanelProps {
   texts: Texts;
+  siteUrl: string;
+  /** Página sin sugerencias en el modo gratuito: se invita a crear una cuenta. */
+  locked: boolean;
   page: FreePageSummary;
   state: SuggestionState | undefined;
   suggestionsLeft: number | null;
@@ -686,7 +762,7 @@ interface SuggestionPanelProps {
   errorText: (code: FreeErrorCode) => string;
 }
 
-function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, errorText }: SuggestionPanelProps) {
+function SuggestionPanel({ texts, siteUrl, locked, page, state, suggestionsLeft, onSuggest, errorText }: SuggestionPanelProps) {
   return (
     <div className="min-w-0 rounded-box border border-base-300 p-4 space-y-4" aria-live="polite">
       <h5 className="font-semibold text-base-content flex items-center gap-2">
@@ -694,7 +770,15 @@ function SuggestionPanel({ texts, page, state, suggestionsLeft, onSuggest, error
         {texts.suggestions.title}
       </h5>
 
-      {state?.status === 'done' ? (
+      {locked ? (
+        <div className="space-y-3">
+          <p className="text-sm text-base-content/70">{texts.suggestions.locked}</p>
+          <RegisterLink siteUrl={siteUrl} placement="suggestion" className="btn btn-primary btn-sm">
+            <RiLockLine className="size-4" aria-hidden="true" />
+            {texts.cta.button}
+          </RegisterLink>
+        </div>
+      ) : state?.status === 'done' ? (
         <dl className="space-y-4">
           <CompareRow label={texts.results.titleCol} texts={texts} current={page.title} suggested={state.data.title} />
           <CompareRow label={texts.results.descriptionCol} texts={texts} current={page.description} suggested={state.data.description} />

@@ -10,7 +10,7 @@ describe('freeToolsEnabled', () => {
     expect(freeToolsEnabled({ FREE_TOOLS_ENABLED: value })).toBe(false);
   });
 
-  it('límites de 20 páginas de rastreo y 20 de sugerencias', () => {
-    expect(FREE_LIMITS).toEqual({ crawlPages: 20, suggestions: 20 });
+  it('límites de 20 páginas de rastreo y 20 de sugerencias y 3 reportes', () => {
+    expect(FREE_LIMITS).toEqual({ crawlPages: 20, suggestions: 20, reports: 3 });
   });
 });

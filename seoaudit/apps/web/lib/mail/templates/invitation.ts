@@ -1,6 +1,7 @@
 import { t, type Language } from '@/lib/i18n/ui';
 import { formatMessage } from '@/lib/i18n/format';
 import type { AssignableRole } from '@/lib/auth/permissions';
+import { escapeHtml } from './escapeHtml';
 
 export interface InvitationEmailData {
   inviterName: string;
@@ -9,9 +10,6 @@ export interface InvitationEmailData {
   link: string;
   expiresAt: Date;
 }
-
-const escapeHtml = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 export function invitationEmail(data: InvitationEmailData, lang: Language) {
   const tr = (key: string) => t(lang, `team.email.${key}`);

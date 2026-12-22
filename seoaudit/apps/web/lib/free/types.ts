@@ -10,7 +10,20 @@ export type FreeErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'NOT_IN_JOB'
+  | 'LOCKED'
   | 'AI_FAILED'
+  | 'SERVER_ERROR';
+
+/** Errores de `POST /api/free/report`; aparte de FreeErrorCode para no mezclarlos con los del análisis. */
+export type FreeReportErrorCode =
+  | 'DISABLED'
+  | 'INVALID_EMAIL'
+  | 'FORBIDDEN'
+  | 'EXPIRED'
+  | 'NOT_READY'
+  | 'ALREADY_SENT'
+  | 'REPORT_LIMIT'
+  | 'MAIL_FAILED'
   | 'SERVER_ERROR';
 
 export interface FreeQuota {
@@ -47,6 +60,12 @@ export interface FreeSiteSummary {
   seoPlugin: 'yoast' | 'rank-math' | null;
 }
 
+/** Inicio del llms.txt y del JSON-LD del sitio, ya recortado en el servidor. */
+export interface FreeGeoPreview {
+  llmsTxt: string;
+  jsonLd: string;
+}
+
 export interface FreeJobStatus {
   status: 'queued' | 'running' | 'completed' | 'failed';
   processed: number;
@@ -54,6 +73,9 @@ export interface FreeJobStatus {
   error: FreeErrorCode | null;
   pages: FreePageSummary[] | null;
   site: FreeSiteSummary | null;
+  /** URLs del sitemap antes del tope del cupo; solo con el análisis terminado. */
+  sitemapTotal: number | null;
+  preview: FreeGeoPreview | null;
   quota: FreeQuota;
 }
 

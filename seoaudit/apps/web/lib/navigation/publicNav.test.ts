@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { publicNavItems } from './publicNav';
 
 describe('publicNavItems', () => {
-  it('"Herramientas" apunta a la sección #free-tools de la landing del idioma', () => {
-    expect(publicNavItems('es', { hasPosts: false })).toEqual([{ key: 'tools', href: '/#free-tools', label: 'Herramientas' }]);
-    expect(publicNavItems('en', { hasPosts: false })).toEqual([{ key: 'tools', href: '/en#free-tools', label: 'Tools' }]);
+  it('"Herramientas" y "Planes" apuntan a sus secciones de la landing del idioma', () => {
+    expect(publicNavItems('es', { hasPosts: false })).toEqual([
+      { key: 'tools', href: '/#free-tools', label: 'Herramientas' },
+      { key: 'plans', href: '/#plans', label: 'Planes' },
+    ]);
+    expect(publicNavItems('en', { hasPosts: false })).toEqual([
+      { key: 'tools', href: '/en#free-tools', label: 'Tools' },
+      { key: 'plans', href: '/en#plans', label: 'Plans' },
+    ]);
   });
 
   it('"Blog" solo aparece si hay artículos publicados', () => {

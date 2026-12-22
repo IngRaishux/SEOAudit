@@ -1,9 +1,7 @@
 import { FREE_LIMITS } from '@/lib/free/config';
+import { fill } from './fill';
 import { FreeAnalyzerBlock } from './FreeAnalyzerBlock';
 import type { SectionProps } from './types';
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key] ?? ''));
 
 /**
  * Herramientas gratuitas para visitantes sin cuenta. El encabezado y la explicación del cupo se
