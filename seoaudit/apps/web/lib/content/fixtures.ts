@@ -13,6 +13,7 @@ export function entry(kind: ContentKind, lang: ContentLanguage, slug: string, ex
     description: `Descripción ${slug}`,
     publishedAt: '2026-12-01',
     draft: false,
+    noindex: false,
     ...extra,
   };
 }

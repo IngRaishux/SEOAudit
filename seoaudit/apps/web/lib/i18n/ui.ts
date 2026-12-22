@@ -1,5 +1,14 @@
 export const translations = {
   es: {
+    consent: {
+      title: 'Aviso de cookies',
+      message:
+        'Usamos cookies de Google Analytics para saber cómo se usa el sitio y mejorarlo. Solo se activan si las aceptas.',
+      accept: 'Aceptar',
+      reject: 'Rechazar',
+      settings: 'Cookies',
+      privacy: 'Política de privacidad',
+    },
     // Equipos: miembros, roles e invitaciones
     pagination: {
       label: 'Paginación',
@@ -603,6 +612,20 @@ export const translations = {
       noDatabMessage: 'Sin datos de SERP disponibles. Ejecuta un crawl primero.',
     },
 
+    // Menú del sitio público
+    publicNav: {
+      tools: 'Herramientas',
+      plans: 'Planes',
+      blog: 'Blog',
+      login: 'Iniciar sesión',
+      analyze: 'Analizar gratis',
+      startFree: 'Empezar gratis',
+      openMenu: 'Abrir menú',
+      closeMenu: 'Cerrar menú',
+      menuLabel: 'Menú principal',
+      actionBar: 'Acciones rápidas',
+    },
+
     // Landing
     content: {
       home: 'Inicio',
@@ -621,6 +644,23 @@ export const translations = {
         blog: 'Blog',
       },
     },
+    /** Reporte del análisis gratuito: PDF y correo. */
+    freeReport: {
+      title: 'Reporte SEO',
+      filePrefix: 'reporte-seo',
+      pages: '{analyzed} de {total} páginas analizadas',
+      withIssues: 'Páginas con problemas: {count}',
+      url: 'Página',
+      status: 'Estado',
+      issues: 'Problemas',
+      noIssues: 'Sin problemas',
+      email: {
+        subject: 'Tu reporte SEO de {domain}',
+        heading: 'Tu reporte SEO está listo',
+        body: 'Adjuntamos en PDF el análisis de {domain} que pediste en SEObab.',
+        ignore: 'Si no pediste este reporte, puedes ignorar este correo.',
+      },
+    },
     home: {
       meta: {
         title: 'Auditoría SEO y GEO con IA para tu sitio web · SEObab',
@@ -632,19 +672,17 @@ export const translations = {
       },
       hero: {
         badge: 'Auditoría SEO y GEO con IA',
-        title: 'Haz que Google y la IA entiendan tu sitio',
+        title: 'Haz que Google y ChatGPT entiendan tu sitio',
         subtitle:
-          'Rastrea tu sitio, detecta problemas de SEO, genera sugerencias con IA y prepara tus datos estructurados y tu llms.txt para los buscadores con IA.',
+          'Analiza tu sitio en minutos: detectamos los problemas de SEO que te frenan y te damos correcciones listas para copiar, incluidos tus datos estructurados y tu llms.txt.',
+        inputLabel: 'URL de tu sitio web',
+        inputPlaceholder: 'https://www.tunegocio.com.mx',
+        submit: 'Analizar gratis',
+        benefits: ['Sin registro', 'Sin tarjeta', 'Resultados en minutos'],
+        secondaryLink: 'Ver cómo funciona',
         ctaPrimaryGuest: 'Empezar gratis',
-        ctaSecondaryGuest: 'Iniciar sesión',
         ctaPrimaryUser: 'Ir al rastreador',
         ctaSecondaryUser: 'Ver panel',
-      },
-      stats: {
-        tools: { value: '7', title: 'Herramientas', desc: 'Del rastreo al llms.txt' },
-        languages: { value: '2', title: 'Idiomas', desc: 'Interfaz en español e inglés' },
-        steps: { value: '4', title: 'Pasos', desc: 'De la URL a los cambios listos' },
-        formats: { value: 'JSON-LD', title: 'Formatos estándar', desc: 'Schema.org y llms.txt, sin formatos propietarios' },
       },
       howItWorks: {
         title: 'Cómo funciona',
@@ -697,7 +735,7 @@ export const translations = {
         title: 'Herramientas gratuitas',
         subtitle: 'Prueba SEObab con tu propio sitio, sin crear una cuenta.',
         limitsNote:
-          'Cada día puedes analizar hasta {{crawl}} páginas y generar sugerencias con IA para {{suggestions}}. El cupo se renueva a medianoche (UTC).',
+          'Cada día puedes analizar hasta {{crawl}} páginas y generar hasta {{suggestions}} sugerencias con IA, para la primera página de cada análisis. El cupo se renueva a medianoche (UTC).',
         unavailable: 'Las herramientas gratuitas no están disponibles en este momento. Crea una cuenta para analizar tu sitio.',
         analyzer: {
           name: 'Análisis SEO gratuito',
@@ -708,6 +746,7 @@ export const translations = {
           submit: 'Analizar sitio',
           submitting: 'Verificando…',
           verifying: 'Comprobando que no eres un robot…',
+          busyNotice: 'Ya hay un análisis en curso. Cuando termine, vuelve a enviar {{url}}.',
           crawling: 'Rastreando {{processed}} de {{total}} páginas…',
           crawlingStart: 'Buscando el sitemap…',
           newAnalysis: 'Analizar otro sitio',
@@ -729,6 +768,7 @@ export const translations = {
           FORBIDDEN: 'Este análisis ya no está disponible. Lanza uno nuevo.',
           NOT_FOUND: 'Este análisis ya no está disponible. Lanza uno nuevo.',
           NOT_IN_JOB: 'Esa página no forma parte de tu análisis.',
+          LOCKED: 'Crea tu cuenta gratis para generar sugerencias en todas tus páginas',
           AI_FAILED: 'No se pudieron generar las sugerencias. Vuelve a intentarlo; no se descontó de tu cupo.',
           DISABLED: 'Las herramientas gratuitas no están disponibles en este momento.',
           SERVER_ERROR: 'Algo salió mal. Vuelve a intentarlo en unos minutos.',
@@ -810,6 +850,41 @@ export const translations = {
           keywords: 'Keywords',
           copy: 'Copiar',
           copied: 'Copiado',
+          locked: 'Crea tu cuenta gratis para generar sugerencias en todas tus páginas',
+          unlock: 'Desbloquear',
+        },
+        report: {
+          open: 'Exportar',
+          title: 'Recibe el reporte en PDF por correo',
+          desc: 'Te enviamos el análisis completo, con los problemas de cada página.',
+          emailLabel: 'Tu correo',
+          emailPlaceholder: 'tu@correo.com',
+          consent: 'Quiero recibir consejos de SEO y GEO por correo (opcional).',
+          submit: 'Enviar reporte',
+          submitting: 'Enviando…',
+          cancel: 'Cancelar',
+          sent: 'Listo: enviamos el reporte a {{email}}. Si no lo ves, revisa tu carpeta de spam.',
+          errors: {
+            DISABLED: 'Las herramientas gratuitas no están disponibles en este momento.',
+            INVALID_EMAIL: 'Introduce un correo válido, como ana@ejemplo.com',
+            FORBIDDEN: 'Este análisis caducó. Vuelve a analizar tu sitio para pedir el reporte.',
+            EXPIRED: 'Este análisis caducó. Vuelve a analizar tu sitio para pedir el reporte.',
+            NOT_READY: 'El análisis todavía no termina. Espera a ver los resultados.',
+            ALREADY_SENT: 'Ya enviamos el reporte de este análisis. Para recibir otro, analiza el sitio de nuevo.',
+            REPORT_LIMIT: 'Ya pediste los reportes de hoy. El límite se renueva el {{date}}.',
+            MAIL_FAILED: 'No pudimos enviar el reporte. Vuelve a intentarlo en unos minutos.',
+            SERVER_ERROR: 'Algo salió mal. Vuelve a intentarlo en unos minutos.',
+          },
+        },
+        upsell: {
+          price: '[precio a confirmar]',
+          plans: 'Ver planes',
+          register: 'Crear cuenta gratis',
+          limitTitle: 'Analizamos {{analyzed}} de las {{total}} páginas de tu sitio',
+          limitDesc: 'Quedan {{left}} sin analizar. Con Pro revisas el sitio completo: {{price}}.',
+          geoTitle: 'Tu llms.txt y tus datos estructurados están listos',
+          geoDesc:
+            'Ayudan a que ChatGPT, Perplexity y Google entiendan y citen tu negocio. Desbloquéalos completos con Pro: {{price}}.',
         },
         cta: {
           title: 'Guarda este análisis y sigue sin límites',
@@ -859,6 +934,32 @@ export const translations = {
           sitesLabel: 'sitios',
         },
       },
+      plans: {
+        title: 'Planes',
+        subtitle: 'Empieza gratis y crece cuando lo necesites.',
+        popular: 'Más popular',
+        priceFree: '$0',
+        priceTbc: '[precio a confirmar]',
+        valueTbc: '[a confirmar]',
+        excluded: 'No incluido:',
+        freePages: '{{count}} páginas al día, sin guardar',
+        launchNote: 'Mientras confirmamos los precios, la cuenta gratis incluye todas las funciones de Pro.',
+        dashboard: 'Ir al panel',
+        items: {
+          free: { name: 'Gratis', audience: 'Para revisar tu sitio sin crear una cuenta.', cta: 'Analizar gratis' },
+          pro: { name: 'Pro', audience: 'Para negocios que quieren optimizar todo su sitio.', cta: 'Crear cuenta gratis' },
+          agency: { name: 'Agencia', audience: 'Para equipos que llevan los sitios de varios clientes.', cta: 'Crear cuenta gratis' },
+        },
+        features: {
+          pages: 'Páginas analizadas',
+          sites: 'Sitios guardados',
+          issues: 'Problemas de SEO y vista previa en Google',
+          report: 'Reporte en PDF',
+          suggestions: 'Sugerencias con IA en todas las páginas',
+          geo: 'Datos estructurados y llms.txt completos',
+          clients: 'Una organización por cliente, con miembros y roles',
+        },
+      },
       faq: {
         title: 'Preguntas frecuentes',
         items: [
@@ -891,6 +992,7 @@ export const translations = {
       finalCta: {
         title: '¿Listo para auditar tu sitio?',
         subtitle: 'Crea tu cuenta y obtén tu primer análisis en minutos.',
+        subtitleAnalyzer: 'Escribe la URL de tu sitio y recibe tu primer análisis en minutos, sin crear cuenta.',
       },
       footer: {
         tagline: 'Auditoría SEO y GEO para equipos de marketing y agencias.',
@@ -912,6 +1014,15 @@ export const translations = {
   },
 
   en: {
+    consent: {
+      title: 'Cookie notice',
+      message:
+        'We use Google Analytics cookies to understand how the site is used and improve it. They only run if you accept.',
+      accept: 'Accept',
+      reject: 'Reject',
+      settings: 'Cookies',
+      privacy: 'Privacy policy',
+    },
     // Teams: members, roles and invitations
     pagination: {
       label: 'Pagination',
@@ -1515,6 +1626,20 @@ export const translations = {
       noDatabMessage: 'No SERP data available. Run a crawl first.',
     },
 
+    // Public site menu
+    publicNav: {
+      tools: 'Tools',
+      plans: 'Plans',
+      blog: 'Blog',
+      login: 'Sign in',
+      analyze: 'Analyze for free',
+      startFree: 'Get started free',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      menuLabel: 'Main menu',
+      actionBar: 'Quick actions',
+    },
+
     // Landing
     content: {
       home: 'Home',
@@ -1533,6 +1658,23 @@ export const translations = {
         blog: 'Blog',
       },
     },
+    /** Reporte del análisis gratuito: PDF y correo. */
+    freeReport: {
+      title: 'SEO report',
+      filePrefix: 'seo-report',
+      pages: '{analyzed} of {total} pages analyzed',
+      withIssues: 'Pages with issues: {count}',
+      url: 'Page',
+      status: 'Status',
+      issues: 'Issues',
+      noIssues: 'No issues',
+      email: {
+        subject: 'Your SEO report for {domain}',
+        heading: 'Your SEO report is ready',
+        body: 'Attached is the PDF analysis of {domain} you requested on SEObab.',
+        ignore: 'If you did not request this report, you can ignore this email.',
+      },
+    },
     home: {
       meta: {
         title: 'AI-Powered SEO and GEO Audit Tool for Websites · SEObab',
@@ -1544,19 +1686,17 @@ export const translations = {
       },
       hero: {
         badge: 'AI-powered SEO and GEO audits',
-        title: 'Make Google and AI understand your site',
+        title: 'Make Google and ChatGPT understand your site',
         subtitle:
-          'Crawl your site, find SEO issues, generate AI suggestions, and get your structured data and llms.txt ready for AI search engines.',
+          'Analyze your site in minutes: we find the SEO issues holding you back and give you ready-to-copy fixes, including your structured data and llms.txt.',
+        inputLabel: 'Your website URL',
+        inputPlaceholder: 'https://www.yourbusiness.com',
+        submit: 'Analyze for free',
+        benefits: ['No sign-up', 'No credit card', 'Results in minutes'],
+        secondaryLink: 'See how it works',
         ctaPrimaryGuest: 'Get started free',
-        ctaSecondaryGuest: 'Sign in',
         ctaPrimaryUser: 'Go to crawler',
         ctaSecondaryUser: 'View dashboard',
-      },
-      stats: {
-        tools: { value: '7', title: 'Tools', desc: 'From crawling to llms.txt' },
-        languages: { value: '2', title: 'Languages', desc: 'Interface in Spanish and English' },
-        steps: { value: '4', title: 'Steps', desc: 'From a URL to ready-to-ship changes' },
-        formats: { value: 'JSON-LD', title: 'Standard formats', desc: 'Schema.org and llms.txt, no proprietary formats' },
       },
       howItWorks: {
         title: 'How it works',
@@ -1609,7 +1749,7 @@ export const translations = {
         title: 'Free tools',
         subtitle: 'Try SEObab on your own site, no account needed.',
         limitsNote:
-          'Each day you can analyze up to {{crawl}} pages and generate AI suggestions for {{suggestions}}. Your allowance resets at midnight (UTC).',
+          'Each day you can analyze up to {{crawl}} pages and generate up to {{suggestions}} AI suggestions, for the first page of each analysis. Your allowance resets at midnight (UTC).',
         unavailable: 'Free tools are not available right now. Create an account to analyze your site.',
         analyzer: {
           name: 'Free SEO analysis',
@@ -1620,6 +1760,7 @@ export const translations = {
           submit: 'Analyze site',
           submitting: 'Verifying…',
           verifying: 'Checking you are not a robot…',
+          busyNotice: 'An analysis is already running. When it finishes, submit {{url}} again.',
           crawling: 'Crawling {{processed}} of {{total}} pages…',
           crawlingStart: 'Looking for the sitemap…',
           newAnalysis: 'Analyze another site',
@@ -1641,6 +1782,7 @@ export const translations = {
           FORBIDDEN: 'This analysis is no longer available. Start a new one.',
           NOT_FOUND: 'This analysis is no longer available. Start a new one.',
           NOT_IN_JOB: 'That page is not part of your analysis.',
+          LOCKED: 'Create your free account to generate suggestions for all your pages',
           AI_FAILED: 'Suggestions could not be generated. Please try again; it was not taken from your allowance.',
           DISABLED: 'Free tools are not available right now.',
           SERVER_ERROR: 'Something went wrong. Please try again in a few minutes.',
@@ -1722,6 +1864,41 @@ export const translations = {
           keywords: 'Keywords',
           copy: 'Copy',
           copied: 'Copied',
+          locked: 'Create your free account to generate suggestions for all your pages',
+          unlock: 'Unlock',
+        },
+        report: {
+          open: 'Export',
+          title: 'Get the PDF report by email',
+          desc: 'We will send you the full analysis, with the issues found on each page.',
+          emailLabel: 'Your email',
+          emailPlaceholder: 'you@email.com',
+          consent: 'Send me SEO and GEO tips by email (optional).',
+          submit: 'Send report',
+          submitting: 'Sending…',
+          cancel: 'Cancel',
+          sent: 'Done: we sent the report to {{email}}. If you do not see it, check your spam folder.',
+          errors: {
+            DISABLED: 'Free tools are not available right now.',
+            INVALID_EMAIL: 'Enter a valid email, like ana@example.com',
+            FORBIDDEN: 'This analysis has expired. Analyze your site again to request the report.',
+            EXPIRED: 'This analysis has expired. Analyze your site again to request the report.',
+            NOT_READY: 'The analysis has not finished yet. Wait for the results.',
+            ALREADY_SENT: 'We already sent the report for this analysis. To get another one, analyze the site again.',
+            REPORT_LIMIT: 'You have already requested today’s reports. The limit resets on {{date}}.',
+            MAIL_FAILED: 'We could not send the report. Please try again in a few minutes.',
+            SERVER_ERROR: 'Something went wrong. Please try again in a few minutes.',
+          },
+        },
+        upsell: {
+          price: '[price to be confirmed]',
+          plans: 'View plans',
+          register: 'Create a free account',
+          limitTitle: 'We analyzed {{analyzed}} of the {{total}} pages on your site',
+          limitDesc: '{{left}} are still not analyzed. With Pro you can check the whole site: {{price}}.',
+          geoTitle: 'Your llms.txt and structured data are ready',
+          geoDesc:
+            'They help ChatGPT, Perplexity, and Google understand and cite your business. Unlock the full versions with Pro: {{price}}.',
         },
         cta: {
           title: 'Save this analysis and keep going without limits',
@@ -1771,6 +1948,32 @@ export const translations = {
           sitesLabel: 'sites',
         },
       },
+      plans: {
+        title: 'Plans',
+        subtitle: 'Start for free and grow when you need to.',
+        popular: 'Most popular',
+        priceFree: '$0',
+        priceTbc: '[price to be confirmed]',
+        valueTbc: '[to be confirmed]',
+        excluded: 'Not included:',
+        freePages: '{{count}} pages a day, not saved',
+        launchNote: 'While we confirm pricing, the free account includes every Pro feature.',
+        dashboard: 'Go to dashboard',
+        items: {
+          free: { name: 'Free', audience: 'To check your site without creating an account.', cta: 'Analyze for free' },
+          pro: { name: 'Pro', audience: 'For businesses that want to optimize their whole site.', cta: 'Create a free account' },
+          agency: { name: 'Agency', audience: 'For teams that manage sites for several clients.', cta: 'Create a free account' },
+        },
+        features: {
+          pages: 'Pages analyzed',
+          sites: 'Saved sites',
+          issues: 'SEO issues and Google preview',
+          report: 'PDF report',
+          suggestions: 'AI suggestions for every page',
+          geo: 'Full structured data and llms.txt',
+          clients: 'One organization per client, with members and roles',
+        },
+      },
       faq: {
         title: 'Frequently asked questions',
         items: [
@@ -1803,6 +2006,7 @@ export const translations = {
       finalCta: {
         title: 'Ready to audit your site?',
         subtitle: 'Create your account and get your first analysis in minutes.',
+        subtitleAnalyzer: 'Enter your site URL and get your first analysis in minutes, no account needed.',
       },
       footer: {
         tagline: 'SEO and GEO audits for marketing teams and agencies.',

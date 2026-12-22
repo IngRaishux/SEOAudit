@@ -1,5 +1,4 @@
 import { after, NextResponse, type NextRequest } from 'next/server';
-import { createJob } from '@/lib/jobStore';
 import { disabledResponse, freeError, toQuota } from '@/lib/free/http';
 import { runFreeCrawl } from '@/lib/free/jobs';
 import { validatePublicUrl } from '@/lib/free/publicUrl';
@@ -7,7 +6,8 @@ import { resetsAt, utcDay } from '@/lib/free/quota';
 import { FREE_SESSION_COOKIE, FREE_SESSION_TTL_MS, signFreeSession } from '@/lib/free/session';
 import { verifyTurnstile } from '@/lib/free/turnstile';
 import { clientIp, visitorKey } from '@/lib/free/visitor';
-import { getUsage, reserveCrawl } from '@/lib/repositories/freeUsageRepository';
+import { createFreeJob } from '@/lib/repositories/freeJobRepository';
+import { getUsage, reserveCrawl, settleCrawl } from '@/lib/repositories/freeUsageRepository';
 
 export const runtime = 'nodejs';
 // El rastreo corre en after() dentro de esta invocación: como mucho 20 páginas, que caben de sobra en
@@ -47,14 +47,20 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const job = createJob(validation.url.href, 'free');
-    job.free = { visitor, day, reserved, errorCode: null };
-    after(() => runFreeCrawl(job.id));
+    const url = validation.url.href;
+    let jobId: string;
+    try {
+      jobId = await createFreeJob(url, visitor, now);
+    } catch (error) {
+      await settleCrawl(visitor, day, reserved).catch(() => undefined);
+      throw error;
+    }
+    after(() => runFreeCrawl({ jobId, url, visitor, day, reserved }));
 
-    const response = NextResponse.json({ jobId: job.id, reserved });
+    const response = NextResponse.json({ jobId, reserved });
     response.cookies.set(
       FREE_SESSION_COOKIE,
-      signFreeSession({ jobId: job.id, visitor, exp: Date.now() + FREE_SESSION_TTL_MS }, secret),
+      signFreeSession({ jobId, visitor, exp: Date.now() + FREE_SESSION_TTL_MS }, secret),
       {
         httpOnly: true,
         sameSite: 'lax',

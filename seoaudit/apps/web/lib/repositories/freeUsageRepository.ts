@@ -1,3 +1,4 @@
+import { isDuplicateKey } from '@/lib/db/duplicateKey';
 import connectMongoose from '@/lib/db/mongoose';
 import FreeUsage from '@/lib/models/FreeUsage';
 import { FREE_LIMITS } from '@/lib/free/config';
@@ -10,10 +11,6 @@ export interface FreeUsageCounts {
   suggestions: number;
 }
 
-function isDuplicateKey(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && (error as { code?: number }).code === 11000;
-}
-
 /** Documento del día, creado si no existe. Dos creaciones simultáneas no fallan: se relee. */
 async function ensureUsage(visitor: string, day: string) {
   await connectMongoose();
@@ -21,7 +18,7 @@ async function ensureUsage(visitor: string, day: string) {
     try {
       return await FreeUsage.findOneAndUpdate(
         { visitor, day },
-        { $setOnInsert: { crawlPages: 0, suggestions: 0, expiresAt: new Date(Date.parse(day) + TWO_DAYS_MS) } },
+        { $setOnInsert: { crawlPages: 0, suggestions: 0, reports: 0, expiresAt: new Date(Date.parse(day) + TWO_DAYS_MS) } },
         { upsert: true, new: true },
       ).lean();
     } catch (error) {
@@ -78,4 +75,24 @@ export async function reserveSuggestion(visitor: string, day: string, limit: num
 export async function releaseSuggestion(visitor: string, day: string): Promise<void> {
   await connectMongoose();
   await FreeUsage.updateOne({ visitor, day, suggestions: { $gt: 0 } }, { $inc: { suggestions: -1 } });
+}
+
+/**
+ * Reserva un envío del reporte por correo si queda cupo; false si está agotado.
+ * `$not: { $gte }` y no `$lt`: también cuenta como 0 un documento creado antes de existir el campo.
+ */
+export async function reserveReport(visitor: string, day: string, limit: number = FREE_LIMITS.reports): Promise<boolean> {
+  await ensureUsage(visitor, day);
+  const updated = await FreeUsage.findOneAndUpdate(
+    { visitor, day, reports: { $not: { $gte: limit } } },
+    { $inc: { reports: 1 } },
+    { new: true },
+  ).lean();
+  return updated !== null;
+}
+
+/** Devuelve un envío reservado que falló. */
+export async function releaseReport(visitor: string, day: string): Promise<void> {
+  await connectMongoose();
+  await FreeUsage.updateOne({ visitor, day, reports: { $gt: 0 } }, { $inc: { reports: -1 } });
 }

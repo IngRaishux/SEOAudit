@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Button } from '@seo-optimizer/ui';
 import { RiErrorWarningLine, RiGoogleFill, RiShieldCheckLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { validateRegistration, type RegistrationValues } from '@/lib/auth/validation';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
 import { InviteBanner } from '@/components/invitations/InviteBanner';
@@ -62,6 +63,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
       return;
     }
 
+    trackEvent('sign_up_start', { method: 'email' });
     setIsLoading(true);
     try {
       const email = values.email.trim();
@@ -88,6 +90,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
         return;
       }
 
+      trackEvent('sign_up', { method: 'email' });
       const signInResult = await signIn('credentials', { email, password: values.password, redirect: false });
       if (signInResult?.ok && !signInResult.error) {
         router.push(inviteCallbackUrl(invite));
@@ -103,6 +106,8 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
   }
 
   async function handleGoogleSignUp() {
+    // No se espera al envío: retrasar la salida a Google cuesta más que perder algún inicio
+    trackEvent('sign_up_start', { method: 'google' });
     setIsLoading(true);
     try {
       await signIn('google', { callbackUrl: inviteCallbackUrl(invite), redirect: true });
