@@ -11,25 +11,21 @@ import type { NavItem } from '@/lib/navigation/publicNav';
 
 type PublicNavTexts = (typeof translations)[Language]['publicNav'];
 
-/** Enlaces de navegación en escritorio: `menu` horizontal desde `lg`, botones fantasma entre `sm` y `lg`. */
-export function PublicNavLinks({ items, label }: { items: NavItem[]; label: string }) {
+/**
+ * Enlaces de navegación en escritorio, desde `lg`: por debajo no caben y los lleva `MobileMenu`. Con
+ * sesión (`withSession`, igual en los dos) el corte es `xl`: comparten fila con los accesos de la aplicación.
+ */
+export function PublicNavLinks({ items, label, withSession = false }: { items: NavItem[]; label: string; withSession?: boolean }) {
   if (items.length === 0) return null;
   return (
-    <nav aria-label={label} className="hidden sm:flex">
-      <ul className="menu menu-horizontal hidden lg:flex gap-1 px-1">
+    <nav aria-label={label} className={`hidden ${withSession ? 'xl:flex' : 'lg:flex'}`}>
+      <ul className="menu menu-horizontal flex-nowrap whitespace-nowrap gap-1 px-1">
         {items.map((item) => (
           <li key={item.key}>
             <a href={item.href}>{item.label}</a>
           </li>
         ))}
       </ul>
-      <div className="flex lg:hidden gap-1">
-        {items.map((item) => (
-          <a key={item.key} href={item.href} className="btn btn-ghost btn-sm">
-            {item.label}
-          </a>
-        ))}
-      </div>
     </nav>
   );
 }
@@ -70,16 +66,18 @@ export function PrimaryAction({
 }
 
 /**
- * Menú plegable por debajo de `sm`. Controlado por estado (no el truco de `:focus` de daisyUI) para
+ * Menú plegable por debajo de `lg` (`xl` con sesión). Controlado por estado (no el truco de `:focus` de daisyUI) para
  * anunciar si está abierto y cerrarse con Escape, al pulsar fuera o al elegir un enlace.
  */
 export function MobileMenu({
   items,
   texts,
+  withSession = false,
   children,
 }: {
   items: NavItem[];
   texts: PublicNavTexts;
+  withSession?: boolean;
   /** Accesos extra al final del panel (iniciar sesión, selector de idioma…). Reciben `close`. */
   children?: (close: () => void) => ReactNode;
 }) {
@@ -108,7 +106,7 @@ export function MobileMenu({
   }, [open]);
 
   return (
-    <div ref={wrapperRef} className="relative sm:hidden">
+    <div ref={wrapperRef} className={`relative ${withSession ? 'xl:hidden' : 'lg:hidden'}`}>
       <button
         ref={buttonRef}
         type="button"
@@ -158,11 +156,15 @@ export function GuestPublicActions({
 
   return (
     <>
-      <div className="hidden sm:flex items-center gap-3">
-        {languageSwitcher}
-        <Link href="/login" className="link link-hover text-sm">
-          {texts.login}
-        </Link>
+      {/* Entre `sm` y `lg` solo queda la acción principal junto al botón de menú. nowrap en todo el grupo:
+          el header reserva su ancho real en vez de partir los textos o cortar el botón */}
+      <div className="hidden sm:flex items-center gap-3 whitespace-nowrap">
+        <div className="hidden lg:flex items-center gap-3">
+          {languageSwitcher}
+          <Link href="/login" className="link link-hover text-sm">
+            {texts.login}
+          </Link>
+        </div>
         <PrimaryAction lang={lang} texts={texts} analyzerEnabled={analyzerEnabled} className="btn btn-primary btn-sm" />
       </div>
       <MobileMenu items={items} texts={texts}>
