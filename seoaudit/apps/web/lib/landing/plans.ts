@@ -1,4 +1,6 @@
+import { agencyPath } from '@/lib/agencies/paths';
 import { FREE_LIMITS } from '@/lib/free/config';
+import type { Language } from '@/lib/i18n/ui';
 
 export type PlanId = 'free' | 'pro' | 'agency';
 /** Fila de la tarjeta: incluida, no incluida, una cifra real o la plantilla "[a confirmar]". */
@@ -60,8 +62,15 @@ export const PLANS: readonly Plan[] = [
   },
 ];
 
-/** Destino del botón de cada plan: con sesión, el panel; sin ella, el analizador o el registro. */
-export function planHref(id: PlanId, { isAuthenticated, analyzerEnabled }: { isAuthenticated: boolean; analyzerEnabled: boolean }): string {
+interface PlanHrefOptions {
+  isAuthenticated: boolean;
+  analyzerEnabled: boolean;
+  lang: Language;
+}
+
+/** Destino del botón de cada plan: con sesión, el panel; sin ella, el analizador, el registro o la página para agencias. */
+export function planHref(id: PlanId, { isAuthenticated, analyzerEnabled, lang }: PlanHrefOptions): string {
   if (isAuthenticated) return '/dashboard';
+  if (id === 'agency') return agencyPath(lang);
   return id === 'free' && analyzerEnabled ? '#free-tools' : '/register';
 }

@@ -616,6 +616,7 @@ export const translations = {
     publicNav: {
       tools: 'Herramientas',
       plans: 'Planes',
+      agencies: 'Para agencias',
       blog: 'Blog',
       login: 'Iniciar sesión',
       analyze: 'Analizar gratis',
@@ -624,6 +625,124 @@ export const translations = {
       closeMenu: 'Cerrar menú',
       menuLabel: 'Menú principal',
       actionBar: 'Acciones rápidas',
+    },
+
+    // Página para agencias (/agencias y /en/agencies)
+    agencies: {
+      meta: {
+        title: 'SEObab para agencias: auditoría SEO y GEO de todos tus clientes',
+        description:
+          'Audita los sitios de todos tus clientes desde un panel: una organización por cliente, roles para tu equipo, sugerencias con IA y GEO.',
+      },
+      cta: { guest: 'Crear cuenta gratis', user: 'Ir al panel' },
+      hero: {
+        badge: 'Para agencias',
+        title: 'Audita los sitios de todos tus clientes desde un solo panel',
+        subtitle: 'Organizaciones separadas, roles por equipo y sugerencias con IA. En español e inglés.',
+      },
+      problems: {
+        title: 'Lo que hoy te quita tiempo',
+        items: {
+          spreadsheets: {
+            title: 'Hojas de cálculo por cliente',
+            desc: 'Copias títulos, descripciones y errores a mano, y cada archivo queda desactualizado en cuanto cambia el sitio.',
+          },
+          language: {
+            title: 'Herramientas en inglés',
+            desc: 'Traduces términos y pantallas para tu equipo y para el cliente antes de poder hablar de resultados.',
+          },
+          reports: {
+            title: 'Reportes manuales',
+            desc: 'Armar el reporte de cada cliente se lleva horas que podrías dedicar a corregir su sitio.',
+          },
+        },
+      },
+      features: {
+        title: 'Lo que tu agencia puede hacer hoy',
+        subtitle: 'Todo esto ya funciona en SEObab.',
+        items: {
+          orgs: {
+            title: 'Una organización por cliente',
+            desc: 'Los sitios y los miembros de cada cliente viven en su propia organización, y cambias de una a otra con la misma cuenta.',
+          },
+          roles: {
+            title: 'Roles para cada persona',
+            desc: 'Invita por correo y decide qué puede hacer cada quien. Roles disponibles: {{roles}}.',
+          },
+          bulk: {
+            title: 'Sugerencias con IA en bloque',
+            desc: 'Genera títulos y descripciones para todas las páginas de un sitio en un solo proceso, y revísalos antes de usarlos.',
+          },
+          export: {
+            title: 'Exporta a PDF o Excel',
+            desc: 'Descarga la tabla de páginas de cada sitio con las columnas que elijas, lista para compartir con tu cliente.',
+          },
+          geo: {
+            title: 'GEO: datos estructurados y llms.txt',
+            desc: 'Completa el perfil del negocio, revisa su JSON-LD y genera el llms.txt para los buscadores con IA.',
+          },
+        },
+      },
+      geoPitch: {
+        title: 'Vende GEO como un servicio nuevo',
+        desc: 'Tus clientes ya preguntan por qué ChatGPT no los menciona. Con SEObab puedes ofrecerles un entregable concreto, además del SEO de siempre.',
+        points: [
+          'Revisa si su JSON-LD existe, es válido y está completo',
+          'Entrega datos estructurados listos para publicar',
+          'Genera su llms.txt con las páginas clave del sitio',
+        ],
+        codeLabel: 'llms.txt',
+      },
+      calculator: {
+        title: 'Calcula cuánto puedes ahorrar',
+        subtitle: 'Escribe los datos de tu agencia y mira la estimación al momento.',
+        fields: {
+          clients: 'Número de clientes',
+          manualHours: 'Horas por auditoría manual',
+          toolHours: 'Horas por auditoría con SEObab',
+          hourlyRate: 'Tarifa por hora (MXN)',
+        },
+        range: 'Entre {{min}} y {{max}}',
+        rangeInteger: 'Número entero entre {{min}} y {{max}}',
+        resultTitle: 'Tu ahorro estimado al mes',
+        hoursOne: '{{count}} hora',
+        hoursOther: '{{count}} horas',
+        note: 'Estimación con tus datos, a una auditoría por cliente al mes.',
+        privacy: 'Las cifras que escribes no salen de tu navegador.',
+      },
+      plan: {
+        title: 'El plan para tu agencia',
+        subtitle: 'Empieza con una cuenta gratis y suma a tus clientes cuando quieras.',
+      },
+      faq: {
+        title: 'Preguntas frecuentes',
+        items: [
+          {
+            q: '¿Cada cliente ve solo lo suyo?',
+            a: 'Sí. Cada organización tiene sus propios sitios y miembros, y una persona solo ve las organizaciones a las que pertenece.',
+          },
+          {
+            q: '¿Puedo invitar a mi equipo y a mi cliente?',
+            a: 'Sí. Invitas por correo a cada organización y eliges el rol. Por ejemplo, {{editor}} para quien trabaja el sitio y {{viewer}} para quien solo necesita ver los reportes y lanzar rastreos.',
+          },
+          {
+            q: '¿Cuánto cuesta?',
+            a: 'Todavía estamos confirmando los precios. Mientras tanto, la cuenta gratis incluye todas las funciones.',
+          },
+          {
+            q: '¿Qué es GEO y por qué venderlo?',
+            a: 'GEO (Generative Engine Optimization) es preparar un sitio para que los buscadores con IA lo entiendan y lo citen. Es un servicio que puedes sumar al SEO, con entregables claros: datos estructurados y llms.txt.',
+          },
+          {
+            q: '¿En qué idiomas está?',
+            a: 'La interfaz está en español e inglés, y cada persona elige el suyo.',
+          },
+        ],
+      },
+      finalCta: {
+        title: 'Reúne a todos tus clientes en un solo lugar',
+        subtitle: 'Crea tu cuenta, añade una organización por cliente y lanza la primera auditoría.',
+      },
     },
 
     // Landing
@@ -948,7 +1067,7 @@ export const translations = {
         items: {
           free: { name: 'Gratis', audience: 'Para revisar tu sitio sin crear una cuenta.', cta: 'Analizar gratis' },
           pro: { name: 'Pro', audience: 'Para negocios que quieren optimizar todo su sitio.', cta: 'Crear cuenta gratis' },
-          agency: { name: 'Agencia', audience: 'Para equipos que llevan los sitios de varios clientes.', cta: 'Crear cuenta gratis' },
+          agency: { name: 'Agencia', audience: 'Para equipos que llevan los sitios de varios clientes.', cta: 'Ver plan para agencias' },
         },
         features: {
           pages: 'Páginas analizadas',
@@ -1000,6 +1119,7 @@ export const translations = {
         account: 'Cuenta',
         tools: 'Herramientas',
         howItWorks: 'Cómo funciona',
+        agencies: 'Para agencias',
         faq: 'Preguntas frecuentes',
       },
       languageAlert: {
@@ -1630,6 +1750,7 @@ export const translations = {
     publicNav: {
       tools: 'Tools',
       plans: 'Plans',
+      agencies: 'For agencies',
       blog: 'Blog',
       login: 'Sign in',
       analyze: 'Analyze for free',
@@ -1638,6 +1759,124 @@ export const translations = {
       closeMenu: 'Close menu',
       menuLabel: 'Main menu',
       actionBar: 'Quick actions',
+    },
+
+    // Página para agencias (/agencias y /en/agencies)
+    agencies: {
+      meta: {
+        title: 'SEObab for agencies: SEO and GEO audits for all your clients',
+        description:
+          'Audit all your clients’ sites from one dashboard: one organization per client, roles for your team, AI suggestions, and GEO.',
+      },
+      cta: { guest: 'Create a free account', user: 'Go to dashboard' },
+      hero: {
+        badge: 'For agencies',
+        title: 'Audit all your clients’ sites from a single dashboard',
+        subtitle: 'Separate organizations, team roles, and AI suggestions. In Spanish and English.',
+      },
+      problems: {
+        title: 'What takes up your time today',
+        items: {
+          spreadsheets: {
+            title: 'A spreadsheet per client',
+            desc: 'You copy titles, descriptions, and errors by hand, and every file is out of date as soon as the site changes.',
+          },
+          language: {
+            title: 'English-only tools',
+            desc: 'You translate terms and screens for your Spanish-speaking team and clients before you can talk about results.',
+          },
+          reports: {
+            title: 'Manual reports',
+            desc: 'Putting together each client’s report takes hours you could spend fixing their site.',
+          },
+        },
+      },
+      features: {
+        title: 'What your agency can do today',
+        subtitle: 'All of this already works in SEObab.',
+        items: {
+          orgs: {
+            title: 'One organization per client',
+            desc: 'Each client’s sites and members live in their own organization, and you switch between them with the same account.',
+          },
+          roles: {
+            title: 'Roles for each person',
+            desc: 'Invite people by email and decide what each one can do. Available roles: {{roles}}.',
+          },
+          bulk: {
+            title: 'AI suggestions in bulk',
+            desc: 'Generate titles and descriptions for every page of a site in a single run, and review them before you use them.',
+          },
+          export: {
+            title: 'Export to PDF or Excel',
+            desc: 'Download each site’s page table with the columns you choose, ready to share with your client.',
+          },
+          geo: {
+            title: 'GEO: structured data and llms.txt',
+            desc: 'Complete the business profile, review its JSON-LD, and generate the llms.txt for AI search engines.',
+          },
+        },
+      },
+      geoPitch: {
+        title: 'Sell GEO as a new service',
+        desc: 'Your clients are already asking why ChatGPT doesn’t mention them. With SEObab you can offer them a concrete deliverable on top of classic SEO.',
+        points: [
+          'Check whether their JSON-LD exists, is valid, and is complete',
+          'Deliver structured data that is ready to publish',
+          'Generate their llms.txt with the site’s key pages',
+        ],
+        codeLabel: 'llms.txt',
+      },
+      calculator: {
+        title: 'Work out how much you can save',
+        subtitle: 'Enter your agency’s numbers and see the estimate right away.',
+        fields: {
+          clients: 'Number of clients',
+          manualHours: 'Hours per manual audit',
+          toolHours: 'Hours per audit with SEObab',
+          hourlyRate: 'Hourly rate (USD)',
+        },
+        range: 'Between {{min}} and {{max}}',
+        rangeInteger: 'Whole number between {{min}} and {{max}}',
+        resultTitle: 'Your estimated monthly savings',
+        hoursOne: '{{count}} hour',
+        hoursOther: '{{count}} hours',
+        note: 'Estimate based on your numbers, at one audit per client per month.',
+        privacy: 'The numbers you enter never leave your browser.',
+      },
+      plan: {
+        title: 'The plan for your agency',
+        subtitle: 'Start with a free account and add your clients whenever you like.',
+      },
+      faq: {
+        title: 'Frequently asked questions',
+        items: [
+          {
+            q: 'Does each client only see their own data?',
+            a: 'Yes. Each organization has its own sites and members, and people only see the organizations they belong to.',
+          },
+          {
+            q: 'Can I invite my team and my client?',
+            a: 'Yes. You invite people to each organization by email and choose their role. For example, {{editor}} for whoever works on the site and {{viewer}} for someone who only needs to see reports and run crawls.',
+          },
+          {
+            q: 'How much does it cost?',
+            a: 'We are still confirming pricing. In the meantime, the free account includes every feature.',
+          },
+          {
+            q: 'What is GEO and why sell it?',
+            a: 'GEO (Generative Engine Optimization) means preparing a site so AI search engines understand and cite it. It is a service you can add to SEO, with clear deliverables: structured data and llms.txt.',
+          },
+          {
+            q: 'What languages is it available in?',
+            a: 'The interface is available in Spanish and English, and each person chooses their own.',
+          },
+        ],
+      },
+      finalCta: {
+        title: 'Bring all your clients together in one place',
+        subtitle: 'Create your account, add one organization per client, and run the first audit.',
+      },
     },
 
     // Landing
@@ -1962,7 +2201,7 @@ export const translations = {
         items: {
           free: { name: 'Free', audience: 'To check your site without creating an account.', cta: 'Analyze for free' },
           pro: { name: 'Pro', audience: 'For businesses that want to optimize their whole site.', cta: 'Create a free account' },
-          agency: { name: 'Agency', audience: 'For teams that manage sites for several clients.', cta: 'Create a free account' },
+          agency: { name: 'Agency', audience: 'For teams that manage sites for several clients.', cta: 'See the agency plan' },
         },
         features: {
           pages: 'Pages analyzed',
@@ -2014,6 +2253,7 @@ export const translations = {
         account: 'Account',
         tools: 'Tools',
         howItWorks: 'How it works',
+        agencies: 'For agencies',
         faq: 'FAQ',
       },
       languageAlert: {

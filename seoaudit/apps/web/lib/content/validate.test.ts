@@ -16,6 +16,10 @@ describe('validateContentSet', () => {
     expect(() => validateContentSet([entry('page', 'es', slug)])).toThrow(/reservado|robots\.txt bloquea/);
   });
 
+  it.each([['es', 'agencias'], ['en', 'agencies']] as const)('rechaza en %s la página con el slug de la página para agencias', (lang, slug) => {
+    expect(() => validateContentSet([entry('page', lang, slug)])).toThrow(`el slug "${slug}" está reservado`);
+  });
+
   it('rechaza rutas que robots.txt bloquearía por prefijo', () => {
     expect(() => validateContentSet([entry('page', 'es', 'sites-web-mexico')])).toThrow(/\/sites-web-mexico empieza por "\/sites"/);
     expect(() => validateContentSet([entry('page', 'es', 'settings-seo')])).toThrow(/"\/settings"/);

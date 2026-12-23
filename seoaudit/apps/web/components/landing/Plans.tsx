@@ -1,22 +1,15 @@
 import Link from 'next/link';
-import { RiCheckLine, RiCloseLine } from '@remixicon/react';
-import { PLANS, PLAN_FEATURES, planHref, type Plan, type PlanFeature } from '@/lib/landing/plans';
-import { fill } from './fill';
-import type { HomeTexts, SectionProps } from './types';
+import { PLANS, planHref } from '@/lib/landing/plans';
+import { PlanCard } from './PlanCard';
+import type { SectionProps } from './types';
 
 interface PlansProps extends SectionProps {
   isAuthenticated: boolean;
   analyzerEnabled: boolean;
 }
 
-function featureText(texts: HomeTexts['plans'], plan: Plan, feature: PlanFeature): string {
-  const value = plan.features[feature];
-  if (typeof value === 'number') return fill(texts.freePages, { count: value });
-  return value === 'tbc' ? `${texts.features[feature]}: ${texts.valueTbc}` : texts.features[feature];
-}
-
 /** Planes con precios de plantilla: todavía no hay cobros, y el aviso bajo las tarjetas lo aclara. */
-export function Plans({ texts, isAuthenticated, analyzerEnabled }: PlansProps) {
+export function Plans({ texts, lang, isAuthenticated, analyzerEnabled }: PlansProps) {
   const t = texts.plans;
 
   return (
@@ -31,44 +24,19 @@ export function Plans({ texts, isAuthenticated, analyzerEnabled }: PlansProps) {
 
         <div data-motion="stagger" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {PLANS.map((plan) => (
-            <article
+            <PlanCard
               key={plan.id}
-              className={`card bg-base-100 border ${plan.highlighted ? 'border-primary border-2 shadow-lg' : 'border-base-300 shadow-sm'}`}
-            >
-              <div className="card-body gap-4">
-                <div>
-                  <h3 className="card-title text-2xl text-base-content flex-wrap">
-                    {t.items[plan.id].name}
-                    {plan.highlighted && <span className="badge badge-primary">{t.popular}</span>}
-                  </h3>
-                  <p className="mt-1 text-base-content/70">{t.items[plan.id].audience}</p>
-                </div>
-                <p className={`font-bold text-base-content ${plan.price === 'free' ? 'text-3xl' : 'text-xl leading-9'}`}>
-                  {plan.price === 'free' ? t.priceFree : t.priceTbc}
-                </p>
-                <ul className="space-y-2 flex-1">
-                  {PLAN_FEATURES.map((feature) => {
-                    const excluded = plan.features[feature] === 'excluded';
-                    const Icon = excluded ? RiCloseLine : RiCheckLine;
-                    return (
-                      <li key={feature} className={`flex items-start gap-2 ${excluded ? 'text-base-content/60' : 'text-base-content'}`}>
-                        <Icon className={`size-5 shrink-0 mt-0.5 ${excluded ? '' : 'text-success'}`} aria-hidden="true" />
-                        <span>
-                          {excluded && <span className="sr-only">{t.excluded} </span>}
-                          {featureText(t, plan, feature)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+              plan={plan}
+              texts={t}
+              action={
                 <Link
-                  href={planHref(plan.id, { isAuthenticated, analyzerEnabled })}
+                  href={planHref(plan.id, { isAuthenticated, analyzerEnabled, lang })}
                   className={`btn ${plan.highlighted ? 'btn-primary' : 'btn-outline'}`}
                 >
                   {isAuthenticated ? t.dashboard : t.items[plan.id].cta}
                 </Link>
-              </div>
-            </article>
+              }
+            />
           ))}
         </div>
 

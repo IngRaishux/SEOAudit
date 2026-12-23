@@ -24,14 +24,15 @@ describe('planes de la landing', () => {
 });
 
 describe('planHref', () => {
-  it('sin sesión, Gratis lleva al analizador y el resto al registro', () => {
-    const guest = { isAuthenticated: false, analyzerEnabled: true };
-    expect(PLANS.map(({ id }) => planHref(id, guest))).toEqual(['#free-tools', '/register', '/register']);
+  it('sin sesión, Gratis lleva al analizador, Pro al registro y Agencia a su página en el idioma', () => {
+    const guest = { isAuthenticated: false, analyzerEnabled: true, lang: 'es' } as const;
+    expect(PLANS.map(({ id }) => planHref(id, guest))).toEqual(['#free-tools', '/register', '/agencias']);
+    expect(planHref('agency', { ...guest, lang: 'en' })).toBe('/en/agencies');
     expect(planHref('free', { ...guest, analyzerEnabled: false })).toBe('/register');
   });
 
   it('con sesión, todos llevan al panel', () => {
-    const user = { isAuthenticated: true, analyzerEnabled: true };
+    const user = { isAuthenticated: true, analyzerEnabled: true, lang: 'es' } as const;
     expect(PLANS.map(({ id }) => planHref(id, user))).toEqual(['/dashboard', '/dashboard', '/dashboard']);
   });
 });

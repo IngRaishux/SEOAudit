@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { AGENCY_PATHS, agencyPath } from '@/lib/agencies/paths';
 import { BRAND_NAME, siteUrl } from '@/lib/brand';
 import { landingPath } from '@/lib/i18n/language';
 import { getServerTranslations } from '@/lib/i18n/server';
@@ -72,7 +73,8 @@ function lastModifiedOf(entry: Pick<ContentEntry, 'publishedAt' | 'updatedAt'>):
 }
 
 /**
- * Todas las URLs públicas indexables: las dos landings, el índice del blog de cada idioma que
+ * Todas las URLs públicas indexables: las dos landings, la página para agencias en los dos
+ * idiomas, el índice del blog de cada idioma que
  * tenga artículos y el contenido publicado. `content` debe venir ya filtrado por
  * `publishedContent()`, así un borrador nunca aparece ni como traducción.
  */
@@ -85,6 +87,10 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
     priority: lang === 'es' ? 1 : 0.8,
     alternates: landingAlternates,
   }));
+
+  for (const lang of LANDING_LANGUAGES) {
+    routes.push({ path: agencyPath(lang), lang, changeFrequency: 'monthly', priority: 0.9, alternates: AGENCY_PATHS });
+  }
 
   const blogLanguages = LANDING_LANGUAGES.filter((lang) => content.some((e) => e.kind === 'post' && e.lang === lang));
   for (const lang of blogLanguages) {
@@ -145,6 +151,7 @@ export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
   const en = getServerTranslations('en').home.meta;
   const esHome = absolute(landingPath('es'));
   const enHome = absolute(landingPath('en'));
+  const agencies = { es: getServerTranslations('es').agencies.meta, en: getServerTranslations('en').agencies.meta };
   const registerUrl = absolute('/register');
 
   return [
@@ -160,6 +167,8 @@ export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
     '',
     `- [${BRAND_NAME} (Español)](${esHome}): Página principal en español: qué hace SEObab y sus funciones.`,
     `- [${BRAND_NAME} (English)](${enHome}): Home page in English: what SEObab does and its main features.`,
+    `- [${agencies.es.title} (Español)](${absolute(agencyPath('es'))}): ${agencies.es.description}`,
+    `- [${agencies.en.title} (English)](${absolute(agencyPath('en'))}): ${agencies.en.description}`,
     '',
     ...contentLlmsSection(content),
     '## Opcional / Optional',
@@ -297,16 +306,50 @@ export function contentJsonLd(entry: ContentEntry): Record<string, unknown> {
     '@graph': [
       ...siteNodes(),
       main,
+      breadcrumbNode(breadcrumbId, crumbs),
+    ],
+  };
+}
+
+function breadcrumbNode(id: string, crumbs: { name: string; url: string }[]): Record<string, unknown> {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': id,
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+/** JSON-LD de la página para agencias: `WebPage` y `BreadcrumbList`. Sin `offers`: no hay precios. */
+export function agencyJsonLd(lang: Language): Record<string, unknown> {
+  const { organizationId, websiteId } = siteIds();
+  const { agencies, publicNav } = getServerTranslations(lang);
+  const url = absolute(agencyPath(lang));
+  const breadcrumbId = `${url}#breadcrumb`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...siteNodes(),
       {
-        '@type': 'BreadcrumbList',
-        '@id': breadcrumbId,
-        itemListElement: crumbs.map((crumb, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: crumb.name,
-          item: crumb.url,
-        })),
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        name: agencies.meta.title,
+        description: agencies.meta.description,
+        url,
+        inLanguage: lang,
+        isPartOf: { '@id': websiteId },
+        publisher: { '@id': organizationId },
+        breadcrumb: { '@id': breadcrumbId },
       },
+      breadcrumbNode(breadcrumbId, [
+        { name: BREADCRUMB_LABELS[lang].home, url: absolute(landingPath(lang)) },
+        { name: publicNav.agencies, url },
+      ]),
     ],
   };
 }
