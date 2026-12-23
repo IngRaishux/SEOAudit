@@ -15,6 +15,6 @@ En `/` y `/en`, y en la página de agencias (`/agencias` y `/en/agencies`), la c
 - **WHEN** el visitante está en `/en`
 - **THEN** la opción "EN" aparece como activa
 
-#### Scenario: Selector fuera de estas páginas
+#### Scenario: Selector fuera de la landing
 - **WHEN** un usuario abre `/dashboard`
 - **THEN** la cabecera no muestra el selector ES/EN
