@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { RiBuilding2Line, RiCheckLine } from '@remixicon/react';
+import { RiCheckLine } from '@remixicon/react';
 import { SERPPreview } from '@/components/SERPPreview';
+import { CodeBlock } from './CodeBlock';
 import { EXAMPLE_URL, LANDING_EXAMPLES, exampleJsonLd, exampleLlmsTxt } from './examples';
+import { OrgsMockup } from './OrgsMockup';
 import type { SectionProps } from './types';
 
 function CaseText({ title, desc, points }: { title: string; desc: string; points: readonly string[] }) {
@@ -17,21 +19,6 @@ function CaseText({ title, desc, points }: { title: string; desc: string; points
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function CodeBlock({ label, code }: { label: string; code: string }) {
-  return (
-    <div className="mockup-code text-xs sm:text-sm">
-      <pre data-prefix="#" className="text-base-content/60">
-        <code>{label}</code>
-      </pre>
-      {code.split('\n').map((line, index) => (
-        <pre key={index} data-prefix={index + 1}>
-          <code>{line}</code>
-        </pre>
-      ))}
     </div>
   );
 }
@@ -101,30 +88,11 @@ export function UseCases({ texts, lang }: SectionProps) {
 
           <Tab label={tabs.agencies}>
             <CaseText title={agencies.title} desc={agencies.desc} points={agencies.points} />
-            <div className="mockup-window border border-base-300 bg-base-300 min-w-0">
-              <div className="bg-base-100 p-4 sm:p-6">
-                <p className="font-semibold text-base-content mb-4">{agencies.windowTitle}</p>
-                <ul className="space-y-3">
-                  {example.organizations.map((org) => (
-                    <li
-                      key={org.name}
-                      className="flex items-center gap-3 rounded-box border border-base-300 p-3"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-box bg-secondary text-secondary-content">
-                        <RiBuilding2Line className="size-5" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-base-content truncate">{org.name}</p>
-                        <p className="text-sm text-base-content/60">
-                          {org.sites} {agencies.sitesLabel}
-                        </p>
-                      </div>
-                      <span className="badge badge-outline shrink-0">{org.role}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            <OrgsMockup
+              title={agencies.windowTitle}
+              sitesLabel={agencies.sitesLabel}
+              organizations={example.organizations}
+            />
           </Tab>
         </div>
       </div>

@@ -8,7 +8,7 @@ import { PRIVATE_SEGMENTS } from './privatePaths';
  * dependen robots.txt, el idioma por ruta (si no, recibirían español forzado) y los slugs
  * reservados del contenido.
  */
-const PUBLIC_SEGMENTS = new Set(['en', 'blog', '[slug]']);
+const PUBLIC_SEGMENTS = new Set(['en', 'blog', '[slug]', 'agencias']);
 
 function uncoveredAppSegments(appDir: string): string[] {
   return readdirSync(appDir, { withFileTypes: true })

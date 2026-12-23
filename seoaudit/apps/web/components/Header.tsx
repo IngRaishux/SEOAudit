@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
-import { landingLanguageForPath, landingPath, routeLanguageForPath } from '@/lib/i18n/language';
+import { landingPath, routeLanguageForPath } from '@/lib/i18n/language';
 import { translations, type Language } from '@/lib/i18n/ui';
+import { languageSwitcherTarget } from '@/lib/navigation/languageSwitcher';
 import type { NavItem } from '@/lib/navigation/publicNav';
 import { RiLoginBoxLine } from '@remixicon/react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -28,12 +29,14 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
   const pathname = usePathname() ?? '';
-  const landingLanguage = landingLanguageForPath(pathname);
+  const switcherTarget = languageSwitcherTarget(pathname);
   // Páginas públicas (landing, contenido, blog): menú del sitio. Aplicación y autenticación: null
   const publicLanguage = navItems ? routeLanguageForPath(pathname) : null;
   const publicItems = publicLanguage && navItems ? navItems[publicLanguage] : [];
-  const languageSwitcher = landingLanguage ? (
-    <LandingLanguageSwitcher current={landingLanguage} label={t('home.languageSwitcher.label')} />
+  // En las páginas públicas el nombre comparte fila con el menú: uno largo se recorta
+  const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-none';
+  const languageSwitcher = switcherTarget ? (
+    <LandingLanguageSwitcher current={switcherTarget.current} paths={switcherTarget.paths} label={t('home.languageSwitcher.label')} />
   ) : null;
 
   if (publicLanguage && !session) {
@@ -77,21 +80,21 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
         )}
         {/* Con sesión en una página pública: los enlaces del sitio junto a los accesos de la aplicación */}
         {publicLanguage && (
-          <PublicNavLinks items={publicItems} label={translations[publicLanguage].publicNav.menuLabel} />
+          <PublicNavLinks items={publicItems} label={translations[publicLanguage].publicNav.menuLabel} withSession={Boolean(session)} />
         )}
       </div>
 
       <div className="flex-none gap-1 sm:gap-2">
-        {languageSwitcher && <div className={publicLanguage ? 'hidden sm:block' : undefined}>{languageSwitcher}</div>}
+        {languageSwitcher && <div className={publicLanguage ? 'hidden xl:block' : undefined}>{languageSwitcher}</div>}
         {session ? (
           <>
             {/* User Info - Hidden on mobile */}
             <div className="hidden md:flex flex-col items-end px-4">
-              <p className="text-xs lg:text-sm font-medium text-base-content truncate max-w-24 lg:max-w-none">
+              <p className={`text-xs lg:text-sm font-medium text-base-content truncate max-w-24 ${nameWidth}`}>
                 {session.user?.name || session.user?.email}
               </p>
               {currentOrganization && (
-                <p className="text-xs text-base-content/70 truncate max-w-24 lg:max-w-none">
+                <p className={`text-xs text-base-content/70 truncate max-w-24 ${nameWidth}`}>
                   {currentOrganization}
                 </p>
               )}
@@ -117,7 +120,7 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
             <SignOutButton />
 
             {publicLanguage && (
-              <MobileMenu items={publicItems} texts={translations[publicLanguage].publicNav}>
+              <MobileMenu items={publicItems} texts={translations[publicLanguage].publicNav} withSession>
                 {() => languageSwitcher && <div className="px-4 py-2">{languageSwitcher}</div>}
               </MobileMenu>
             )}

@@ -51,6 +51,26 @@ describe('textos del menú público (publicNav)', () => {
   });
 });
 
+describe('textos de la página para agencias (agencies)', () => {
+  it('español e inglés tienen exactamente las mismas claves', () => {
+    expect(leafPaths(translations.en.agencies).sort()).toEqual(leafPaths(translations.es.agencies).sort());
+  });
+
+  it.each(['es', 'en'] as const)('en %s la descripción cabe en 160 caracteres y hay 5 preguntas', (lang) => {
+    const { meta, faq } = translations[lang].agencies;
+    expect(meta.description.length).toBeLessThan(160);
+    expect(faq.items).toHaveLength(5);
+  });
+
+  it.each(['es', 'en'] as const)('en %s no promete lo que no existe', (lang) => {
+    const forbidden =
+      /marca propia|white.?label|partner|afiliad|affiliate|testimoni|14 d[ií]as|14.day|\bdemo\b|prueba gratuita|free trial|plan a (tu )?medida|custom plan/i;
+    for (const value of leafValues(translations[lang].agencies)) {
+      expect(value).not.toMatch(forbidden);
+    }
+  });
+});
+
 describe('formulario del hero', () => {
   it.each(['es', 'en'] as const)('en %s hay 3 reductores de fricción', (lang) => {
     expect(translations[lang].home.hero.benefits).toHaveLength(3);
