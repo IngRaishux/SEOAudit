@@ -1,0 +1,20 @@
+## MODIFIED Requirements
+
+### Requirement: Selector de idioma en la landing
+En `/` y `/en`, y en la página de agencias (`/agencias` y `/en/agencies`), la cabecera SHALL mostrar un selector ES/EN formado por enlaces normales a las dos versiones de la misma página, que indica el idioma actual. En las demás rutas el selector no se muestra.
+
+#### Scenario: Cambiar a inglés
+- **WHEN** el visitante en `/` pulsa "EN"
+- **THEN** navega a `/en` y ve la landing en inglés
+
+#### Scenario: Cambiar de idioma en la página de agencias
+- **WHEN** el visitante en `/agencias` pulsa "EN"
+- **THEN** navega a `/en/agencies` y ve la página de agencias en inglés
+
+#### Scenario: Idioma actual marcado
+- **WHEN** el visitante está en `/en`
+- **THEN** la opción "EN" aparece como activa
+
+#### Scenario: Selector fuera de la landing
+- **WHEN** un usuario abre `/dashboard`
+- **THEN** la cabecera no muestra el selector ES/EN

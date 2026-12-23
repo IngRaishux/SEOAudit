@@ -1,16 +1,16 @@
-import { landingPath } from '@/lib/i18n/language';
 import type { Language } from '@/lib/i18n/ui';
+import type { LanguageSwitcherTarget } from '@/lib/navigation/languageSwitcher';
 
 const LANDING_LANGUAGES: Language[] = ['es', 'en'];
 
 /** Enlaces <a> nativos: cambiar de idioma exige recargar el root layout (lang y provider). */
-export function LandingLanguageSwitcher({ current, label }: { current: Language; label: string }) {
+export function LandingLanguageSwitcher({ current, paths, label }: LanguageSwitcherTarget & { label: string }) {
   return (
     <nav aria-label={label} className="join">
       {LANDING_LANGUAGES.map((lang) => (
         <a
           key={lang}
-          href={landingPath(lang)}
+          href={paths[lang]}
           hrefLang={lang}
           lang={lang}
           aria-current={lang === current ? 'page' : undefined}

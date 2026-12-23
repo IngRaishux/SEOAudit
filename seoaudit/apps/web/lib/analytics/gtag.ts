@@ -18,6 +18,7 @@ export type ReportableAnalysisError = Exclude<FreeErrorCode, 'INVALID_URL' | 'DI
 export type FreeTool = 'crawl' | 'suggestions';
 export type UpsellPlacement = 'limit' | 'geo' | 'suggestion';
 export type UpsellAction = 'plans' | 'register';
+export type AgencyCtaPlacement = 'hero' | 'plan' | 'final';
 
 /**
  * Eventos propios: el único catálogo de la propiedad. No añadir datos personales ni la URL que analiza
@@ -36,6 +37,10 @@ interface AnalyticsEvents {
   free_report_requested: { marketing_consent: boolean };
   /** Acción pulsada en una invitación a mejorar del analizador. */
   upsell_click: { placement: UpsellPlacement; action: UpsellAction };
+  /** "Crear cuenta gratis" en la página para agencias; con sesión no se envía. */
+  agency_cta_click: { placement: AgencyCtaPlacement };
+  /** Primer cambio en la calculadora de ahorro, una vez por carga. Nunca las cifras ni el resultado. */
+  agency_calculator_use: Record<string, never>;
   /** Antes de saber si el alta termina; `sign_up` marca el alta completada. */
   sign_up_start: { method: 'email' | 'google' };
   sign_up: { method: 'email' | 'google' };
