@@ -11,7 +11,8 @@ export function FinalCta({ texts, isAuthenticated, analyzerEnabled }: FinalCtaPr
   // Misma condición que LandingActions: el texto sobre el campo de URL solo si el campo se muestra
   const showForm = !isAuthenticated && analyzerEnabled;
   return (
-    <section className="px-4 py-20">
+    // overflow-x-clip: el cangrejo sobresale de la tarjeta y, sin recorte, ensancharía la página en tableta
+    <section className="px-4 py-20 overflow-x-clip">
       <div data-motion="reveal" className="group relative max-w-4xl mx-auto card bg-primary text-primary-content shadow-xl">
         {/* Mismo cangrejo que en el hero: inclinado delante de la tarjeta, se endereza al pasar el cursor */}
         <Image
