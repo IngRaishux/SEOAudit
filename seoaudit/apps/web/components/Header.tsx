@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
-import { landingLanguageForPath, landingPath, routeLanguageForPath } from '@/lib/i18n/language';
+import { landingPath, routeLanguageForPath } from '@/lib/i18n/language';
 import { translations, type Language } from '@/lib/i18n/ui';
+import { languageSwitcherTarget } from '@/lib/navigation/languageSwitcher';
 import type { NavItem } from '@/lib/navigation/publicNav';
 import { RiLoginBoxLine } from '@remixicon/react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -28,14 +29,14 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
   const pathname = usePathname() ?? '';
-  const landingLanguage = landingLanguageForPath(pathname);
+  const switcherTarget = languageSwitcherTarget(pathname);
   // Páginas públicas (landing, contenido, blog): menú del sitio. Aplicación y autenticación: null
   const publicLanguage = navItems ? routeLanguageForPath(pathname) : null;
   const publicItems = publicLanguage && navItems ? navItems[publicLanguage] : [];
   // En las páginas públicas el nombre comparte fila con el menú: uno largo se recorta
   const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-none';
-  const languageSwitcher = landingLanguage ? (
-    <LandingLanguageSwitcher current={landingLanguage} label={t('home.languageSwitcher.label')} />
+  const languageSwitcher = switcherTarget ? (
+    <LandingLanguageSwitcher current={switcherTarget.current} paths={switcherTarget.paths} label={t('home.languageSwitcher.label')} />
   ) : null;
 
   if (publicLanguage && !session) {
