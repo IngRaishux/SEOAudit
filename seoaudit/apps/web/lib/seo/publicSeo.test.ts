@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_CRAWLERS,
   PRIVATE_PATHS,
+  agencyJsonLd,
   buildLlmsTxt,
   contentJsonLd,
   publicRoutes,
@@ -52,10 +53,23 @@ describe('robots y contenido', () => {
 });
 
 describe('sitemap', () => {
-  it('lista las dos landings con alternativas es, en y x-default', () => {
-    const entries = sitemapEntries([]);
-    expect(entries.map((e) => e.url)).toEqual([`${BASE}/`, `${BASE}/en`]);
-    for (const entry of entries) {
+  it('sin contenido, lista las dos landings y la página para agencias en cada idioma', () => {
+    expect(sitemapEntries([]).map((e) => e.url)).toEqual([`${BASE}/`, `${BASE}/en`, `${BASE}/agencias`, `${BASE}/en/agencies`]);
+  });
+
+  it('la página para agencias declara prioridad, frecuencia y las mismas alternativas en los dos idiomas', () => {
+    for (const entry of sitemapEntries([]).slice(2)) {
+      expect(entry).toMatchObject({ priority: 0.9, changeFrequency: 'monthly' });
+      expect(entry.alternates?.languages).toEqual({
+        es: `${BASE}/agencias`,
+        en: `${BASE}/en/agencies`,
+        'x-default': `${BASE}/agencias`,
+      });
+    }
+  });
+
+  it('las dos landings declaran alternativas es, en y x-default', () => {
+    for (const entry of sitemapEntries([]).slice(0, 2)) {
       expect(entry.alternates?.languages).toEqual({
         es: `${BASE}/`,
         en: `${BASE}/en`,
@@ -66,19 +80,21 @@ describe('sitemap', () => {
 });
 
 describe('sitemap con contenido', () => {
-  it('contiene las seis URLs de la fase 1 y el contenido solo en español no declara alternativas', () => {
+  it('contiene las URLs de la fase 1 y el contenido solo en español no declara alternativas', () => {
     const entries = sitemapEntries(PHASE1);
     expect(entries.map((e) => e.url).sort()).toEqual(
       [
         `${BASE}/`,
         `${BASE}/en`,
+        `${BASE}/agencias`,
+        `${BASE}/en/agencies`,
         `${BASE}/auditoria-seo-gratis`,
         `${BASE}/auditoria-seo-wordpress`,
         `${BASE}/blog`,
         `${BASE}/blog/cuanto-cuesta-auditoria-seo-mexico`,
       ].sort()
     );
-    for (const e of entries.filter((x) => !['/', '/en'].includes(new URL(x.url).pathname))) {
+    for (const e of entries.filter((x) => !['/', '/en', '/agencias', '/en/agencies'].includes(new URL(x.url).pathname))) {
       expect(e.alternates).toBeUndefined();
     }
   });
@@ -140,6 +156,8 @@ describe('llms.txt', () => {
     const txt = buildLlmsTxt([]);
     expect(txt).toContain(`](${BASE}/)`);
     expect(txt).toContain(`](${BASE}/en)`);
+    expect(txt).toContain(`](${BASE}/agencias)`);
+    expect(txt).toContain(`](${BASE}/en/agencies)`);
   });
 
   it('tiene secciones bilingües y no duplica el archivo por idioma', () => {
@@ -180,6 +198,28 @@ describe('JSON-LD del contenido', () => {
   it('autor con nombre: Person', () => {
     const graph = graphOf(contentJsonLd(entry('post', 'es', 'x', { author: 'Ana López' })));
     expect(graph.find((n) => n['@type'] === 'Article')?.author).toEqual({ '@type': 'Person', name: 'Ana López' });
+  });
+});
+
+describe('JSON-LD de la página para agencias', () => {
+  it.each([
+    ['es', '/agencias', ['Inicio', 'Para agencias']],
+    ['en', '/en/agencies', ['Home', 'For agencies']],
+  ] as const)('en %s: WebPage con su ruta de navegación y sin ofertas', (lang, path, names) => {
+    const data = agencyJsonLd(lang);
+    const graph = data['@graph'] as Array<Record<string, unknown>>;
+    expect(graph.map((n) => n['@type'])).toEqual(['Organization', 'WebSite', 'WebPage', 'BreadcrumbList']);
+    expect(graph[2]).toMatchObject({
+      url: `${BASE}${path}`,
+      inLanguage: lang,
+      isPartOf: { '@id': `${BASE}/#website` },
+      publisher: { '@id': `${BASE}/#organization` },
+      breadcrumb: { '@id': graph[3]['@id'] },
+    });
+    const crumbs = graph[3].itemListElement as Array<Record<string, unknown>>;
+    expect(crumbs.map((c) => c.name)).toEqual(names);
+    expect(crumbs[1].item).toBe(`${BASE}${path}`);
+    expect(JSON.stringify(data)).not.toMatch(/"offers"|"price"/);
   });
 });
 

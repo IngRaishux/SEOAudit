@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AGENCY_PATHS, agencyPath } from '@/lib/agencies/paths';
 import { BRAND_NAME } from '@/lib/brand';
 import { landingPath } from '@/lib/i18n/language';
 import { getServerTranslations } from '@/lib/i18n/server';
@@ -66,4 +67,10 @@ export function landingMetadata(lang: Language): Metadata {
     alternates: { es: landingPath('es'), en: landingPath('en') },
     absoluteTitle: true,
   });
+}
+
+/** Metadatos de la página para agencias, con las mismas alternativas en los dos idiomas. */
+export function agencyMetadata(lang: Language): Metadata {
+  const { title, description } = getServerTranslations(lang).agencies.meta;
+  return pageMetadata({ title, description, path: agencyPath(lang), lang, alternates: AGENCY_PATHS, absoluteTitle: true });
 }

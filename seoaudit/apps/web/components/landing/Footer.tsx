@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
+import { agencyPath } from '@/lib/agencies/paths';
 import { blogIndexPath, contentPath, publishedContent } from '@/lib/content';
 import { privacyPath } from '@/lib/content/legal';
 import { landingPath } from '@/lib/i18n/language';
@@ -32,6 +33,7 @@ export function Footer({ texts, lang, onLanding = false }: SectionProps & { onLa
         <h6 className="footer-title">{footer.product}</h6>
         <a href={section('tools')} className="link link-hover">{footer.tools}</a>
         <a href={section('how-it-works')} className="link link-hover">{footer.howItWorks}</a>
+        <Link href={agencyPath(lang)} className="link link-hover">{footer.agencies}</Link>
         <a href={section('faq')} className="link link-hover">{footer.faq}</a>
       </nav>
       {(pages.length > 0 || hasPosts) && (

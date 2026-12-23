@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { landingMetadata, pageMetadata } from './landingMetadata';
+import { agencyMetadata, landingMetadata, pageMetadata } from './landingMetadata';
 
 const ALTERNATES = { es: '/', en: '/en', 'x-default': '/' };
 
@@ -20,6 +20,16 @@ describe('landingMetadata', () => {
     expect(meta.title).toEqual({ absolute: 'AI-Powered SEO and GEO Audit Tool for Websites · SEObab' });
     expect(meta.description).toMatch(/^Crawl your website/);
     expect(meta.openGraph).toMatchObject({ siteName: 'SEObab', locale: 'en_US', url: '/en' });
+  });
+});
+
+describe('agencyMetadata', () => {
+  it.each([['es', '/agencias'], ['en', '/en/agencies']] as const)('en %s: canonical %s y alternativas recíprocas', (lang, path) => {
+    const meta = agencyMetadata(lang);
+    expect(meta.alternates).toEqual({
+      canonical: path,
+      languages: { es: '/agencias', en: '/en/agencies', 'x-default': '/agencias' },
+    });
   });
 });
 
