@@ -47,6 +47,7 @@ Todas las rutas son relativas a `seoaudit/apps/web`.
 - [x] 4.3 Añadir las dos rutas a `publicRoutes()` con prioridad 0.9, frecuencia `monthly` y alternativas, y asegurar que `buildLlmsTxt` las lista. Actualizar `lib/seo/publicSeo.test.ts`. Verificar que el test pasa y que `/sitemap.xml` y `/llms.txt` incluyen `/agencias` y `/en/agencies`.
 - [x] 4.4 Subir el corte del menú plegable de `sm` a `lg` en `PublicNav.tsx` y `Header.tsx`, con "Analizar gratis" visible desde `sm`. Verificar en `/`, `/en`, `/agencias` y una página de contenido, con y sin sesión, que el header no se sale entre 360 y 1280 px y que el menú se abre con teclado a 768 px.
 - [x] 4.5 Con sesión, subir el corte del menú a `xl` y recortar el nombre de usuario en las páginas públicas. Verificar en `/`, `/en`, `/agencias` y `/en/agencies`, de 1023 a 1280 px y con nombres corto, mediano y de 50 caracteres, que el header ocupa una sola línea.
+- [x] 4.6 Mostrar el selector ES/EN también en `/agencias` y `/en/agencies`, con enlaces entre las dos (`lib/navigation/languageSwitcher.ts`). Verificar que `lib/navigation/languageSwitcher.test.ts` pasa.
 
 ## 5. Analítica y privacidad
 

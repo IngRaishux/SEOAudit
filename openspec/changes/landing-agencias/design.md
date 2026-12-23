@@ -25,7 +25,7 @@
 **Non-Goals:**
 - Prueba de 14 días, demo, plan a medida, marca propia, programa de partners o afiliados, y testimonios.
 - Reauditorías programadas y exportar a Google Sheets (roadmap del punto 8).
-- Selector ES/EN en el header de esta página: la especificación lo reserva a la landing. Las alternativas van por hreflang.
+- Selector ES/EN en el resto de páginas públicas (contenido y blog): solo lo tienen la landing y la página de agencias.
 - Animaciones con GSAP: la página es estática y solo usa las clases del tema.
 - Cambiar la pestaña "agencias" de los ejemplos de uso de la landing (ver Riesgos).
 

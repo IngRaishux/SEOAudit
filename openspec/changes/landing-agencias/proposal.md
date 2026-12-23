@@ -27,6 +27,7 @@ La home le habla al dueño de un negocio, y a las agencias solo les dedica una p
 
 ### Modified Capabilities
 - `public-navigation`: "Enlaces que solo aparecen si su destino existe" añade "Para agencias" y deja de excluir las agencias. "Menú plegable en móvil" sube su punto de corte de `sm` a `lg` (`xl` con sesión), porque el enlace nuevo no cabe en tableta.
+- `landing-i18n-routing`: "Selector de idioma en la landing" se extiende a la página de agencias.
 - `landing-plans`: "Acciones de los planes según la sesión": sin sesión, la tarjeta Agencia lleva a la página de agencias.
 - `funnel-analytics`: añade los eventos de la página de agencias y modifica "Acciones medidas en la política de privacidad" para enumerarlos.
 
