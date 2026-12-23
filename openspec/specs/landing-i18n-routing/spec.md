@@ -50,11 +50,15 @@ La aplicación MUST NOT redirigir entre `/` y `/en` por la cookie o por el idiom
 - **THEN** recibe la respuesta de `/` sin redirección
 
 ### Requirement: Selector de idioma en la landing
-En `/` y `/en` la cabecera SHALL mostrar un selector ES/EN formado por enlaces normales a `/` y `/en`, que indica el idioma actual. Fuera de la landing el selector no se muestra.
+En `/` y `/en`, y en la página de agencias (`/agencias` y `/en/agencies`), la cabecera SHALL mostrar un selector ES/EN formado por enlaces normales a las dos versiones de la misma página, que indica el idioma actual. En las demás rutas el selector no se muestra.
 
 #### Scenario: Cambiar a inglés
 - **WHEN** el visitante en `/` pulsa "EN"
 - **THEN** navega a `/en` y ve la landing en inglés
+
+#### Scenario: Cambiar de idioma en la página de agencias
+- **WHEN** el visitante en `/agencias` pulsa "EN"
+- **THEN** navega a `/en/agencies` y ve la página de agencias en inglés
 
 #### Scenario: Idioma actual marcado
 - **WHEN** el visitante está en `/en`
