@@ -19,6 +19,13 @@ Cada página pública SHALL declarar `og:image` con una imagen PNG de 1200×630 
 - **WHEN** un cliente sin sesión solicita la URL de `og:image` de cualquier página pública
 - **THEN** recibe un PNG de 1200×630 con estado 200
 
+### Requirement: Imagen para redes en la página 404
+La página 404 SHALL declarar `og:image` y `og:image:alt` con la imagen de la landing en el idioma de la URL, y MUST llevar `noindex`.
+
+#### Scenario: Página que no existe en inglés
+- **WHEN** se solicita una URL inexistente bajo `/en`, con cualquier cookie de idioma
+- **THEN** la respuesta es 404 con `noindex`, y `og:image` y `og:image:alt` son los de la landing en inglés
+
 ### Requirement: Una sola forma de la URL de la portada
 La URL absoluta de la portada en español SHALL escribirse sin barra final (`https://seobab.com`) en la canonical, `og:url`, hreflang, `sitemap.xml`, el JSON-LD y `llms.txt`. Las demás URLs públicas MUST escribirse sin barra final en todos esos lugares.
 

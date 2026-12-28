@@ -1,7 +1,8 @@
 'use client';
 
+import { useId } from 'react';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
-import { Card, CardHeader, CardTitle, CardContent } from './Card';
+import { Card, CardHeader, CardContent } from './Card';
 import { RiSmartphoneLine, RiComputerLine } from '@remixicon/react';
 import { SERP_LIMITS } from '@/lib/seo/serpLimits';
 
@@ -14,6 +15,7 @@ interface SERPPreviewProps {
 export function SERPPreview({ title, description, url }: SERPPreviewProps) {
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
+  const cardTitleId = useId();
 
   const limits = SERP_LIMITS;
 
@@ -52,9 +54,10 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
 
   return (
     <div className="space-y-6">
-      <Card>
+      {/* El nombre va por aria-labelledby: un encabezado se mezclaría con los de la página */}
+      <Card role="group" aria-labelledby={cardTitleId}>
         <CardHeader>
-          <CardTitle>{t('serpPreview.title')}</CardTitle>
+          <p id={cardTitleId} className="text-xl font-semibold text-base-content">{t('serpPreview.title')}</p>
           <p className="text-sm text-base-content/70 mt-2">{t('serpPreview.subtitle')}</p>
         </CardHeader>
 
@@ -72,7 +75,7 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
               </div>
 
               {/* Title */}
-              <p className={`text-lg font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, false) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, false)) : ''}`}>
+              <p className={`text-lg font-medium hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, false) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, false)) : 'text-primary'}`}>
                 {truncatedTitle(title, limits.desktop.titleMax)}
               </p>
 
@@ -123,7 +126,7 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
               </div>
 
               {/* Title */}
-              <p className={`text-base font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, true) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, true)) : ''}`}>
+              <p className={`text-base font-medium hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, true) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, true)) : 'text-primary'}`}>
                 {truncatedTitle(title, limits.mobile.titleMax)}
               </p>
 

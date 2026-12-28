@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import { getRequestLanguage, getServerTranslations } from "@/lib/i18n/server";
 import { privacyPath } from "@/lib/content/legal";
 import { BRAND_NAME, siteUrl } from "@/lib/brand";
+import { fallbackOpenGraph } from "@/lib/landingMetadata";
 import { publishedContent } from "@/lib/content";
 import { freeToolsEnabled, turnstileSiteKey } from "@/lib/free/config";
 import { publicNavItems } from "@/lib/navigation/publicNav";
@@ -21,12 +22,14 @@ function navItemsByLanguage(): Record<Language, ReturnType<typeof publicNavItems
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { home } = getServerTranslations(await getRequestLanguage());
+  const lang = await getRequestLanguage();
+  const { home } = getServerTranslations(lang);
   return {
     metadataBase: siteUrl(),
     title: { default: BRAND_NAME, template: `%s · ${BRAND_NAME}` },
     description: home.footer.tagline,
-    openGraph: { siteName: BRAND_NAME, type: "website" },
+    // Sin esta imagen, /login y /register heredan app/opengraph-image.tsx, que siempre está en español
+    openGraph: fallbackOpenGraph(lang),
   };
 }
 

@@ -35,6 +35,11 @@ function landingImage(lang: Language): { url: string; alt: string } {
   return { url: `${path === '/' ? '' : path}/opengraph-image`, alt: getServerTranslations(lang).home.ogImage.alt };
 }
 
+/** Open Graph de las rutas que no usan `pageMetadata`: el layout (`/login`, `/register`) y la 404. */
+export function fallbackOpenGraph(lang: Language): NonNullable<Metadata['openGraph']> {
+  return { siteName: BRAND_NAME, type: 'website', images: [{ ...landingImage(lang), ...OG_IMAGE_SIZE }] };
+}
+
 /**
  * Metadatos de una página pública. Las rutas son relativas: el layout fija `metadataBase` y Next
  * las convierte en absolutas.
