@@ -788,6 +788,7 @@ export const translations = {
         readMore: 'Leer artículo',
         empty: 'Todavía no hay artículos publicados.',
       },
+      responsible: { name: 'Responsable', address: 'Domicilio', email: 'Correo' },
       footer: {
         resources: 'Recursos',
         blog: 'Blog',
@@ -1957,6 +1958,7 @@ export const translations = {
         readMore: 'Read article',
         empty: 'No articles published yet.',
       },
+      responsible: { name: 'Responsible party', address: 'Address', email: 'Email' },
       footer: {
         resources: 'Resources',
         blog: 'Blog',

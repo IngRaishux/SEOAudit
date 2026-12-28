@@ -1,7 +1,7 @@
 # legal-pages Specification
 
 ## Purpose
-Términos de uso y aviso de privacidad de SEObab en español e inglés, con el correo de contacto, y el aviso de aceptación que se muestra al crear una cuenta.
+Términos de uso y aviso de privacidad de SEObab en español e inglés, con el responsable, su domicilio y el correo de contacto, y el aviso de aceptación que se muestra al crear una cuenta.
 
 ## Requirements
 
@@ -16,13 +16,16 @@ El sitio SHALL publicar términos de uso en `/terminos` (español) y `/en/terms`
 - **WHEN** se solicita `/terminos` o `/en/terms`
 - **THEN** la página declara `noindex` y no aparece en `sitemap.xml`, en `llms.txt` ni en la columna "Recursos" del pie
 
-### Requirement: Correo de contacto en los textos legales
-El aviso de privacidad y los términos SHALL mostrar `contactus@seobab.com` como único dato de contacto. Los textos MUST NOT incluir campos de responsable o domicilio, ni datos de plantilla, ni inventar un nombre, una razón social o una dirección.
+### Requirement: Responsable, domicilio y correo en los textos legales
+El aviso de privacidad y los términos, en los dos idiomas, SHALL mostrar el nombre del responsable y su domicilio, leídos de `LEGAL_RESPONSIBLE_NAME` y `LEGAL_RESPONSIBLE_ADDRESS`, junto a `contactus@seobab.com`. Sin el nombre MUST mostrarse "SEObab"; sin el domicilio, ese campo MUST NOT aparecer. El nombre y el domicilio MUST NOT escribirse en el repositorio, y las páginas que los muestran MUST declarar `noindex`.
 
-#### Scenario: Contacto en el aviso
-- **WHEN** un visitante lee el aviso de privacidad o los términos, en español o en inglés
-- **THEN** ve `contactus@seobab.com` como forma de contacto
-- **AND** no ve campos de responsable ni de domicilio
+#### Scenario: Variables configuradas
+- **WHEN** las dos variables existen y un visitante lee el aviso de privacidad o los términos
+- **THEN** ve el nombre del responsable, su domicilio y el correo de contacto
+
+#### Scenario: Variables sin configurar
+- **WHEN** ninguna de las dos variables existe
+- **THEN** el visitante ve solo "SEObab" y el correo de contacto, sin campo de domicilio
 
 ### Requirement: Aviso de privacidad con finalidades
 La política de privacidad en español SHALL titularse "Aviso de privacidad", sin cambiar su URL. En los dos idiomas MUST separar las finalidades primarias (prestar el servicio, enviar lo que el usuario pide y proteger el servicio) de las secundarias (consejos por correo y medición), indicar que las secundarias requieren consentimiento y cómo negarse o retirarlo, y describir los datos del formulario de contacto.
