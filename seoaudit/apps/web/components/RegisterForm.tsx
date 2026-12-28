@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Button } from '@seo-optimizer/ui';
 import { RiErrorWarningLine, RiGoogleFill, RiShieldCheckLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
+import { LegalNotice, type LegalPaths } from '@/components/auth/LegalNotice';
 import { trackEvent } from '@/lib/analytics/gtag';
 import { validateRegistration, type RegistrationValues } from '@/lib/auth/validation';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
@@ -17,7 +18,7 @@ const FIELD_ORDER: (keyof RegistrationValues)[] = ['name', 'email', 'password', 
 
 type Values = RegistrationValues & { organizationName: string };
 
-export function RegisterForm({ invite = null }: { invite?: InviteContext | null }) {
+export function RegisterForm({ invite = null, legalPaths }: { invite?: InviteContext | null; legalPaths: LegalPaths }) {
   const router = useRouter();
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
@@ -210,6 +211,8 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
         <RiGoogleFill className="size-4" aria-hidden="true" />
         {t('auth.continueWithGoogle')}
       </button>
+
+      <LegalNotice paths={legalPaths} />
 
       <p className="text-center text-sm text-base-content/70">
         {t('auth.alreadyHaveAccount')}{' '}

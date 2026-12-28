@@ -1,6 +1,7 @@
 import { isDuplicateKey } from '@/lib/db/duplicateKey';
 import connectMongoose from '@/lib/db/mongoose';
 import FreeUsage from '@/lib/models/FreeUsage';
+import { CONTACT_LIMIT } from '@/lib/contact/config';
 import { FREE_LIMITS } from '@/lib/free/config';
 
 const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
@@ -18,7 +19,7 @@ async function ensureUsage(visitor: string, day: string) {
     try {
       return await FreeUsage.findOneAndUpdate(
         { visitor, day },
-        { $setOnInsert: { crawlPages: 0, suggestions: 0, reports: 0, expiresAt: new Date(Date.parse(day) + TWO_DAYS_MS) } },
+        { $setOnInsert: { crawlPages: 0, suggestions: 0, reports: 0, contacts: 0, expiresAt: new Date(Date.parse(day) + TWO_DAYS_MS) } },
         { upsert: true, new: true },
       ).lean();
     } catch (error) {
@@ -95,4 +96,21 @@ export async function reserveReport(visitor: string, day: string, limit: number 
 export async function releaseReport(visitor: string, day: string): Promise<void> {
   await connectMongoose();
   await FreeUsage.updateOne({ visitor, day, reports: { $gt: 0 } }, { $inc: { reports: -1 } });
+}
+
+/** Reserva un mensaje de contacto si queda cupo; false si está agotado. Mismo filtro que `reserveReport`. */
+export async function reserveContact(visitor: string, day: string, limit: number = CONTACT_LIMIT): Promise<boolean> {
+  await ensureUsage(visitor, day);
+  const updated = await FreeUsage.findOneAndUpdate(
+    { visitor, day, contacts: { $not: { $gte: limit } } },
+    { $inc: { contacts: 1 } },
+    { new: true },
+  ).lean();
+  return updated !== null;
+}
+
+/** Devuelve un mensaje reservado cuyo envío falló. */
+export async function releaseContact(visitor: string, day: string): Promise<void> {
+  await connectMongoose();
+  await FreeUsage.updateOne({ visitor, day, contacts: { $gt: 0 } }, { $inc: { contacts: -1 } });
 }

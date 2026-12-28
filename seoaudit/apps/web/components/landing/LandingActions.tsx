@@ -27,7 +27,7 @@ export function LandingActions({ texts, isAuthenticated, analyzerEnabled, id, so
       id={id}
       source={source}
       onPrimary={onPrimary}
-      texts={{ inputLabel, inputPlaceholder, submit, errors: { required, format } }}
+      texts={{ inputLabel, inputPlaceholder, submit, publicOnly: texts.freeTools.publicOnly, errors: { required, format } }}
     />
   );
 }

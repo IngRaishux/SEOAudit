@@ -9,6 +9,8 @@ export interface IFreeUsage {
   suggestions: number;
   /** Reportes PDF enviados por correo. */
   reports: number;
+  /** Mensajes del formulario de contacto. */
+  contacts: number;
   /** Mongo borra el documento al pasar esta fecha (índice TTL). */
   expiresAt: Date;
 }
@@ -19,6 +21,7 @@ const freeUsageSchema = new mongoose.Schema<IFreeUsage>({
   crawlPages: { type: Number, default: 0 },
   suggestions: { type: Number, default: 0 },
   reports: { type: Number, default: 0 },
+  contacts: { type: Number, default: 0 },
   expiresAt: { type: Date, required: true },
 });
 

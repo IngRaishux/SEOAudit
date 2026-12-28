@@ -7,7 +7,37 @@ export const translations = {
       accept: 'Aceptar',
       reject: 'Rechazar',
       settings: 'Cookies',
-      privacy: 'Política de privacidad',
+      privacy: 'Aviso de privacidad',
+    },
+    register: {
+      legalNotice: {
+        both: 'Al crear tu cuenta aceptas los {{terms}} y el {{privacy}}.',
+        termsOnly: 'Al crear tu cuenta aceptas los {{terms}}.',
+        privacyOnly: 'Al crear tu cuenta aceptas el {{privacy}}.',
+        terms: 'Términos',
+        privacy: 'Aviso de privacidad',
+        newTab: '(se abre en otra pestaña)',
+      },
+    },
+    contactForm: {
+      title: 'Formulario de contacto',
+      name: 'Nombre',
+      email: 'Correo electrónico',
+      message: 'Mensaje',
+      submit: 'Enviar mensaje',
+      submitting: 'Enviando…',
+      sent: 'Recibimos tu mensaje. Te responderemos en menos de 2 días hábiles.',
+      fieldErrors: {
+        name: 'Escribe tu nombre (hasta 100 caracteres)',
+        email: 'Escribe un correo válido, como ana@ejemplo.com',
+        message: 'Escribe un mensaje de entre 10 y 2,000 caracteres',
+      },
+      errors: {
+        FORBIDDEN: 'No pudimos comprobar que no eres un robot. Vuelve a intentarlo o escríbenos a',
+        UNAVAILABLE: 'El formulario no está disponible en este momento. Escríbenos a',
+        LIMIT: 'Alcanzaste el límite de 3 mensajes por día. Escríbenos a',
+        MAIL_FAILED: 'No pudimos enviar tu mensaje. Vuelve a intentarlo o escríbenos a',
+      },
     },
     // Equipos: miembros, roles e invitaciones
     pagination: {
@@ -853,6 +883,7 @@ export const translations = {
       freeTools: {
         title: 'Herramientas gratuitas',
         subtitle: 'Prueba SEObab con tu propio sitio, sin crear una cuenta.',
+        publicOnly: 'Solo leemos información pública de tu sitio. No pedimos contraseñas.',
         limitsNote:
           'Cada día puedes analizar hasta {{crawl}} páginas y generar hasta {{suggestions}} sugerencias con IA, para la primera página de cada análisis. El cupo se renueva a medianoche (UTC).',
         unavailable: 'Las herramientas gratuitas no están disponibles en este momento. Crea una cuenta para analizar tu sitio.',
@@ -1117,6 +1148,10 @@ export const translations = {
         tagline: 'Auditoría SEO y GEO para equipos de marketing y agencias.',
         product: 'Producto',
         account: 'Cuenta',
+        company: 'Empresa',
+        about: 'Nosotros',
+        contact: 'Contacto',
+        terms: 'Términos',
         tools: 'Herramientas',
         howItWorks: 'Cómo funciona',
         agencies: 'Para agencias',
@@ -1142,6 +1177,36 @@ export const translations = {
       reject: 'Reject',
       settings: 'Cookies',
       privacy: 'Privacy policy',
+    },
+    register: {
+      legalNotice: {
+        both: 'By creating your account you accept the {{terms}} and the {{privacy}}.',
+        termsOnly: 'By creating your account you accept the {{terms}}.',
+        privacyOnly: 'By creating your account you accept the {{privacy}}.',
+        terms: 'Terms',
+        privacy: 'Privacy policy',
+        newTab: '(opens in a new tab)',
+      },
+    },
+    contactForm: {
+      title: 'Contact form',
+      name: 'Name',
+      email: 'Email',
+      message: 'Message',
+      submit: 'Send message',
+      submitting: 'Sending…',
+      sent: 'We received your message. We will reply within 2 business days.',
+      fieldErrors: {
+        name: 'Enter your name (up to 100 characters)',
+        email: 'Enter a valid email, like ana@example.com',
+        message: 'Enter a message between 10 and 2,000 characters',
+      },
+      errors: {
+        FORBIDDEN: 'We could not check that you are not a robot. Try again or write to',
+        UNAVAILABLE: 'The form is not available right now. Write to',
+        LIMIT: 'You reached the limit of 3 messages a day. Write to',
+        MAIL_FAILED: 'We could not send your message. Try again or write to',
+      },
     },
     // Teams: members, roles and invitations
     pagination: {
@@ -1987,6 +2052,7 @@ export const translations = {
       freeTools: {
         title: 'Free tools',
         subtitle: 'Try SEObab on your own site, no account needed.',
+        publicOnly: 'We only read public information from your site. We never ask for passwords.',
         limitsNote:
           'Each day you can analyze up to {{crawl}} pages and generate up to {{suggestions}} AI suggestions, for the first page of each analysis. Your allowance resets at midnight (UTC).',
         unavailable: 'Free tools are not available right now. Create an account to analyze your site.',
@@ -2251,6 +2317,10 @@ export const translations = {
         tagline: 'SEO and GEO audits for marketing teams and agencies.',
         product: 'Product',
         account: 'Account',
+        company: 'Company',
+        about: 'About',
+        contact: 'Contact',
+        terms: 'Terms',
         tools: 'Tools',
         howItWorks: 'How it works',
         agencies: 'For agencies',
