@@ -89,7 +89,7 @@ Cuando el visitante envía el formulario de registro con los datos válidos, o p
 - **THEN** se envía el evento de inicio de registro con el método `google` antes de salir hacia Google
 
 ### Requirement: Acciones medidas en la política de privacidad
-La política de privacidad (ES y EN) SHALL enumerar las acciones medidas: iniciar, completar o no completar un análisis gratuito, alcanzar el límite diario, generar una sugerencia con IA, pedir el reporte por correo, pulsar una invitación a mejorar, registrarse desde la página de agencias, usar la calculadora de ahorro, y empezar y terminar el registro. MUST aclarar que no se envía el nombre, el correo, el sitio analizado ni las cifras de la calculadora.
+La política de privacidad (ES y EN) SHALL enumerar las acciones medidas: iniciar, completar o no completar un análisis gratuito, alcanzar el límite diario, generar una sugerencia con IA, pedir el reporte por correo, pulsar una invitación a mejorar, registrarse desde la página de agencias, usar la calculadora de ahorro, enviar el formulario de contacto, y empezar y terminar el registro. MUST aclarar que no se envían nombre, correo, sitio analizado, mensaje ni cifras de la calculadora.
 
 #### Scenario: Lectura de la política
 - **WHEN** un visitante abre la política de privacidad en español o en inglés
@@ -130,3 +130,14 @@ La primera vez que el visitante cambia un valor de la calculadora de ahorro en c
 #### Scenario: Varios cambios
 - **WHEN** un visitante cambia tres valores de la calculadora
 - **THEN** se envía un solo evento de uso de la calculadora, sin cifras
+
+### Requirement: Mensaje de contacto enviado
+Cuando el servidor confirma el envío de un mensaje del formulario de contacto, el sistema SHALL enviar un evento de contacto enviado. El evento MUST NOT incluir el nombre, el correo ni el mensaje.
+
+#### Scenario: Mensaje enviado
+- **WHEN** un visitante con consentimiento de analítica envía el formulario y el servidor confirma el envío
+- **THEN** se envía el evento de contacto enviado sin parámetros con datos del visitante
+
+#### Scenario: Envío rechazado
+- **WHEN** el servidor rechaza el envío por límite o por fallo del correo
+- **THEN** no se envía el evento
