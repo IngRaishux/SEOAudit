@@ -664,6 +664,13 @@ export const translations = {
         description:
           'Audita los sitios de todos tus clientes desde un panel: una organización por cliente, roles para tu equipo, sugerencias con IA y GEO.',
       },
+      /** Imagen para redes (`app/agencias/opengraph-image.tsx`). */
+      ogImage: {
+        eyebrow: 'Para agencias',
+        title: 'Audita a todos tus clientes en un solo lugar',
+        subtitle: 'Una organización por cliente · Roles para tu equipo',
+        alt: 'SEObab para agencias: audita a todos tus clientes en un solo lugar.',
+      },
       cta: { guest: 'Crear cuenta gratis', user: 'Ir al panel' },
       hero: {
         badge: 'Para agencias',
@@ -819,6 +826,13 @@ export const translations = {
         /** Resumen factual sin llamada a la acción: llms.txt y JSON-LD de SoftwareApplication. */
         summary:
           'Rastrea tu sitio, detecta problemas de SEO, genera sugerencias con IA y prepara tus datos estructurados y tu llms.txt para los buscadores con IA.',
+      },
+      /** Imagen para redes (`app/opengraph-image.tsx`). */
+      ogImage: {
+        eyebrow: 'Auditoría SEO y GEO con IA',
+        title: 'Haz que Google y la IA entiendan tu sitio',
+        subtitle: 'Auditoría SEO y GEO gratis · Sin registro',
+        alt: 'SEObab: haz que Google y la IA entiendan tu sitio. Auditoría SEO y GEO gratis, sin registro.',
       },
       hero: {
         badge: 'Auditoría SEO y GEO con IA',
@@ -1834,6 +1848,13 @@ export const translations = {
         description:
           'Audit all your clients’ sites from one dashboard: one organization per client, roles for your team, AI suggestions, and GEO.',
       },
+      /** Imagen para redes (`app/en/agencies/opengraph-image.tsx`). */
+      ogImage: {
+        eyebrow: 'For agencies',
+        title: 'Audit all your clients in one place',
+        subtitle: 'One organization per client · Roles for your team',
+        alt: 'SEObab for agencies: audit all your clients in one place.',
+      },
       cta: { guest: 'Create a free account', user: 'Go to dashboard' },
       hero: {
         badge: 'For agencies',
@@ -1989,6 +2010,13 @@ export const translations = {
         /** Resumen factual sin llamada a la acción: llms.txt y JSON-LD de SoftwareApplication. */
         summary:
           'Crawl your site, find SEO issues, get AI suggestions and prepare your structured data and llms.txt for AI search engines.',
+      },
+      /** Imagen para redes (`app/en/opengraph-image.tsx`). */
+      ogImage: {
+        eyebrow: 'AI-powered SEO and GEO audits',
+        title: 'Make Google and AI understand your site',
+        subtitle: 'Free SEO and GEO audit · No sign-up',
+        alt: 'SEObab: make Google and AI understand your site. Free SEO and GEO audit, no sign-up.',
       },
       hero: {
         badge: 'AI-powered SEO and GEO audits',

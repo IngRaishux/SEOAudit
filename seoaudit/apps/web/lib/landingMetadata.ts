@@ -4,6 +4,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { landingPath } from '@/lib/i18n/language';
 import { getServerTranslations } from '@/lib/i18n/server';
 import type { Language } from '@/lib/i18n/ui';
+import { OG_IMAGE_SIZE } from '@/lib/seo/ogImage';
 
 const OG_LOCALE: Record<Language, string> = { es: 'es_MX', en: 'en_US' };
 
@@ -24,6 +25,19 @@ export interface PageMetadataInput {
   absoluteTitle?: boolean;
   /** Borradores visibles fuera de producción: no deben indexarse. */
   noindex?: boolean;
+  /** Imagen para redes. Por defecto, la de la landing del idioma. */
+  image?: { url: string; alt: string };
+}
+
+/** Imagen de la landing del idioma (`app/opengraph-image.tsx`, `app/en/opengraph-image.tsx`). */
+function landingImage(lang: Language): { url: string; alt: string } {
+  const path = landingPath(lang);
+  return { url: `${path === '/' ? '' : path}/opengraph-image`, alt: getServerTranslations(lang).home.ogImage.alt };
+}
+
+/** Open Graph de las rutas que no usan `pageMetadata`: el layout (`/login`, `/register`) y la 404. */
+export function fallbackOpenGraph(lang: Language): NonNullable<Metadata['openGraph']> {
+  return { siteName: BRAND_NAME, type: 'website', images: [{ ...landingImage(lang), ...OG_IMAGE_SIZE }] };
 }
 
 /**
@@ -32,8 +46,16 @@ export interface PageMetadataInput {
  */
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const { title, description, path, lang, alternates, article, absoluteTitle, noindex } = input;
-  // Next reemplaza el openGraph del layout en vez de fusionarlo: siteName se repite aquí
-  const openGraphBase = { siteName: BRAND_NAME, title, description, locale: OG_LOCALE[lang], url: path };
+  const image = input.image ?? landingImage(lang);
+  // Next reemplaza el openGraph del layout en vez de fusionarlo: siteName e imagen se repiten aquí
+  const openGraphBase = {
+    siteName: BRAND_NAME,
+    title,
+    description,
+    locale: OG_LOCALE[lang],
+    url: path,
+    images: [{ url: image.url, alt: image.alt, ...OG_IMAGE_SIZE }],
+  };
   const openGraph: Metadata['openGraph'] = article
     ? {
         ...openGraphBase,
@@ -48,6 +70,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     title: absoluteTitle ? { absolute: title } : title,
     description,
     openGraph,
+    twitter: { card: 'summary_large_image' },
     alternates: {
       canonical: path,
       ...(alternates && { languages: { es: alternates.es, en: alternates.en, 'x-default': alternates.es } }),
@@ -71,6 +94,15 @@ export function landingMetadata(lang: Language): Metadata {
 
 /** Metadatos de la página para agencias, con las mismas alternativas en los dos idiomas. */
 export function agencyMetadata(lang: Language): Metadata {
-  const { title, description } = getServerTranslations(lang).agencies.meta;
-  return pageMetadata({ title, description, path: agencyPath(lang), lang, alternates: AGENCY_PATHS, absoluteTitle: true });
+  const { meta, ogImage } = getServerTranslations(lang).agencies;
+  const path = agencyPath(lang);
+  return pageMetadata({
+    title: meta.title,
+    description: meta.description,
+    path,
+    lang,
+    alternates: AGENCY_PATHS,
+    absoluteTitle: true,
+    image: { url: `${path}/opengraph-image`, alt: ogImage.alt },
+  });
 }
