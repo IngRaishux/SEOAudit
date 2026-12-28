@@ -61,7 +61,7 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
         <CardContent className="space-y-8">
           {/* Desktop Preview */}
           <div>
-            <h4 className="text-sm font-semibold text-base-content mb-4 flex items-center gap-2">< RiComputerLine className='size-4' />{t('serpPreview.desktop')}</h4>
+            <p className="text-sm font-semibold text-base-content mb-4 flex items-center gap-2">< RiComputerLine className='size-4' />{t('serpPreview.desktop')}</p>
             <div className={`p-4 rounded-lg border border-base-300 ${getStatusBgClass(getTitleStatus(titleLen, false))} max-w-2xl`}>
               {/* Blue underline */}
               <div className="mb-2 h-1 w-8 bg-primary rounded"></div>
@@ -72,9 +72,9 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
               </div>
 
               {/* Title */}
-              <h2 className={`text-lg font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, false) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, false)) : ''}`}>
+              <p className={`text-lg font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, false) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, false)) : ''}`}>
                 {truncatedTitle(title, limits.desktop.titleMax)}
-              </h2>
+              </p>
 
               {/* Description */}
               <p className={`text-sm text-base-content/70 break-words leading-relaxed ${getDescStatus(descLen, false) !== 'success' ? getStatusTextClass(getDescStatus(descLen, false)) : ''}`}>
@@ -112,7 +112,7 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
 
           {/* Mobile Preview */}
           <div>
-            <h4 className="text-sm font-semibold text-base-content mb-4 flex items-center gap-2"><RiSmartphoneLine className="size-4" /> {t('serpPreview.mobile')}</h4>
+            <p className="text-sm font-semibold text-base-content mb-4 flex items-center gap-2"><RiSmartphoneLine className="size-4" /> {t('serpPreview.mobile')}</p>
             <div className={`p-3 rounded-lg border border-base-300 ${getStatusBgClass(getTitleStatus(titleLen, true))} max-w-sm`}>
               {/* Blue underline */}
               <div className="mb-2 h-0.5 w-6 bg-primary rounded"></div>
@@ -123,9 +123,9 @@ export function SERPPreview({ title, description, url }: SERPPreviewProps) {
               </div>
 
               {/* Title */}
-              <h2 className={`text-base font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, true) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, true)) : ''}`}>
+              <p className={`text-base font-medium text-primary hover:underline cursor-pointer mb-1 break-words ${getTitleStatus(titleLen, true) !== 'success' ? getStatusTextClass(getTitleStatus(titleLen, true)) : ''}`}>
                 {truncatedTitle(title, limits.mobile.titleMax)}
-              </h2>
+              </p>
 
               {/* Description */}
               <p className={`text-xs text-base-content/70 break-words leading-relaxed ${getDescStatus(descLen, true) !== 'success' ? getStatusTextClass(getDescStatus(descLen, true)) : ''}`}>
