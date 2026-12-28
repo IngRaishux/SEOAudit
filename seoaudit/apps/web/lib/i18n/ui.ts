@@ -666,9 +666,7 @@ export const translations = {
       },
       /** Imagen para redes (`app/agencias/opengraph-image.tsx`). */
       ogImage: {
-        eyebrow: 'Para agencias',
         title: 'Audita a todos tus clientes en un solo lugar',
-        subtitle: 'Una organización por cliente · Roles para tu equipo',
         alt: 'SEObab para agencias: audita a todos tus clientes en un solo lugar.',
       },
       cta: { guest: 'Crear cuenta gratis', user: 'Ir al panel' },
@@ -829,10 +827,8 @@ export const translations = {
       },
       /** Imagen para redes (`app/opengraph-image.tsx`). */
       ogImage: {
-        eyebrow: 'Auditoría SEO y GEO con IA',
         title: 'Haz que Google y la IA entiendan tu sitio',
-        subtitle: 'Auditoría SEO y GEO gratis · Sin registro',
-        alt: 'SEObab: haz que Google y la IA entiendan tu sitio. Auditoría SEO y GEO gratis, sin registro.',
+        alt: 'SEObab: haz que Google y la IA entiendan tu sitio.',
       },
       hero: {
         badge: 'Auditoría SEO y GEO con IA',
@@ -1850,9 +1846,7 @@ export const translations = {
       },
       /** Imagen para redes (`app/en/agencies/opengraph-image.tsx`). */
       ogImage: {
-        eyebrow: 'For agencies',
         title: 'Audit all your clients in one place',
-        subtitle: 'One organization per client · Roles for your team',
         alt: 'SEObab for agencies: audit all your clients in one place.',
       },
       cta: { guest: 'Create a free account', user: 'Go to dashboard' },
@@ -2013,10 +2007,8 @@ export const translations = {
       },
       /** Imagen para redes (`app/en/opengraph-image.tsx`). */
       ogImage: {
-        eyebrow: 'AI-powered SEO and GEO audits',
         title: 'Make Google and AI understand your site',
-        subtitle: 'Free SEO and GEO audit · No sign-up',
-        alt: 'SEObab: make Google and AI understand your site. Free SEO and GEO audit, no sign-up.',
+        alt: 'SEObab: make Google and AI understand your site.',
       },
       hero: {
         badge: 'AI-powered SEO and GEO audits',

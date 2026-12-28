@@ -13,8 +13,6 @@ export const OG_IMAGE_CONTENT_TYPE = 'image/png';
 const COLORS = {
   /** base-100: oklch(98.5% 0.008 237) */
   background: '#f5fbff',
-  /** base-300: oklch(90% 0.04 233) */
-  border: '#c5e3f5',
   /** base-content: oklch(27% 0.06 252) */
   text: '#0e2743',
   /** primary: oklch(42% 0.13 245) */
@@ -24,16 +22,14 @@ const COLORS = {
 } as const;
 
 export interface OgImageTexts {
-  eyebrow: string;
   title: string;
-  subtitle: string;
 }
 
 /**
  * Imagen Open Graph de 1200×630 con la marca como texto: el logo SVG usa `<pattern>`, que
  * Satori no garantiza. Usa la tipografía que trae `next/og`, sin descargar fuentes.
  */
-export function renderOgImage({ eyebrow, title, subtitle }: OgImageTexts): ImageResponse {
+export function renderOgImage({ title }: OgImageTexts): ImageResponse {
   return new ImageResponse(
     (
       <div
@@ -59,23 +55,9 @@ export function renderOgImage({ eyebrow, title, subtitle }: OgImageTexts): Image
           <div style={{ display: 'flex', alignItems: 'center', fontSize: 40, fontWeight: 700, color: COLORS.primary }}>
             {BRAND_NAME}
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', fontSize: 30, color: COLORS.primary, marginBottom: 24 }}>
-              <div style={{ display: 'flex', width: 40, height: 8, backgroundColor: COLORS.secondary, marginRight: 20 }} />
-              {eyebrow}
-            </div>
-            <div style={{ display: 'flex', fontSize: 72, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              fontSize: 32,
-              paddingTop: 28,
-              borderTop: `2px solid ${COLORS.border}`,
-              opacity: 0.8,
-            }}
-          >
-            {subtitle}
+          <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 40 }}>
+            <div style={{ display: 'flex', width: 64, height: 8, backgroundColor: COLORS.secondary, marginBottom: 32 }} />
+            <div style={{ display: 'flex', fontSize: 80, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>
           </div>
         </div>
       </div>

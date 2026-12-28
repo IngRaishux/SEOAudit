@@ -41,7 +41,7 @@
 
 ### 1. Imágenes con la convención `opengraph-image.tsx` y un componente común
 - Se crean cuatro archivos: `app/opengraph-image.tsx`, `app/en/opengraph-image.tsx`, `app/agencias/opengraph-image.tsx` y `app/en/agencies/opengraph-image.tsx`.
-- Cada uno exporta `size` (1200×630), `contentType = 'image/png'` y `alt`, y llama a `renderOgImage({ eyebrow, title, subtitle })` de `lib/seo/ogImage.tsx`, que devuelve el `ImageResponse`.
+- Cada uno exporta `size` (1200×630), `contentType = 'image/png'` y `alt`, y llama a `renderOgImage({ title })` (solo la marca y el titular, sin texto superior ni subtítulo) de `lib/seo/ogImage.tsx`, que devuelve el `ImageResponse`.
 - Los textos salen de `ui.ts`, en una clave nueva `ogImage` dentro de `home` y de `agencies`, en los dos idiomas. Así se mantienen junto al resto de los textos.
 - **Colores.** Satori no entiende `oklch()`. El componente usa equivalentes en hex de los tokens de `cupcake-blue`, en una constante con un comentario que diga de qué token sale cada uno:
   - fondo `base-100`;
@@ -108,6 +108,6 @@
 ## Open Questions
 
 - ¿Qué titulares llevan las imágenes? Propuesta:
-  - **Landing:** "Haz que Google y la IA entiendan tu sitio", con el subtítulo "Auditoría SEO y GEO gratis · Sin registro".
+  - **Landing:** "Haz que Google y la IA entiendan tu sitio".
   - **Agencias:** "Audita a todos tus clientes en un solo lugar".
   - Las versiones en inglés serían equivalentes.
