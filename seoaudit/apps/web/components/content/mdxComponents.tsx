@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { FreeAnalyzerBlock } from '@/components/landing/FreeAnalyzerBlock';
 import { FREE_LIMITS } from '@/lib/free/config';
 import type { Language } from '@/lib/i18n/ui';
+import { ContactFormBlock } from './ContactFormBlock';
+import { ResponsibleParty } from './ResponsibleParty';
 
 /**
  * Componentes con los que se renderiza el MDX. Los elementos HTML llevan los estilos del tema
@@ -42,6 +44,8 @@ export function mdxComponents(lang: Language) {
     // El cupo sale de la configuración del modo gratuito: el texto nunca se desincroniza
     CupoRastreo: () => <>{FREE_LIMITS.crawlPages}</>,
     CupoSugerencias: () => <>{FREE_LIMITS.suggestions}</>,
+    Responsable: () => <ResponsibleParty lang={lang} />,
+    FormularioContacto: () => <ContactFormBlock lang={lang} />,
     Analizador: () => (
       <div className="not-prose my-10">
         <FreeAnalyzerBlock lang={lang} id="auditar" source="content" />

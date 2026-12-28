@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiLockLine, RiMagicLine, RiMailSendLine, RiRefreshLine } from '@remixicon/react';
+import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiLock2Line, RiLockLine, RiMagicLine, RiMailSendLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
 import { createLimitTracker, reportableAnalysisError } from '@/lib/analytics/funnel';
@@ -374,6 +374,10 @@ export function FreeAnalyzer({ texts, lang, siteKey, source, acceptExternal = fa
             }}
             error={fieldError ?? undefined}
           />
+          <p className="mt-2 flex items-start gap-1.5 px-1 text-xs text-base-content/70">
+            <RiLock2Line className="size-4 shrink-0" aria-hidden="true" />
+            {texts.publicOnly}
+          </p>
         </div>
         <button type="submit" className="btn btn-primary sm:mt-9" disabled={busy || formError === 'DISABLED'}>
           {busy ? <span className="loading loading-spinner loading-sm" aria-hidden="true" /> : null}

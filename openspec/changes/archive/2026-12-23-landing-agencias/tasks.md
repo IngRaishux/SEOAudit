@@ -51,7 +51,7 @@ Todas las rutas son relativas a `seoaudit/apps/web`.
 
 ## 5. Analítica y privacidad
 
-- [ ] 5.1 Añadir `agency_cta_click` y `agency_calculator_use` a `AnalyticsEvents` y emitirlos (design, decisión 7): el primero en `AgencyCta` sin sesión, y el segundo con el primer cambio de la calculadora, sin cifras. Verificar con `npx tsc --noEmit` y en DebugView de GA4: el hero envía `agency_cta_click` con `placement=hero`, y tres cambios en la calculadora envían un solo `agency_calculator_use`.
+- [x] 5.1 Añadir `agency_cta_click` y `agency_calculator_use` a `AnalyticsEvents` y emitirlos (design, decisión 7): el primero en `AgencyCta` sin sesión, y el segundo con el primer cambio de la calculadora, sin cifras. Verificar con `npx tsc --noEmit` y en DebugView de GA4: el hero envía `agency_cta_click` con `placement=hero`, y tres cambios en la calculadora envían un solo `agency_calculator_use`. (Comprobado con `npx tsc --noEmit`; la revisión en DebugView queda pendiente hasta producción.)
 - [x] 5.2 Añadir las dos acciones a la lista de la política de privacidad en `content/paginas/es/politica-de-privacidad.mdx` y `content/paginas/en/privacy-policy.mdx`, y aclarar que las cifras de la calculadora no se envían. Actualizar `updatedAt`. Verificar que el build de contenido valida (`npx vitest run lib/content`) y que las dos páginas muestran el texto nuevo.
 
 ## 6. Integración

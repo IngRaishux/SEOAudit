@@ -41,6 +41,8 @@ interface AnalyticsEvents {
   agency_cta_click: { placement: AgencyCtaPlacement };
   /** Primer cambio en la calculadora de ahorro, una vez por carga. Nunca las cifras ni el resultado. */
   agency_calculator_use: Record<string, never>;
+  /** Mensaje de contacto enviado; nunca el nombre, el correo ni el mensaje. */
+  contact_submitted: Record<string, never>;
   /** Antes de saber si el alta termina; `sign_up` marca el alta completada. */
   sign_up_start: { method: 'email' | 'google' };
   sign_up: { method: 'email' | 'google' };

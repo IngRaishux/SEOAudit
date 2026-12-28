@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { RiArrowRightLine, RiGlobalLine } from '@remixicon/react';
+import { RiArrowRightLine, RiGlobalLine, RiLock2Line } from '@remixicon/react';
 import { parseSiteInput } from '@/lib/free/input';
 import {
   ANALYZE_EVENT,
@@ -17,6 +17,7 @@ export interface HeroAnalyzeTexts {
   inputLabel: string;
   inputPlaceholder: string;
   submit: string;
+  publicOnly: string;
   errors: { required: string; format: string };
 }
 
@@ -116,6 +117,12 @@ export function HeroAnalyzeForm({ id, source, texts, onPrimary = false }: HeroAn
           <RiArrowRightLine className="size-5" aria-hidden="true" />
         </button>
       </div>
+      <p
+        className={`mt-2 flex items-start justify-center gap-1.5 text-sm ${onPrimary ? 'text-primary-content' : 'text-base-content/70'}`}
+      >
+        <RiLock2Line className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {texts.publicOnly}
+      </p>
       {error && (
         <p
           id={errorId}
