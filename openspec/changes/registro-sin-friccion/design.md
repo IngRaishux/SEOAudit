@@ -97,6 +97,7 @@
 - **Ajustes.** `app/settings/page.tsx` gana, arriba de las preferencias, una tarjeta "Perfil" con el campo "Nombre" y el botón "Guardar", sin texto descriptivo. Los textos van en `userSettings.profile` en `ui.ts`.
 
 ### 8. Textos fijos en un solo idioma
+- Los textos de las páginas de servidor de la aplicación se pintan con `<TranslatedText>`, que sigue el idioma en pantalla: al volver con «Atrás» la página guardada no queda en el idioma anterior, sin pedir nada al servidor.
 - Todos los textos visibles salen de `ui.ts`. Los componentes de `packages/ui` no conocen el idioma: reciben sus textos por props, con el texto en inglés como valor por defecto.
 - **Mensajes de la API.** La API sigue respondiendo igual. El cliente traduce los mensajes conocidos con `localizeApiMessage`, que los busca en `apiMessages` (`ui.ts`), y muestra tal cual los desconocidos. `lib/toast.ts` lo aplica a todos los avisos de error.
 - **Alternativa descartada:** devolver un código en cada error. Es más robusto, pero cambia el contrato de la API.

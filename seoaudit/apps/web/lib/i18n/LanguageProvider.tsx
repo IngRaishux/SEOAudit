@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import type { Language } from './ui';
 import { cookieLanguage } from './clientLanguage';
 import {
@@ -21,11 +21,11 @@ export const LanguageContext = createContext<Language>(DEFAULT_LANGUAGE);
  */
 export function LanguageProvider({ initialLanguage, children }: { initialLanguage: Language; children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(initialLanguage);
-  const router = useRouter();
   const pathname = usePathname() ?? '';
 
-  // Al navegar, el servidor vuelve a leer la URL o la cookie, pero el layout conserva este estado:
-  // si otra pestaña cambió el idioma, la página saldría mezclada
+  // Al navegar, el layout conserva este estado: si otra pestaña cambió el idioma, se vuelve a leer.
+  // Sin router.refresh(): si esa petición falla, Next recarga la página y se pierde lo escrito. Por
+  // eso los textos de las páginas de servidor van en <TranslatedText>
   const [syncedPath, setSyncedPath] = useState(pathname);
   if (syncedPath !== pathname) {
     setSyncedPath(pathname);
@@ -33,12 +33,8 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
   }
 
   useEffect(() => {
-    if (document.documentElement.lang === language) return;
     document.documentElement.lang = language;
-    // Los textos del servidor pueden estar en el idioma anterior (con «Atrás» salen de la caché del
-    // router): se piden otra vez, sin perder el estado de la página
-    router.refresh();
-  }, [language, router]);
+  }, [language]);
 
   useEffect(() => {
     const onChange = (event: Event) => {

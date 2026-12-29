@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { getRequestLanguage, serverT } from '@/lib/i18n/server';
+import { TranslatedText } from '@/components/TranslatedText';
 import { fallbackOpenGraph } from '@/lib/landingMetadata';
 
 // Sin esto, Next pone en los 404 la imagen de app/opengraph-image.tsx, que siempre está en español.
@@ -48,7 +49,9 @@ export default async function NotFound() {
             404
           </h1>
           <div style={styles.desc}>
-            <h2 style={styles.h2}>{message}</h2>
+            <h2 style={styles.h2}>
+              <TranslatedText path="errors.pageNotFound" />
+            </h2>
           </div>
         </div>
       </div>

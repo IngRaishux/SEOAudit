@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,7 @@ vi.mock('@/lib/i18n/server', async (importOriginal) => ({
 }));
 
 const { default: NotFound, generateMetadata } = await import('./not-found');
+const { LanguageContext } = await import('@/lib/i18n/LanguageProvider');
 const { translations } = await import('@/lib/i18n/ui');
 
 describe('página 404', () => {
@@ -28,7 +30,7 @@ describe('página 404', () => {
     ['en', 'This page could not be found.'],
   ] as const)('en %s el mensaje es "%s"', async (lang, message) => {
     getRequestLanguage.mockResolvedValue(lang);
-    const html = renderToStaticMarkup(await NotFound());
+    const html = renderToStaticMarkup(createElement(LanguageContext.Provider, { value: lang }, await NotFound()));
     expect(html).toContain(`<title>404: ${message}</title>`);
     expect(html).toMatch(/<h1[^>]*>404<\/h1>/);
     expect(html).toContain(`>${message}</h2>`);
