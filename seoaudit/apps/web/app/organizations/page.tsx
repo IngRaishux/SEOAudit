@@ -8,6 +8,7 @@ import Membership from '@/lib/models/Membership';
 import Link from 'next/link';
 import { CreateOrganizationForm } from '@/components/CreateOrganizationForm';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/Card';
+import { getRequestLanguage, getServerTranslations } from '@/lib/i18n/server';
 
 export default async function OrganizationsPage() {
   const session = (await getServerSession(handler)) as Session | null;
@@ -44,23 +45,18 @@ export default async function OrganizationsPage() {
   }));
 
   if (organizations.length === 0) {
-    // New user: show only create form
+    // Cuenta nueva: paso de crear la primera organización, con el mismo ancho y tarjeta que AuthLayout
+    const { onboarding } = getServerTranslations(await getRequestLanguage());
     return (
-      <div className="min-h-screen bg-base-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <Card>
-            <CardHeader>
-              <CardTitle>Create Your Organization</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-base-content/70 mb-8">
-                Get started by naming your first organization.
-              </p>
-              <CreateOrganizationForm />
-            </CardContent>
-          </Card>
+      // La cabecera global mide 4rem
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-base-100 px-4 py-10 sm:px-8">
+        <div className="card w-full max-w-md bg-base-100 border border-base-300 shadow-xl">
+          <div className="card-body gap-6 p-6 sm:p-8">
+            <h1 className="text-2xl font-bold text-base-content">{onboarding.organization.title}</h1>
+            <CreateOrganizationForm variant="onboarding" />
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 

@@ -24,7 +24,7 @@ describe('textos de inicio de sesión y registro (auth)', () => {
 
   it.each(['es', 'en'] as const)('en %s existen los textos que usan las validaciones', (lang) => {
     const { auth, validation } = translations[lang];
-    for (const text of [auth.passwordsDoNotMatch, auth.passwordMinLength, auth.userAlreadyExists, auth.invalidCredentials, validation.required, validation.invalidEmail]) {
+    for (const text of [auth.passwordMinLength, auth.userAlreadyExists, auth.invalidCredentials, validation.required, validation.invalidEmail]) {
       expect(text.length).toBeGreaterThan(0);
     }
   });

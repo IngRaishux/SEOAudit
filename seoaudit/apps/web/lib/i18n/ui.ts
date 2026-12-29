@@ -204,14 +204,13 @@ export const translations = {
       signUp: 'Crear cuenta',
       email: 'Correo electrónico',
       password: 'Contraseña',
-      name: 'Nombre completo',
       continueWithGoogle: 'Continuar con Google',
       dontHaveAccount: '¿No tienes cuenta?',
       alreadyHaveAccount: '¿Ya tienes cuenta?',
       registerHere: 'Regístrate aquí',
       loginHere: 'Inicia sesión aquí',
       invalidCredentials: 'Credenciales inválidas',
-      passwordMinLength: 'La contraseña debe tener al menos 6 caracteres',
+      passwordMinLength: 'La contraseña debe tener al menos 8 caracteres',
       invalidEmail: 'Correo electrónico inválido',
       userAlreadyExists: 'Este usuario ya existe',
       registerSuccess: 'Registro exitoso',
@@ -220,14 +219,19 @@ export const translations = {
       loginSubtitle: 'Accede a tus organizaciones y auditorías.',
       registerTitle: 'Crear cuenta',
       registerSubtitle: 'Empieza a auditar tu sitio en minutos.',
-      confirmPassword: 'Confirmar contraseña',
-      optional: 'Opcional',
-      passwordHint: 'Mínimo 6 caracteres',
-      passwordsDoNotMatch: 'Las contraseñas no coinciden',
+      passwordHint: 'Mínimo 8 caracteres',
       or: 'o',
-      namePlaceholder: 'Ana García',
       emailPlaceholder: 'tu@empresa.com',
-      organizationPlaceholder: 'Mi empresa',
+    },
+
+    // Paso de crear la primera organización, tras el registro
+    onboarding: {
+      organization: {
+        title: 'Crea tu organización',
+        label: 'Nombre de la organización',
+        placeholder: 'Mi agencia',
+        submit: 'Crear organización',
+      },
     },
 
     // Dashboard
@@ -369,6 +373,12 @@ export const translations = {
       weeklyReport: 'Reporte semanal',
       saveSettings: 'Guardar configuración',
       saved: 'Configuración guardada',
+      profile: {
+        title: 'Perfil',
+        name: 'Nombre',
+        save: 'Guardar',
+        saved: 'Nombre actualizado',
+      },
     },
 
     // Pages
@@ -1384,14 +1394,13 @@ export const translations = {
       signUp: 'Create Account',
       email: 'Email',
       password: 'Password',
-      name: 'Full Name',
       continueWithGoogle: 'Continue with Google',
       dontHaveAccount: "Don't have an account?",
       alreadyHaveAccount: 'Already have an account?',
       registerHere: 'Register here',
       loginHere: 'Sign in here',
       invalidCredentials: 'Invalid credentials',
-      passwordMinLength: 'Password must be at least 6 characters',
+      passwordMinLength: 'Password must be at least 8 characters',
       invalidEmail: 'Invalid email address',
       userAlreadyExists: 'This user already exists',
       registerSuccess: 'Registration successful',
@@ -1400,14 +1409,19 @@ export const translations = {
       loginSubtitle: 'Access your organizations and audits.',
       registerTitle: 'Create account',
       registerSubtitle: 'Start auditing your site in minutes.',
-      confirmPassword: 'Confirm password',
-      optional: 'Optional',
-      passwordHint: 'At least 6 characters',
-      passwordsDoNotMatch: 'Passwords do not match',
+      passwordHint: 'At least 8 characters',
       or: 'or',
-      namePlaceholder: 'Jane Smith',
       emailPlaceholder: 'you@company.com',
-      organizationPlaceholder: 'My company',
+    },
+
+    // First-organization step, after sign-up
+    onboarding: {
+      organization: {
+        title: 'Create your organization',
+        label: 'Organization name',
+        placeholder: 'My agency',
+        submit: 'Create organization',
+      },
     },
 
     // Dashboard
@@ -1549,6 +1563,12 @@ export const translations = {
       weeklyReport: 'Weekly Report',
       saveSettings: 'Save Settings',
       saved: 'Settings saved',
+      profile: {
+        title: 'Profile',
+        name: 'Name',
+        save: 'Save',
+        saved: 'Name updated',
+      },
     },
 
     // Pages
