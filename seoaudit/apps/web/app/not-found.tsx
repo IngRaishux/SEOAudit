@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
-import { getRequestLanguage } from '@/lib/i18n/server';
+import { getRequestLanguage, serverT } from '@/lib/i18n/server';
+import { TranslatedText } from '@/components/TranslatedText';
 import { fallbackOpenGraph } from '@/lib/landingMetadata';
 
 // Sin esto, Next pone en los 404 la imagen de app/opengraph-image.tsx, que siempre está en español.
@@ -8,8 +9,6 @@ import { fallbackOpenGraph } from '@/lib/landingMetadata';
 export async function generateMetadata(): Promise<Metadata> {
   return { openGraph: fallbackOpenGraph(await getRequestLanguage()) };
 }
-
-const MESSAGE = 'This page could not be found.';
 
 // Mismo aspecto que la 404 incluida en Next, que no se puede importar desde una ruta pública
 const styles: Record<'error' | 'desc' | 'h1' | 'h2', CSSProperties> = {
@@ -38,10 +37,11 @@ const styles: Record<'error' | 'desc' | 'h1' | 'h2', CSSProperties> = {
 const CSS =
   'body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const message = serverT(await getRequestLanguage(), 'errors.pageNotFound');
   return (
     <>
-      <title>{`404: ${MESSAGE}`}</title>
+      <title>{`404: ${message}`}</title>
       <div style={styles.error}>
         <div>
           <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -49,7 +49,9 @@ export default function NotFound() {
             404
           </h1>
           <div style={styles.desc}>
-            <h2 style={styles.h2}>{MESSAGE}</h2>
+            <h2 style={styles.h2}>
+              <TranslatedText path="errors.pageNotFound" />
+            </h2>
           </div>
         </div>
       </div>

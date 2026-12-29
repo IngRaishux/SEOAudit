@@ -30,12 +30,12 @@ function CrawlerContent() {
 
   async function sendInfo(url: string) {
     if (!url) {
-      toastError("Ingresa una URL");
+      toastError(t("crawler.emptyUrl"));
       return;
     }
 
     if (!organizationId) {
-      toastError("No hay organización seleccionada");
+      toastError(t("crawler.noOrganization"));
       return;
     }
 
@@ -48,14 +48,14 @@ function CrawlerContent() {
 
       const data = await res.json();
       if (!res.ok) {
-        toastError(data.error || "Error iniciando el crawl");
+        toastError(data.error || t("crawler.startError"));
         return;
       }
 
       setJobId(data.jobId);
       setStatus("running");
     } catch (err) {
-      toastError(err instanceof Error ? err.message : "Error de red");
+      toastError(err instanceof Error ? err.message : t("crawler.networkError"));
     }
   }
 
@@ -68,7 +68,7 @@ function CrawlerContent() {
       if (!res.ok) {
         clearInterval(interval);
         setStatus("failed");
-        toastError(data.error || "No se pudo consultar el progreso del crawl");
+        toastError(data.error || t("crawler.progressError"));
         return;
       }
       setStatus(data.status);
@@ -79,12 +79,12 @@ function CrawlerContent() {
         if (data.truncated) {
           toastWarning(formatMessage(t("crawler.partialDone"), { crawled: data.processed, total: data.total }));
         } else {
-          toastSuccess("El sitio se analizó correctamente");
+          toastSuccess(t("crawler.done"));
         }
         router.push(`/sites/${data.siteId}`);
       } else if (data.status === "failed") {
         clearInterval(interval);
-        toastError(data.error || "El crawl falló");
+        toastError(data.error || t("crawler.failed"));
       }
     }, 1000);
 
@@ -96,13 +96,13 @@ function CrawlerContent() {
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-zinc-50 font-sans border border-amber-700 dark:bg-black">
       <div className="py-10">
-        <h1 className="text-2xl font-bold">Ingresa una url</h1>
+        <h1 className="text-2xl font-bold">{t("crawler.prompt")}</h1>
       </div>
 
       <main className="w-full max-w-xl h-auto p-1.5 flex flex-row justify-center gap-8 items-center rounded-lg border shadow-md p-3">
         <Input
           className="flex bg-mist-200 grow-2 justify-center"
-          placeholder="Ingresa una url"
+          placeholder={t("crawler.prompt")}
           onChange={(e) => setUrl(e.target.value)}
           value={url}
           disabled={isRunning}
@@ -113,15 +113,15 @@ function CrawlerContent() {
           onClick={() => sendInfo(url)}
           disabled={isRunning}
         >
-          {isRunning ? "Procesando..." : "Buscar"}
+          {isRunning ? t("crawler.processing") : t("crawler.search")}
         </Button>
       </main>
 
       {isRunning && (
         <div className="mt-6 text-sm text-zinc-600">
           {progress.total > 0
-            ? `Procesando ${progress.processed} / ${progress.total} URLs`
-            : "Buscando sitemap..."}
+            ? formatMessage(t("crawler.progressCount"), progress)
+            : t("crawler.findingSitemap")}
         </div>
       )}
     </div>
@@ -129,8 +129,9 @@ function CrawlerContent() {
 }
 
 export default function CrawlerPage() {
+  const { t } = useI18n(useCurrentLanguage());
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">{t("common.loading")}</div>}>
       <CrawlerContent />
     </Suspense>
   );

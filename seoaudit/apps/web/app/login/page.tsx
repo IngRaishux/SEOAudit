@@ -14,12 +14,10 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const lang = await getRequestLanguage();
   const invite = await resolveInviteParam((await searchParams).invite);
-  const { auth } = getServerTranslations(lang);
 
   return (
-    <AuthLayout lang={lang} title={auth.loginTitle} subtitle={auth.loginSubtitle}>
+    <AuthLayout page="login">
       <LoginForm invite={invite} />
     </AuthLayout>
   );

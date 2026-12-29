@@ -105,7 +105,7 @@ export function InviteDialog({ orgId, onCreated }: Props) {
                 className="input input-bordered w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ana@empresa.com"
+                placeholder={tt('invite.emailPlaceholder')}
                 disabled={sending}
               />
             </label>

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import type { AuditStatus, PageAudit } from '@/lib/geo/audit';
 import type { BlockItem, ResolutionsByItem } from '@/lib/geo/blocks';
 import type { Resolution } from '@/lib/geo/merge';
+import { localizeApiMessage } from '@/lib/i18n/apiMessages';
+import { useCurrentLanguage } from '@/lib/i18n/useI18n';
 import { toastError, toastSuccess } from '@/lib/toast';
 import { Alert, CodeBlock, requestJson, type Translate } from './shared';
 
@@ -45,6 +47,7 @@ export function StructuredDataSection({
   reloadKey: number;
   canEdit?: boolean;
 }) {
+  const uiLang = useCurrentLanguage();
   const [report, setReport] = useState<Report | null>(null);
   const [loadedKey, setLoadedKey] = useState<number | null>(null);
   const [applying, setApplying] = useState(false);
@@ -136,7 +139,7 @@ export function StructuredDataSection({
                   </a>
                   {page.notes.map((note) => (
                     <div key={note} className="text-base-content/60">
-                      {note}
+                      {localizeApiMessage(note, uiLang)}
                     </div>
                   ))}
                 </td>

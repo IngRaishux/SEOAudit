@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { CrawlProvider } from "@/lib/CrawlContext";
-import { SessionProvider, Toaster } from "@seo-optimizer/ui";
+import { SessionProvider } from "@seo-optimizer/ui";
+import { AppToaster } from "@/components/AppToaster";
 import { Header } from "@/components/Header";
 import { Analytics } from "@/components/analytics/Analytics";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
@@ -51,7 +52,7 @@ export default async function RootLayout({
             <Header navItems={navItemsByLanguage()} analyzerEnabled={analyzerEnabled} />
             <CrawlProvider>{children}</CrawlProvider>
           </SessionProvider>
-          <Toaster />
+          <AppToaster />
           {measurementId && (
             <Analytics measurementId={measurementId} privacyPaths={{ es: privacyPath("es"), en: privacyPath("en") }} />
           )}

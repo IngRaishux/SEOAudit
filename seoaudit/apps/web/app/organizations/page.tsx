@@ -8,6 +8,8 @@ import Membership from '@/lib/models/Membership';
 import Link from 'next/link';
 import { CreateOrganizationForm } from '@/components/CreateOrganizationForm';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/Card';
+import { isOrgRole } from '@/lib/auth/permissions';
+import { TranslatedText } from '@/components/TranslatedText';
 
 export default async function OrganizationsPage() {
   const session = (await getServerSession(handler)) as Session | null;
@@ -44,23 +46,17 @@ export default async function OrganizationsPage() {
   }));
 
   if (organizations.length === 0) {
-    // New user: show only create form
+    // Cuenta nueva: paso de crear la primera organización, con el mismo ancho y tarjeta que AuthLayout
     return (
-      <div className="min-h-screen bg-base-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <Card>
-            <CardHeader>
-              <CardTitle>Create Your Organization</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-base-content/70 mb-8">
-                Get started by naming your first organization.
-              </p>
-              <CreateOrganizationForm />
-            </CardContent>
-          </Card>
+      // La cabecera global mide 4rem
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-base-100 px-4 py-10 sm:px-8">
+        <div className="card w-full max-w-md bg-base-100 border border-base-300 shadow-xl">
+          <div className="card-body gap-6 p-6 sm:p-8">
+            <h1 className="text-2xl font-bold text-base-content"><TranslatedText path="onboarding.organization.title" /></h1>
+            <CreateOrganizationForm variant="onboarding" />
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -68,14 +64,14 @@ export default async function OrganizationsPage() {
   return (
     <div className="min-h-screen bg-base-100">
       <div className="max-w-2xl mx-auto p-4 md:p-8">
-        <h1 className="text-4xl font-bold mb-8">Select Organization</h1>
+        <h1 className="text-4xl font-bold mb-8"><TranslatedText path="organizationsList.title" /></h1>
 
         <div className="space-y-6">
           {/* Organizations List Card */}
           <Card>
             <CardHeader>
               <CardTitle>
-                Your Organizations ({organizations.length})
+                <TranslatedText path="organizationsList.yours" /> ({organizations.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-0">
@@ -85,19 +81,19 @@ export default async function OrganizationsPage() {
                     key={org.id}
                     className="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:bg-base-200/50 transition-colors"
                   >
-                    <div>
-                      <h3 className="font-semibold text-base-content">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-base-content break-words">
                         {org.name}
                       </h3>
                       <p className="text-sm text-base-content/70 mt-1">
-                        Role: <span className="capitalize font-medium text-base-content">{org.role}</span>
+                        <TranslatedText path="organizationSettings.role" />: <span className="capitalize font-medium text-base-content">{isOrgRole(org.role) ? <TranslatedText path={`team.roles.${org.role}`} /> : org.role}</span>
                       </p>
                     </div>
                     <Link
                       href={`/dashboard?org=${org.id}`}
                       className="btn btn-primary btn-sm"
                     >
-                      Select
+                      <TranslatedText path="organizationsList.select" />
                     </Link>
                   </div>
                 ))}
@@ -108,7 +104,7 @@ export default async function OrganizationsPage() {
           {/* Create Organization Form Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Create New Organization</CardTitle>
+              <CardTitle><TranslatedText path="organizationsList.create" /></CardTitle>
             </CardHeader>
             <CardContent>
               <CreateOrganizationForm />
