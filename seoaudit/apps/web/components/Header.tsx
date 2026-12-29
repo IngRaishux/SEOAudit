@@ -33,8 +33,9 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
   // Páginas públicas (landing, contenido, blog): menú del sitio. Aplicación y autenticación: null
   const publicLanguage = navItems ? routeLanguageForPath(pathname) : null;
   const publicItems = publicLanguage && navItems ? navItems[publicLanguage] : [];
-  // En las páginas públicas el nombre comparte fila con el menú: uno largo se recorta
-  const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-none';
+  // Un nombre largo se recorta para no sacar los botones de la pantalla; en las páginas públicas,
+  // más, porque comparte fila con el menú
+  const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-md';
   const languageSwitcher = switcherTarget ? (
     <LandingLanguageSwitcher current={switcherTarget.current} paths={switcherTarget.paths} label={t('home.languageSwitcher.label')} />
   ) : null;
