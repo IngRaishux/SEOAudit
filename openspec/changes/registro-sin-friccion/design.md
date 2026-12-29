@@ -93,8 +93,8 @@
   - valida con zod: `trim`, de 1 a 100 caracteres; si falla, 400 `VALIDATION_ERROR`;
   - actualiza `users.name` y `updatedAt` en la colección `users` (driver nativo, como `/api/register`);
   - responde `{ name }`.
-- **Sesión.** El callback `jwt` añade: si `trigger === 'update'` y `session?.name` es una cadena, `token.name = session.name`. El cliente llama a `update({ name })` de `useSession` tras guardar, para que el `Header` y Ajustes muestren el nombre nuevo sin cerrar sesión.
-  - El valor del token sale de la respuesta del servidor, ya validada. El callback solo copia la cadena que envía el cliente, y el nombre no da permisos, así que no hay riesgo de escalada.
+- **Sesión.** El callback `jwt` añade: si `trigger === 'update'`, vuelve a leer `users.name` por el correo del token y lo copia a `token.name`. El cliente llama a `update({ name })` de `useSession` tras guardar, para que el `Header` y Ajustes muestren el nombre nuevo sin cerrar sesión.
+  - El valor del token sale siempre de la base de datos, ya validado por la API. El callback ignora lo que envía el cliente. Cuesta una consulta por cada `update()`, que solo ocurre al guardar el nombre.
 - **Ajustes.** `app/settings/page.tsx` gana, arriba de las preferencias, una tarjeta "Perfil" con el campo "Nombre" y el botón "Guardar", sin texto descriptivo. Los textos van en `userSettings.profile` en `ui.ts`.
 
 ## Risks / Trade-offs

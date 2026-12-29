@@ -114,17 +114,21 @@ export const authConfig = {
       token,
       user,
       trigger,
-      session,
     }: {
       token: JWT;
       user?: User | null;
       account?: Account | null;
       trigger?: 'signIn' | 'signUp' | 'update';
-      session?: { name?: unknown } | null;
     }) {
-      // Tras cambiar el nombre en Ajustes, el cliente llama a update({ name }) con el valor ya guardado
-      if (trigger === 'update' && typeof session?.name === 'string') {
-        token.name = session.name;
+      // Tras cambiar el nombre en Ajustes, el cliente llama a update(): se relee de `users`, no se copia lo que envía
+      if (trigger === 'update' && token.email) {
+        try {
+          const { db } = await connectToDatabase();
+          const dbUser = await db.collection('users').findOne({ email: token.email });
+          if (typeof dbUser?.name === 'string' && dbUser.name) token.name = dbUser.name;
+        } catch (error) {
+          console.error('JWT callback - error refreshing user name:', error);
+        }
       }
 
       if (user) {

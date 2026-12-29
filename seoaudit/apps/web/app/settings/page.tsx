@@ -100,8 +100,9 @@ export default function UserSettingsPage() {
     setLanguageState(currentLang);
   }
 
-  // Mientras useSession carga, session es undefined: redirigir entonces sacaba a usuarios con sesión
-  if (status === 'loading') {
+  // Mientras useSession carga, session es undefined: redirigir entonces sacaba a usuarios con sesión.
+  // update() también pone 'loading', pero conserva la sesión: ahí la página no debe desmontarse
+  if (status === 'loading' && !session) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <span className="loading loading-spinner loading-lg" aria-label={t('common.loading')} />

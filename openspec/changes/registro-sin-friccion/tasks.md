@@ -39,7 +39,7 @@ Todas las rutas son relativas a `seoaudit/apps/web`.
 ## 5. Nombre en Ajustes
 
 - [x] 5.1 Crear `app/api/user/profile/route.ts` con `PATCH` (design, decisión 7): 401 sin sesión, 400 `VALIDATION_ERROR` con un nombre vacío o de más de 100 caracteres, y actualización de `users.name` y `updatedAt`. Verificar con `npx tsc --noEmit`, y en local los tres casos.
-- [ ] 5.2 En el callback `jwt` de `lib/auth/auth.ts`, copiar `session.name` a `token.name` cuando `trigger === 'update'` y sea una cadena. Añadir a `app/settings/page.tsx` la tarjeta "Perfil" con el campo "Nombre", que guarda con `PATCH /api/user/profile` y llama a `update({ name })`, y las claves `userSettings.profile` en ES y EN. Verificar en el navegador que, al cambiar el nombre, el `Header` lo muestra sin cerrar sesión y que un nombre vacío muestra el error junto al campo.
+- [ ] 5.2 En el callback `jwt` de `lib/auth/auth.ts`, volver a leer `users.name` y copiarlo a `token.name` cuando `trigger === 'update'`, sin usar lo que envía el cliente. Añadir a `app/settings/page.tsx` la tarjeta "Perfil" con el campo "Nombre", que guarda con `PATCH /api/user/profile` y llama a `update({ name })`, y las claves `userSettings.profile` en ES y EN. Verificar en el navegador que, al cambiar el nombre, el `Header` lo muestra sin cerrar sesión y que un nombre vacío muestra el error junto al campo.
 
 ## 6. Verificación final
 
