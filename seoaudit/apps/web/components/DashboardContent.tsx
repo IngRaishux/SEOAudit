@@ -60,7 +60,7 @@ export function DashboardContent({
               {membershipsCount !== 1 ? 's' : ''}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 lg:flex-nowrap">
+          <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0">
             <SwitchOrgButton />
             <Button
               asChild

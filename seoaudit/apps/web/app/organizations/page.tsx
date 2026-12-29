@@ -81,8 +81,8 @@ export default async function OrganizationsPage() {
                     key={org.id}
                     className="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:bg-base-200/50 transition-colors"
                   >
-                    <div>
-                      <h3 className="font-semibold text-base-content">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-base-content break-words">
                         {org.name}
                       </h3>
                       <p className="text-sm text-base-content/70 mt-1">

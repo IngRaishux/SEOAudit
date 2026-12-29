@@ -160,7 +160,7 @@ export default function UserSettingsPage() {
                   <p className="text-sm text-base-content/70 mb-1">
                     {t('common.email')}
                   </p>
-                  <p className="text-base-content font-medium">
+                  <p className="text-base-content font-medium break-words">
                     {session.user.email}
                   </p>
                 </div>

@@ -91,7 +91,10 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
           <>
             {/* User Info - Hidden on mobile */}
             <div className="hidden md:flex flex-col items-end px-4">
-              <p className={`text-xs lg:text-sm font-medium text-base-content truncate max-w-24 ${nameWidth}`}>
+              <p
+                title={session.user?.name || session.user?.email || undefined}
+                className={`text-xs lg:text-sm font-medium text-base-content truncate max-w-24 ${nameWidth}`}
+              >
                 {session.user?.name || session.user?.email}
               </p>
               {currentOrganization && (
