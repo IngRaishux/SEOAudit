@@ -11,6 +11,8 @@ import type { HreflangAlternate } from "@/lib/hreflang/review";
 import { toastError, toastErrorWithRetry, toastSuccess } from '@/lib/toast';
 import { formatMessage } from '@/lib/i18n/format';
 import { useCurrentLanguage, useI18n } from '@/lib/i18n/useI18n';
+import { clientLanguage } from '@/lib/i18n/clientLanguage';
+import { translations } from '@/lib/i18n/ui';
 import { useSession } from 'next-auth/react';
 import { RiFileEditLine, RiSearchLine, RiPriceTag3Line, RiMagicLine, RiDownloadLine, RiPlayLine } from '@remixicon/react';
 
@@ -110,14 +112,15 @@ function SugerenciaContent() {
         }
       } catch (error) {
         console.error('Error fetching data:', error);
-        toastError(t('suggestionPage.loadError'));
+        toastError(translations[clientLanguage()].suggestionPage.loadError);
       } finally {
         setFetchingPage(false);
       }
     };
 
     fetchData();
-  }, [pageId, siteId, t]);
+    // Sin `t`: cambiar de idioma no debe volver a pedir la página ni pisar lo editado
+  }, [pageId, siteId]);
 
 
   const [loading, setLoading] = useState(false);

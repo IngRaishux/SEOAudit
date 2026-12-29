@@ -814,8 +814,8 @@ export const translations = {
     serpPreview: {
       title: 'Vista previa SERP',
       subtitle: 'Visualiza cómo aparecerá tu página en los resultados de búsqueda',
-      desktop: 'Desktop (1200px)',
-      mobile: 'Mobile (400px)',
+      desktop: 'Escritorio (1200px)',
+      mobile: 'Móvil (400px)',
       charCount: 'caracteres',
       optimal: 'Óptimo',
       tooShort: 'Muy corto',

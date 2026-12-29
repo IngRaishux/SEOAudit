@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { redirect } from 'next/navigation';
 import { useI18n, useCurrentLanguage, setLanguage } from '@/lib/i18n/useI18n';
-import type { Language } from '@/lib/i18n/ui';
+import { translations, type Language } from '@/lib/i18n/ui';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/Card';
 import { Button } from '@seo-optimizer/ui';
 import { toastError, toastSuccess } from '@/lib/toast';
@@ -115,6 +115,8 @@ export default function UserSettingsPage() {
   }
 
   const handleSave = async () => {
+    // `t` es la del render anterior: los avisos usan el idioma recién elegido, como el resto de la página
+    const { userSettings, errors } = translations[language];
     try {
       setLanguage(language);
 
@@ -130,14 +132,14 @@ export default function UserSettingsPage() {
       });
 
       if (res.ok) {
-        toastSuccess(t('userSettings.saved'), t('common.success'));
+        toastSuccess(userSettings.saved);
         setTimeout(() => window.location.reload(), 800);
       } else {
-        toastError(t('errors.serverError'), t('common.error'));
+        toastError(errors.serverError);
       }
     } catch (error) {
       console.error('Error saving settings:', error);
-      toastError(t('errors.serverError'), t('common.error'));
+      toastError(errors.serverError);
     }
   };
 

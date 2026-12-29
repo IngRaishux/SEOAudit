@@ -83,8 +83,8 @@ describe('clientLanguage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['la cookie gana sobre <html lang>', 'a=1; language=en', 'es', 'en'],
-    ['sin cookie usa <html lang>', '', 'en', 'en'],
+    ['<html lang> gana sobre la cookie, que otra pestaña puede cambiar', 'a=1; language=en', 'es', 'es'],
+    ['sin <html lang> usa la cookie', 'a=1; language=en', '', 'en'],
     ['sin ninguno usa español', 'language=fr', '', 'es'],
   ])('%s', (_case, cookie, lang, expected) => {
     vi.stubGlobal('document', { cookie, documentElement: { lang } });
