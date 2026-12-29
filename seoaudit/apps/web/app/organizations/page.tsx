@@ -8,6 +8,7 @@ import Membership from '@/lib/models/Membership';
 import Link from 'next/link';
 import { CreateOrganizationForm } from '@/components/CreateOrganizationForm';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/Card';
+import { isOrgRole } from '@/lib/auth/permissions';
 import { getRequestLanguage, getServerTranslations } from '@/lib/i18n/server';
 
 export default async function OrganizationsPage() {
@@ -44,9 +45,10 @@ export default async function OrganizationsPage() {
     createdAt: m.organizationId.createdAt,
   }));
 
+  const { onboarding, organizationsList, organizationSettings, team } = getServerTranslations(await getRequestLanguage());
+
   if (organizations.length === 0) {
     // Cuenta nueva: paso de crear la primera organización, con el mismo ancho y tarjeta que AuthLayout
-    const { onboarding } = getServerTranslations(await getRequestLanguage());
     return (
       // La cabecera global mide 4rem
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-base-100 px-4 py-10 sm:px-8">
@@ -64,14 +66,14 @@ export default async function OrganizationsPage() {
   return (
     <div className="min-h-screen bg-base-100">
       <div className="max-w-2xl mx-auto p-4 md:p-8">
-        <h1 className="text-4xl font-bold mb-8">Select Organization</h1>
+        <h1 className="text-4xl font-bold mb-8">{organizationsList.title}</h1>
 
         <div className="space-y-6">
           {/* Organizations List Card */}
           <Card>
             <CardHeader>
               <CardTitle>
-                Your Organizations ({organizations.length})
+                {organizationsList.yours} ({organizations.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-0">
@@ -86,14 +88,14 @@ export default async function OrganizationsPage() {
                         {org.name}
                       </h3>
                       <p className="text-sm text-base-content/70 mt-1">
-                        Role: <span className="capitalize font-medium text-base-content">{org.role}</span>
+                        {organizationSettings.role}: <span className="capitalize font-medium text-base-content">{isOrgRole(org.role) ? team.roles[org.role] : org.role}</span>
                       </p>
                     </div>
                     <Link
                       href={`/dashboard?org=${org.id}`}
                       className="btn btn-primary btn-sm"
                     >
-                      Select
+                      {organizationsList.select}
                     </Link>
                   </div>
                 ))}
@@ -104,7 +106,7 @@ export default async function OrganizationsPage() {
           {/* Create Organization Form Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Create New Organization</CardTitle>
+              <CardTitle>{organizationsList.create}</CardTitle>
             </CardHeader>
             <CardContent>
               <CreateOrganizationForm />

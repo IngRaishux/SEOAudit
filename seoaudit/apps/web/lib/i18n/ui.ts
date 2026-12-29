@@ -234,6 +234,14 @@ export const translations = {
       },
     },
 
+    // Lista de organizaciones (/organizations) de quien ya tiene alguna
+    organizationsList: {
+      title: 'Selecciona una organización',
+      yours: 'Tus organizaciones',
+      select: 'Seleccionar',
+      create: 'Crear nueva organización',
+    },
+
     // Dashboard
     dashboard: {
       title: 'Dashboard',
@@ -1422,6 +1430,14 @@ export const translations = {
         placeholder: 'My agency',
         submit: 'Create organization',
       },
+    },
+
+    // Organization list (/organizations) for users who already have one
+    organizationsList: {
+      title: 'Select Organization',
+      yours: 'Your Organizations',
+      select: 'Select',
+      create: 'Create New Organization',
     },
 
     // Dashboard
