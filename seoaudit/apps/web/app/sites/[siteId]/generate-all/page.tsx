@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { BackButton, Button } from '@seo-optimizer/ui';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
+import { localizeApiMessage } from '@/lib/i18n/apiMessages';
 import { toastError, toastSuccess } from '@/lib/toast';
 import { RiDownloadLine, RiRefreshLine, RiSaveLine } from '@remixicon/react';
 import type { SEOSuggestion } from '@/lib/generateSEOSuggestions';
@@ -238,7 +239,7 @@ function GenerateAllContent() {
     return (
       <div className="min-h-screen bg-base-200 p-8">
         <div className="max-w-5xl mx-auto flex flex-col gap-4">
-          <BackButton />
+          <BackButton label={t('common.backArrow')} />
           <div className="alert alert-warning">
             <span>{t('generateAll.missingJob')}</span>
           </div>
@@ -250,7 +251,7 @@ function GenerateAllContent() {
   return (
     <div className="min-h-screen bg-base-200">
       <div className="max-w-5xl mx-auto p-4 lg:p-8 flex flex-col gap-6">
-        <BackButton />
+        <BackButton label={t('common.backArrow')} />
 
         <div ref={resultsTopRef} className="scroll-mt-4">
           <h1 className="text-xl lg:text-2xl font-bold">
@@ -272,13 +273,14 @@ function GenerateAllContent() {
 
         {status === 'failed' && (
           <div role="alert" className="alert alert-error">
-            <span>{error}</span>
+            <span>{error && localizeApiMessage(error, lang)}</span>
             <Button
               variant="secondary"
               size="sm"
               icon={<RiRefreshLine className="size-4" />}
               onClick={retryGeneration}
               isLoading={isRetrying}
+              loadingLabel={t('a11y.loading')}
             >
               {t('common.retry')}
             </Button>

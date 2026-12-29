@@ -19,13 +19,14 @@ Después del alta, la experiencia tampoco es coherente:
 - **Paso "Crea tu organización".** Una cuenta sin organizaciones que entra a `/organizations` ve una pantalla de bienvenida traducida al español y al inglés que solo pide el nombre de la organización.
   - Al crearla, si el visitante analizó un sitio gratis antes de registrarse, va directo al rastreador de esa organización con la URL ya escrita.
   - Si no analizó ninguno, va al panel de la organización.
+- **Lista de organizaciones traducida.** Quien ya tiene alguna organización ve `/organizations` en español o en inglés, incluido el nombre de su rol. Los textos en inglés no cambian.
+- **Textos fijos de la aplicación traducidos.** Los que quedaban en un solo idioma (rastreador, sugerencias, ajustes, detalle del sitio, 404, avisos y errores de la API) siguen el idioma elegido.
 - **Invitaciones sin cambios.** Quien se registra desde una invitación entra a la organización que lo invitó y no ve el paso de crear organización.
 
 Fuera de este cambio:
 - **Pasar el análisis anónimo a la cuenta.** El análisis gratuito vive en memoria y no se puede recuperar. Lo que sí se conserva es la URL, que se precarga en el rastreador.
 - **Asistente de tipo de negocio y perfil GEO.**
 - **Correo de bienvenida.**
-- **Traducir la lista de organizaciones de usuarios que ya tienen alguna** ("Select Organization").
 
 ## Capabilities
 

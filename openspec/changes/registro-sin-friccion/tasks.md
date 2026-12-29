@@ -40,6 +40,7 @@ Todas las rutas son relativas a `seoaudit/apps/web`.
 
 - [x] 5.1 Crear `app/api/user/profile/route.ts` con `PATCH` (design, decisión 7): 401 sin sesión, 400 `VALIDATION_ERROR` con un nombre vacío o de más de 100 caracteres, y actualización de `users.name` y `updatedAt`. Verificar con `npx tsc --noEmit`, y en local los tres casos.
 - [ ] 5.2 En el callback `jwt` de `lib/auth/auth.ts`, volver a leer `users.name` y copiarlo a `token.name` cuando `trigger === 'update'`, sin usar lo que envía el cliente. Añadir a `app/settings/page.tsx` la tarjeta "Perfil" con el campo "Nombre", que guarda con `PATCH /api/user/profile` y llama a `update({ name })`, y las claves `userSettings.profile` en ES y EN. Verificar en el navegador que, al cambiar el nombre, el `Header` lo muestra sin cerrar sesión y que un nombre vacío muestra el error junto al campo.
+- [x] 5.3 Traducir la lista de `/organizations` y el resto de textos fijos en un solo idioma (design, decisiones 5 y 8). Verificar con `npx vitest run` y en el navegador, en ES y en EN, a 360 px y en escritorio.
 
 ## 6. Verificación final
 
@@ -48,4 +49,4 @@ Todas las rutas son relativas a `seoaudit/apps/web`.
 ## Workflow follow-up
 
 - En producción, revisar en GA4 la tasa `sign_up_start` → `sign_up` antes y después del cambio (meta de la propuesta: 60 % o más).
-- Más adelante: asistente de tipo de negocio, correo de bienvenida y traducir la lista de organizaciones.
+- Más adelante: asistente de tipo de negocio y correo de bienvenida.

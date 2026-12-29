@@ -45,6 +45,7 @@ interface ToastProps
   description?: string
   action?: ActionProps
   disableDismiss?: boolean
+  closeLabel?: string
 }
 
 const Toast = React.forwardRef<
@@ -59,6 +60,7 @@ const Toast = React.forwardRef<
       description,
       action,
       disableDismiss = false,
+      closeLabel = "Close",
       ...props
     }: ToastProps,
     forwardedRef,
@@ -194,9 +196,9 @@ const Toast = React.forwardRef<
                 "active:bg-gray-100",
                 action ? "h-1/2" : "h-full",
               )}
-              aria-label="Close"
+              aria-label={closeLabel}
             >
-              Close
+              {closeLabel}
             </ToastPrimitives.Close>
           )}
         </div>

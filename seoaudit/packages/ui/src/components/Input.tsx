@@ -52,7 +52,15 @@ interface InputProps
   hasError?: boolean;
   enableStepper?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  /** Textos del botón de ver la contraseña, ya traducidos por la app. */
+  passwordLabels?: { toggle: string; show: string; hide: string };
 }
+
+const DEFAULT_PASSWORD_LABELS = {
+  toggle: 'Toggle password visibility',
+  show: 'Show password',
+  hide: 'Hide password',
+};
 
 const sizeMap = {
   sm: 'input-sm',
@@ -68,6 +76,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       enableStepper = true,
       type,
       size = 'md',
+      passwordLabels = DEFAULT_PASSWORD_LABELS,
       ...props
     },
     forwardedRef,
@@ -107,7 +116,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {isPassword && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
             <button
-              aria-label="Toggle password visibility"
+              aria-label={passwordLabels.toggle}
               className="btn btn-ghost btn-sm btn-circle"
               type="button"
               onClick={() => {
@@ -116,7 +125,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               tabIndex={-1}
             >
               <span className="sr-only">
-                {typeState === 'password' ? 'Show password' : 'Hide password'}
+                {typeState === 'password' ? passwordLabels.show : passwordLabels.hide}
               </span>
               {typeState === 'password' ? (
                 <RiEyeFill aria-hidden="true" className="size-5" />

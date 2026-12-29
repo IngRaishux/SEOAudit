@@ -213,9 +213,9 @@ export default function UserSettingsPage() {
                   }
                   className="select select-bordered w-full"
                 >
-                  <option value="system">System</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
+                  <option value="system">{t('userSettings.themes.system')}</option>
+                  <option value="light">{t('userSettings.themes.light')}</option>
+                  <option value="dark">{t('userSettings.themes.dark')}</option>
                 </select>
               </div>
 

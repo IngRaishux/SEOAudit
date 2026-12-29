@@ -6,15 +6,26 @@ import { useToast } from "../components/useToast"
 
 import { Toast, ToastProvider, ToastViewport } from "./Toast"
 
-const Toaster = () => {
+interface ToasterProps {
+  /** Textos ya traducidos por la app; `viewportLabel` admite `{hotkey}`, como Radix. */
+  closeLabel?: string
+  notificationLabel?: string
+  viewportLabel?: string
+}
+
+const Toaster = ({
+  closeLabel = "Close",
+  notificationLabel = "Notification",
+  viewportLabel = "Notifications ({hotkey})",
+}: ToasterProps) => {
   const { toasts } = useToast()
 
   return (
-    <ToastProvider swipeDirection="right">
+    <ToastProvider swipeDirection="right" label={notificationLabel}>
       {toasts.map(({ id, ...props }) => {
-        return <Toast key={id} {...props} />
+        return <Toast key={id} closeLabel={closeLabel} {...props} />
       })}
-      <ToastViewport />
+      <ToastViewport label={viewportLabel} />
     </ToastProvider>
   )
 }

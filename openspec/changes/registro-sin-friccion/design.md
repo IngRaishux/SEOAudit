@@ -37,7 +37,6 @@
 - Pasar el análisis anónimo a la cuenta.
 - Asistente de tipo de negocio y perfil GEO.
 - Correo de bienvenida.
-- Traducir la lista de organizaciones de quien ya tiene alguna.
 - Cambiar la regla de la contraseña en el inicio de sesión.
 - Verificar el correo.
 
@@ -75,7 +74,7 @@
 - **Texto propuesto:**
   - título: "Crea tu organización" / "Create your organization";
 - Usa los componentes daisyUI del tema `cupcake-blue` (`card`, `fieldset`/`input`, `btn btn-primary`) y el mismo ancho que `AuthLayout`, para que se vea como la continuación del registro.
-- La lista de organizaciones de quien ya tiene alguna no cambia.
+- La lista de organizaciones de quien ya tiene alguna conserva su aspecto y sus textos en inglés, y se traduce al español con las claves `organizationsList` y los nombres de rol de `team.roles`.
 
 ### 6. Destino tras crear la organización
 - `CreateOrganizationForm` recibe la prop `variant: 'onboarding' | 'list'`.
@@ -96,6 +95,11 @@
 - **Sesión.** El callback `jwt` añade: si `trigger === 'update'`, vuelve a leer `users.name` por el correo del token y lo copia a `token.name`. El cliente llama a `update({ name })` de `useSession` tras guardar, para que el `Header` y Ajustes muestren el nombre nuevo sin cerrar sesión.
   - El valor del token sale siempre de la base de datos, ya validado por la API. El callback ignora lo que envía el cliente. Cuesta una consulta por cada `update()`, que solo ocurre al guardar el nombre.
 - **Ajustes.** `app/settings/page.tsx` gana, arriba de las preferencias, una tarjeta "Perfil" con el campo "Nombre" y el botón "Guardar", sin texto descriptivo. Los textos van en `userSettings.profile` en `ui.ts`.
+
+### 8. Textos fijos en un solo idioma
+- Todos los textos visibles salen de `ui.ts`. Los componentes de `packages/ui` no conocen el idioma: reciben sus textos por props, con el texto en inglés como valor por defecto.
+- **Mensajes de la API.** La API sigue respondiendo igual. El cliente traduce los mensajes conocidos con `localizeApiMessage`, que los busca en `apiMessages` (`ui.ts`), y muestra tal cual los desconocidos. `lib/toast.ts` lo aplica a todos los avisos de error.
+- **Alternativa descartada:** devolver un código en cada error. Es más robusto, pero cambia el contrato de la API.
 
 ## Risks / Trade-offs
 

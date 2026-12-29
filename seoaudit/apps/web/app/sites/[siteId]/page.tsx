@@ -95,6 +95,9 @@ export default async function SiteDetailsPage({
   }
   const showPageLimitNotice = siteTotal !== undefined && siteTotal > SITE_PAGE_LIMIT;
   const language = await getRequestLanguage();
+  const locale = language === 'es' ? 'es-MX' : 'en-US';
+  const crawledAt = new Date(site.createdAt);
+  const crawlStatus = site.crawlStatus || 'pending';
 
   // Serialize pages data for client component
   const serializedPages = JSON.parse(
@@ -108,12 +111,13 @@ export default async function SiteDetailsPage({
         {/* Header */}
         <div className="mb-8">
           <Link href={`/dashboard?org=${site.organizationId}`} className="link link-hover text-sm text-base-content/70 hover:text-base-content mb-4 inline-block">
-            ← Back to Dashboard
+            {serverT(language, 'siteDetails.backToDashboard')}
           </Link>
           <h1 className="text-2xl lg:text-4xl font-bold mb-2 break-all">{site.url}</h1>
           <p className="text-xs lg:text-sm text-base-content/70">
-            Crawled on {new Date(site.createdAt).toLocaleDateString()}{' '}
-            {new Date(site.createdAt).toLocaleTimeString()}
+            {formatMessage(serverT(language, 'siteDetails.crawledOn'), {
+              date: `${crawledAt.toLocaleDateString(locale)} ${crawledAt.toLocaleTimeString(locale)}`,
+            })}
           </p>
         </div>
 
@@ -143,14 +147,14 @@ export default async function SiteDetailsPage({
         {/* Site Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4 mb-8">
           <Card className="p-3 lg:p-4">
-            <p className="text-xs lg:text-sm text-base-content/70 mb-2">Total Pages</p>
+            <p className="text-xs lg:text-sm text-base-content/70 mb-2">{serverT(language, 'siteDetails.totalPages')}</p>
             <p className="text-2xl lg:text-3xl font-bold">{site.pageCount || pages.length}</p>
           </Card>
 
           <Card className="p-3 lg:p-4">
-            <p className="text-xs lg:text-sm text-base-content/70 mb-2">Status</p>
+            <p className="text-xs lg:text-sm text-base-content/70 mb-2">{serverT(language, 'siteDetails.status')}</p>
             <span
-              className={`badge ${
+              className={`badge lowercase ${
                 site.crawlStatus === 'completed'
                   ? 'badge-success'
                   : site.crawlStatus === 'failed'
@@ -158,13 +162,13 @@ export default async function SiteDetailsPage({
                     : 'badge-warning'
               }`}
             >
-              {site.crawlStatus || 'pending'}
+              {serverT(language, `sites.crawlStatus.${crawlStatus}`, crawlStatus)}
             </span>
           </Card>
 
           {site.title && (
             <Card className="p-3 lg:p-4 md:col-span-2 lg:col-span-2">
-              <p className="text-xs lg:text-sm text-base-content/70 mb-2">Page Title</p>
+              <p className="text-xs lg:text-sm text-base-content/70 mb-2">{serverT(language, 'siteDetails.pageTitle')}</p>
               <p className="text-xs lg:text-sm truncate">{site.title}</p>
             </Card>
           )}
