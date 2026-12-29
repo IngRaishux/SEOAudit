@@ -33,8 +33,12 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
   }
 
   useEffect(() => {
+    if (document.documentElement.lang === language) return;
     document.documentElement.lang = language;
-  }, [language]);
+    // Los textos del servidor pueden estar en el idioma anterior (con «Atrás» salen de la caché del
+    // router): se piden otra vez, sin perder el estado de la página
+    router.refresh();
+  }, [language, router]);
 
   useEffect(() => {
     const onChange = (event: Event) => {
@@ -49,18 +53,14 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
         const stored = parseLanguage(localStorage.getItem(LANGUAGE_COOKIE));
         if (stored) {
           document.cookie = languageCookie(stored);
-          if (stored !== initialLanguage) {
-            window.dispatchEvent(new CustomEvent(LANGUAGE_EVENT, { detail: stored }));
-            // Los textos del servidor salieron sin la cookie: se piden otra vez
-            router.refresh();
-          }
+          if (stored !== initialLanguage) window.dispatchEvent(new CustomEvent(LANGUAGE_EVENT, { detail: stored }));
         }
       } catch {
         // localStorage bloqueado: se queda el idioma del servidor
       }
     }
     return () => window.removeEventListener(LANGUAGE_EVENT, onChange);
-  }, [initialLanguage, router]);
+  }, [initialLanguage]);
 
   return <LanguageContext.Provider value={language}>{children}</LanguageContext.Provider>;
 }
