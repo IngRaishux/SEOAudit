@@ -90,8 +90,9 @@ export async function generateLlmsTxt(
 
     const byUrl = new Map(selected.map((page) => [urlKey(page.url), page]));
     const used = new Set<string>();
+    const { host } = new URL(selected[0].url);
     const sections = parsed.data.sections.map((section) => ({
-      title: section.title,
+      title: clean(section.title) ?? host,
       links: section.links.flatMap((link): LlmsLink[] => {
         const page = byUrl.get(urlKey(link.url.trim()));
         if (!page || used.has(page.url)) return [];
@@ -102,7 +103,7 @@ export async function generateLlmsTxt(
     if (used.size === 0) return fallback();
 
     return {
-      content: renderLlmsTxt({ title: parsed.data.title, summary: clean(parsed.data.summary), details: [], sections }),
+      content: renderLlmsTxt({ title: clean(parsed.data.title) ?? host, summary: clean(parsed.data.summary), details: [], sections }),
       mode: 'ai',
     };
   } catch (error) {

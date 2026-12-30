@@ -1,15 +1,7 @@
 import { geminiJsonModel, type JsonModel } from '@/lib/geo/ai';
-import { completeLlmsTxtJob, failFreeJob } from '@/lib/repositories/freeJobRepository';
-import { GLOBAL_VISITOR, releaseLlmsTxt } from '@/lib/repositories/freeUsageRepository';
+import { completeLlmsTxtJob, failFreeJob, releaseLlmsTxtJob } from '@/lib/repositories/freeJobRepository';
 import { crawlFreeJob, type FreeCrawlInput } from './jobs';
 import { generateLlmsTxt } from './llmsTxtTool';
-
-/** Devuelve el uso del generador al visitante y al total del día. */
-async function releaseBoth(visitor: string, day: string, jobId: string): Promise<void> {
-  await Promise.all([releaseLlmsTxt(visitor, day), releaseLlmsTxt(GLOBAL_VISITOR, day)]).catch((error) =>
-    console.error('llms.txt: could not release quota', jobId, error),
-  );
-}
 
 /**
  * Trabajo del generador de llms.txt: rastrea (como mucho las páginas reservadas, que ya vuelven al
@@ -21,7 +13,7 @@ export async function runLlmsTxtJob(input: FreeCrawlInput, model?: JsonModel): P
   const outcome = await crawlFreeJob(input);
   // Sin páginas no hay nada que describir: cuenta como rastreo fallido
   if (!outcome.result || outcome.result.pages.length === 0) {
-    await releaseBoth(visitor, day, jobId);
+    await releaseLlmsTxtJob(jobId, visitor, day);
     await failFreeJob(jobId, outcome.result ? 'CRAWL_FAILED' : outcome.errorCode).catch((error) =>
       console.error('llms.txt: could not save failure', jobId, error),
     );
@@ -39,7 +31,7 @@ export async function runLlmsTxtJob(input: FreeCrawlInput, model?: JsonModel): P
     }
   }
   const llmsTxt = await generateLlmsTxt(outcome.result.pages, llmsModel);
-  if (llmsTxt.mode === 'fallback') await releaseBoth(visitor, day, jobId);
+  if (llmsTxt.mode === 'fallback') await releaseLlmsTxtJob(jobId, visitor, day);
   await completeLlmsTxtJob(jobId, outcome.result, llmsTxt).catch((error) =>
     console.error('llms.txt: could not save result', jobId, error),
   );

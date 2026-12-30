@@ -40,6 +40,8 @@ export interface IFreeJob {
   result: FreeJobResult | null;
   /** Solo del generador de llms.txt, al terminar. */
   llmsTxt: FreeJobLlmsTxt | null;
+  /** Uso del generador de llms.txt ya devuelto: cada trabajo lo devuelve como mucho una vez. */
+  llmsTxtReleasedAt: Date | null;
   startedAt: Date;
   /** Envío del reporte por correo, en curso o terminado: cada análisis admite uno. */
   reportSentAt: Date | null;
@@ -59,6 +61,7 @@ const freeJobSchema = new mongoose.Schema<IFreeJob>({
   errorCode: { type: String, default: null },
   result: { type: mongoose.Schema.Types.Mixed, default: null },
   llmsTxt: { type: mongoose.Schema.Types.Mixed, default: null },
+  llmsTxtReleasedAt: { type: Date, default: null },
   startedAt: { type: Date, required: true },
   reportSentAt: { type: Date, default: null },
   expiresAt: { type: Date, required: true },

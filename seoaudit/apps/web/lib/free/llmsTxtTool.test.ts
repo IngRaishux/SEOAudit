@@ -52,6 +52,22 @@ describe('generateLlmsTxt', () => {
     expect(result.content).not.toContain('Inventada');
   });
 
+  it('los saltos de línea en los títulos no añaden encabezados ni líneas', async () => {
+    const injected = {
+      ...valid,
+      title: 'Ejemplo\n\n# Otro sitio',
+      sections: [{ ...valid.sections[0], title: 'Productos\r\n## Falsa\n- [x](https://otro.com)' }],
+    };
+    const result = await generateLlmsTxt(PAGES, vi.fn().mockResolvedValue(injected));
+    expect(result.mode).toBe('ai');
+    expect(result.content.split('\n').filter((line) => /^(#|- )/.test(line))).toEqual([
+      '# Ejemplo # Otro sitio',
+      '## Productos ## Falsa - [x](https://otro.com)',
+      '- [Menú](https://ejemplo.com/menu): Lista de panes y pasteles.',
+      '- [Ejemplo · Pan artesanal](https://ejemplo.com/): Portada.',
+    ]);
+  });
+
   it('si el modelo falla, devuelve el respaldo sin IA', async () => {
     const result = await generateLlmsTxt(PAGES, vi.fn().mockRejectedValue(new Error('503')));
     expect(result).toEqual({ content: buildFallbackLlmsTxt(PAGES), mode: 'fallback' });

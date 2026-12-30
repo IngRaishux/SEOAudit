@@ -37,6 +37,10 @@ Generar un llms.txt SHALL requerir superar la verificación anti-bots. Cada visi
 - **WHEN** el rastreo del sitio falla
 - **THEN** el visitante ve el error y su cupo del generador no cambia
 
+#### Scenario: Generación interrumpida
+- **WHEN** el servidor corta la generación antes de terminar y el visitante sigue consultando el progreso
+- **THEN** ve el error y recupera su uso del generador una sola vez, aunque lo consulte varias veces o a la vez
+
 ### Requirement: Respaldo sin IA
 Si la IA no responde o devuelve algo no válido, el generador SHALL entregar el llms.txt armado solo con los títulos y descripciones de las páginas rastreadas, indicarlo con un aviso breve y devolver al visitante su uso del día.
 

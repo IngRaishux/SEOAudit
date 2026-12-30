@@ -69,15 +69,17 @@ Alternativa descartada: páginas TSX con el texto en `ui.ts`. Así se perdían e
    Si falla una reserva, se devuelven las anteriores. Después hace `upsertLead({ …, source: 'free_llms_txt' })`, crea un `FreeJob` con `tool: 'llms-txt'`, firma la cookie propia `FREE_LLMS_SESSION_COOKIE` (para no pisar la del analizador) y lanza `after(() => runLlmsTxtJob(...))`.
 2. `runLlmsTxtJob` llama a `runFreeCrawl` con `reserved ≤ 10`, que ya devuelve al cupo las páginas no usadas. Con resultado, llama a `generateLlmsTxt(pages, model)` (`lib/free/llmsTxtTool.ts`) y guarda `job.llmsTxt = { content, mode: 'ai' | 'fallback' }`.
    - Si el rastreo falla, el trabajo termina en error y se llama a `releaseLlmsTxt` para el visitante y para el global.
+   - Si la función se corta (`maxDuration` o fallo de la instancia), `getFreeJob` da el trabajo por fallido a los 6 minutos y devuelve el uso, al día de la reserva. Se hace al consultarlo: si el visitante cierra la página antes, el uso no se devuelve.
+   - Toda devolución de un trabajo pasa por `releaseLlmsTxtJob`, que marca `llmsTxtReleasedAt` con una actualización condicional. Solo quien la gana devuelve el uso, así que varios sondeos a la vez no lo devuelven dos veces.
 3. `GET /api/free/llms-txt/[jobId]` usa la misma guarda, pero con la cookie propia. Devuelve el progreso, y al final `{ content, mode }`.
 
-Por qué se reutiliza `FreeJob` en lugar de un modelo nuevo: ya tiene el TTL, el progreso y la guarda por visitante. Solo necesita el campo `tool` y `llmsTxt`.
+Por qué se reutiliza `FreeJob` en lugar de un modelo nuevo: ya tiene el TTL, el progreso y la guarda por visitante. Solo necesita los campos `tool`, `llmsTxt` y `llmsTxtReleasedAt`.
 
 ### 7. Prompt y respaldo
 - `generateLlmsTxt` envía a Gemini solo la URL, el título y la descripción de cada página (como mucho 10) y el `htmlLang` de la portada.
 - Pide un JSON `{ title, summary, sections: [{ title, links: [{ url, description }] }] }` en el idioma del sitio.
 - La respuesta se valida con zod. Se descarta cualquier enlace cuya URL no esté entre las rastreadas, para que la IA no invente URLs, y se pasa por `renderLlmsTxt`.
-- Si hay error, timeout o JSON no válido, se usa `buildFallbackLlmsTxt(pages)`: la misma lógica que `buildGeoPreview`, pero sin recortar. Se marca `mode: 'fallback'` y se llama a `releaseLlmsTxt`.
+- Si hay error, timeout o JSON no válido, se usa `buildFallbackLlmsTxt(pages)`: la misma lógica que `buildGeoPreview`, pero sin recortar. Se marca `mode: 'fallback'` y se llama a `releaseLlmsTxtJob`.
 
 ### 8. Límites
 - `FREE_LIMITS` gana `llmsTxt: 2` y `llmsTxtPages: 10`. `LLMS_TXT_GLOBAL_LIMIT` vale 100, se puede cambiar con la variable opcional `FREE_LLMS_TXT_DAILY_LIMIT` y se ignora si no es un entero positivo.
