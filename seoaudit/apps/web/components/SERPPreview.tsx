@@ -5,15 +5,19 @@ import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
 import { Card, CardHeader, CardContent } from './Card';
 import { RiSmartphoneLine, RiComputerLine } from '@remixicon/react';
 import { SERP_LIMITS } from '@/lib/seo/serpLimits';
+import type { Language } from '@/lib/i18n/ui';
 
 interface SERPPreviewProps {
   title: string;
   description: string;
   url: string;
+  /** Idioma de la página que la contiene; tiene prioridad sobre el de la cookie (páginas públicas). */
+  lang?: Language;
 }
 
-export function SERPPreview({ title, description, url }: SERPPreviewProps) {
-  const lang = useCurrentLanguage();
+export function SERPPreview({ title, description, url, lang: pageLanguage }: SERPPreviewProps) {
+  const currentLanguage = useCurrentLanguage();
+  const lang = pageLanguage ?? currentLanguage;
   const { t } = useI18n(lang);
   const cardTitleId = useId();
 

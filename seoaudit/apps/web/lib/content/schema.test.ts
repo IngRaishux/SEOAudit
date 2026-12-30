@@ -44,4 +44,17 @@ describe('parseFrontmatter', () => {
       translation: 'free-seo-audit',
     });
   });
+
+  it('exige en las herramientas un campo tool conocido', () => {
+    const file = 'content/herramientas/es/simulador-serp.mdx';
+    expect(parseFrontmatter(file, { ...valid, tool: 'serp-simulator' }, 'tool').tool).toBe('serp-simulator');
+    expect(() => parseFrontmatter(file, { ...valid, tool: 'no-existe' }, 'tool')).toThrow(
+      /content\/herramientas\/es\/simulador-serp\.mdx: tool: Herramienta desconocida/
+    );
+    expect(() => parseFrontmatter(file, valid, 'tool')).toThrow(/tool:/);
+  });
+
+  it('no admite el campo tool fuera de las herramientas', () => {
+    expect(() => parseFrontmatter(FILE, { ...valid, tool: 'serp-simulator' }, 'post')).toThrow(FILE);
+  });
 });

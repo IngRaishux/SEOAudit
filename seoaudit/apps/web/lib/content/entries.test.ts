@@ -6,6 +6,7 @@ import {
   findContent,
   isPublished,
   publishedContent,
+  toolsIndexPath,
   translationOf,
 } from './entries';
 import { entry, FIXTURE_ENTRIES } from './fixtures';
@@ -18,6 +19,13 @@ describe('contentPath', () => {
     expect(contentPath(entry('page', 'en', 'free-seo-audit'))).toBe('/en/free-seo-audit');
     expect(contentPath(entry('post', 'es', 'x'))).toBe('/blog/x');
     expect(contentPath(entry('post', 'en', 'y'))).toBe('/en/blog/y');
+  });
+
+  it('pone las herramientas bajo el índice de herramientas del idioma', () => {
+    expect(contentPath(entry('tool', 'es', 'simulador-serp', { tool: 'serp-simulator' }))).toBe('/herramientas/simulador-serp');
+    expect(contentPath(entry('tool', 'en', 'serp-simulator', { tool: 'serp-simulator' }))).toBe('/en/tools/serp-simulator');
+    expect(toolsIndexPath('es')).toBe('/herramientas');
+    expect(toolsIndexPath('en')).toBe('/en/tools');
   });
 });
 

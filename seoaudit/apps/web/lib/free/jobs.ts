@@ -49,11 +49,13 @@ export interface FreeCrawlInput {
   reserved: number;
 }
 
+export type FreeCrawlOutcome = { result: FreeJobResult } | { result: null; errorCode: 'NO_SITEMAP' | 'CRAWL_FAILED' };
+
 /**
- * Rastrea un análisis gratuito: como máximo las páginas reservadas, solo del mismo host y sin
- * renderizado. Guarda el resultado, que caduca a la hora, y devuelve al cupo lo que no se rastreó.
+ * Rastrea como máximo las páginas reservadas, solo del mismo host y sin renderizado, guardando el
+ * progreso, y devuelve al cupo lo que no se rastreó. No termina el trabajo: eso lo hace quien llama.
  */
-export async function runFreeCrawl({ jobId, url, visitor, day, reserved }: FreeCrawlInput): Promise<void> {
+export async function crawlFreeJob({ jobId, url, visitor, day, reserved }: FreeCrawlInput): Promise<FreeCrawlOutcome> {
   let result: FreeJobResult | null = null;
   let errorCode: 'NO_SITEMAP' | 'CRAWL_FAILED' = 'CRAWL_FAILED';
   try {
@@ -82,7 +84,13 @@ export async function runFreeCrawl({ jobId, url, visitor, day, reserved }: FreeC
   await settleCrawl(visitor, day, reserved - (result?.pages.length ?? 0)).catch((error) =>
     console.error('Free crawl: could not settle quota', jobId, error),
   );
-  await (result ? completeFreeJob(jobId, result) : failFreeJob(jobId, errorCode)).catch((error) =>
-    console.error('Free crawl: could not save result', jobId, error),
+  return result ? { result } : { result: null, errorCode };
+}
+
+/** Análisis gratuito: rastrea y guarda el resultado, que caduca a la hora. */
+export async function runFreeCrawl(input: FreeCrawlInput): Promise<void> {
+  const outcome = await crawlFreeJob(input);
+  await (outcome.result ? completeFreeJob(input.jobId, outcome.result) : failFreeJob(input.jobId, outcome.errorCode)).catch((error) =>
+    console.error('Free crawl: could not save result', input.jobId, error),
   );
 }

@@ -17,9 +17,19 @@ export interface FreeJobResult {
  * Análisis gratuito de la landing. Vive en Mongo y no en memoria: en Vercel, el rastreo, el sondeo y
  * el reporte pueden ejecutarse en instancias distintas.
  */
+/** llms.txt generado y si lo redactó la IA o es el respaldo armado con los títulos y descripciones. */
+export interface FreeJobLlmsTxt {
+  content: string;
+  mode: 'ai' | 'fallback';
+}
+
+/** Herramienta que lanzó el trabajo: el analizador de la landing o el generador de llms.txt. */
+export type FreeJobTool = 'analyzer' | 'llms-txt';
+
 export interface IFreeJob {
   /** UUID del análisis (jobId). */
   _id: string;
+  tool: FreeJobTool;
   url: string;
   /** Hash de la IP, nunca la IP. */
   visitor: string;
@@ -28,6 +38,8 @@ export interface IFreeJob {
   total: number;
   errorCode: 'NO_SITEMAP' | 'CRAWL_FAILED' | null;
   result: FreeJobResult | null;
+  /** Solo del generador de llms.txt, al terminar. */
+  llmsTxt: FreeJobLlmsTxt | null;
   startedAt: Date;
   /** Envío del reporte por correo, en curso o terminado: cada análisis admite uno. */
   reportSentAt: Date | null;
@@ -37,6 +49,8 @@ export interface IFreeJob {
 
 const freeJobSchema = new mongoose.Schema<IFreeJob>({
   _id: { type: String, required: true },
+  // Los trabajos anteriores al campo son del analizador
+  tool: { type: String, enum: ['analyzer', 'llms-txt'], default: 'analyzer' },
   url: { type: String, required: true },
   visitor: { type: String, required: true },
   status: { type: String, enum: ['running', 'completed', 'failed'], required: true },
@@ -44,6 +58,7 @@ const freeJobSchema = new mongoose.Schema<IFreeJob>({
   total: { type: Number, default: 0 },
   errorCode: { type: String, default: null },
   result: { type: mongoose.Schema.Types.Mixed, default: null },
+  llmsTxt: { type: mongoose.Schema.Types.Mixed, default: null },
   startedAt: { type: Date, required: true },
   reportSentAt: { type: Date, default: null },
   expiresAt: { type: Date, required: true },

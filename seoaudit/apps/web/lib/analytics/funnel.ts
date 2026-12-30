@@ -1,5 +1,5 @@
 import type { FreeErrorCode } from '@/lib/free/types';
-import type { FreeTool, ReportableAnalysisError } from './gtag';
+import type { BrowserTool, FreeTool, ReportableAnalysisError } from './gtag';
 
 const NOT_REPORTED: ReadonlySet<FreeErrorCode> = new Set(['INVALID_URL', 'DISABLED', 'QUOTA_EXCEEDED', 'LOCKED']);
 
@@ -12,12 +12,22 @@ export function reportableAnalysisError(code: FreeErrorCode): ReportableAnalysis
   return NOT_REPORTED.has(code) ? null : (code as ReportableAnalysisError);
 }
 
-/** Devuelve `true` solo la primera vez que se alcanza el límite de cada herramienta. */
-export function createLimitTracker(): (tool: FreeTool) => boolean {
-  const reached = new Set<FreeTool>();
-  return (tool) => {
-    if (reached.has(tool)) return false;
-    reached.add(tool);
+/** Devuelve `true` solo la primera vez que se llama con cada clave. */
+function createOnceTracker<Key>(): (key: Key) => boolean {
+  const seen = new Set<Key>();
+  return (key) => {
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   };
+}
+
+/** Devuelve `true` solo la primera vez que se alcanza el límite de cada herramienta. */
+export function createLimitTracker(): (tool: FreeTool) => boolean {
+  return createOnceTracker<FreeTool>();
+}
+
+/** Devuelve `true` solo la primera vez que se usa cada herramienta del navegador. */
+export function createFirstUseTracker(): (tool: BrowserTool) => boolean {
+  return createOnceTracker<BrowserTool>();
 }

@@ -20,16 +20,18 @@ interface HeaderProps {
   currentOrgId?: string;
   /** Enlaces del menú público por idioma, calculados en el servidor (ver `publicNavItems`). */
   navItems?: Record<Language, NavItem[]>;
+  /** Rutas públicas traducidas con selector ES/EN, calculadas en el servidor (ver `toolLanguagePairs`). */
+  translatedPaths?: Record<Language, string>[];
   /** Herramientas gratuitas activas: "Analizar gratis" en lugar de "Empezar gratis". */
   analyzerEnabled?: boolean;
 }
 
-export function Header({ currentOrganization, currentOrgId, navItems, analyzerEnabled = false }: HeaderProps) {
+export function Header({ currentOrganization, currentOrgId, navItems, translatedPaths, analyzerEnabled = false }: HeaderProps) {
   const { data: session } = useSession();
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
   const pathname = usePathname() ?? '';
-  const switcherTarget = languageSwitcherTarget(pathname);
+  const switcherTarget = languageSwitcherTarget(pathname, translatedPaths);
   // Páginas públicas (landing, contenido, blog): menú del sitio. Aplicación y autenticación: null
   const publicLanguage = navItems ? routeLanguageForPath(pathname) : null;
   const publicItems = publicLanguage && navItems ? navItems[publicLanguage] : [];

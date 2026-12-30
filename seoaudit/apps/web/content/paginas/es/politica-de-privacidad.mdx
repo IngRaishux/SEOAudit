@@ -3,12 +3,12 @@ title: Aviso de privacidad
 navTitle: Aviso de privacidad
 description: 'Qué datos recopila SEObab, para qué los usa, con quién los comparte y cómo puedes pedir que los borremos.'
 publishedAt: 2026-12-17
-updatedAt: 2026-12-28
+updatedAt: 2026-12-29
 translation: privacy-policy
 noindex: true
 ---
 
-Última actualización: 28 de diciembre de 2026.
+Última actualización: 29 de diciembre de 2026.
 
 ## Quién es responsable de tus datos
 
@@ -31,6 +31,18 @@ SEObab, que actualmente está en **beta abierta**, trata los datos que se recaba
 
 Sin ese permiso, borramos el contacto automáticamente 30 días después de tu último reporte. Con él, lo conservamos hasta que lo retires. Puedes retirar tu consentimiento o pedir que borremos tu correo cuando quieras, escribiendo a [contactus@seobab.com](mailto:contactus@seobab.com).
 
+### Si generas un llms.txt
+
+- **La dirección del sitio** y el título y la descripción de hasta 10 de sus páginas, para redactar el archivo. El resultado se guarda vinculado al identificador de tu IP, igual que el de la auditoría gratuita, y se borra automáticamente en alrededor de una hora. También cuenta en el mismo cupo diario.
+- **Tu correo electrónico, el dominio del sitio, tu idioma y la fecha.** Te lo pedimos para generar el archivo y evitar abusos. El archivo se muestra en la página: no te lo enviamos por correo.
+- **Si aceptaste recibir consejos de SEO y GEO por correo**, y cuándo, con la misma casilla opcional del reporte.
+
+Sin ese permiso, borramos el contacto automáticamente 30 días después de tu último reporte o llms.txt. Con él, lo conservamos hasta que lo retires.
+
+### Si usas el simulador SERP, el contador de caracteres o el generador de robots.txt
+
+Funcionan solo en tu navegador: lo que escribes en ellos no se envía a SEObab ni a nadie más.
+
 ### Si nos escribes por el formulario de contacto
 
 - **Tu nombre, tu correo electrónico y tu mensaje**, para responderte. Se envían a nuestro buzón de contacto a través del proveedor de correo y no se guardan en la base de datos de SEObab.
@@ -51,16 +63,18 @@ Sin ese permiso, borramos el contacto automáticamente 30 días después de tu �
 Google Analytics recoge las páginas públicas que visitas, de dónde llegas, datos generales de tu dispositivo, tu ubicación aproximada y estas acciones:
 
 - iniciar un análisis gratuito, y si termina o falla (con el número de páginas analizadas o el tipo de error);
-- alcanzar el límite diario de análisis o de sugerencias;
+- alcanzar el límite diario de análisis, de sugerencias o de llms.txt;
 - generar una sugerencia con IA;
 - pedir el reporte por correo (con la indicación de si aceptaste recibir consejos);
 - pulsar una invitación a mejorar, como ver los planes o crear una cuenta desde tus resultados;
 - pulsar «Crear cuenta gratis» en la página para agencias (con el lugar de la página donde lo pulsaste);
 - usar la calculadora de ahorro de esa página;
 - enviar el formulario de contacto;
+- usar una herramienta gratuita (solo cuál);
+- generar un llms.txt (con la indicación de si lo redactó la IA y de si aceptaste recibir consejos);
 - empezar el registro y crear una cuenta.
 
-No le enviamos tu nombre, tu correo, el sitio que analizas, tu mensaje de contacto ni las cifras que escribes en la calculadora, que no salen de tu navegador. Tampoco medimos las páginas internas de tu cuenta.
+No le enviamos tu nombre, tu correo, el sitio que analizas, lo que escribes en las herramientas, tu mensaje de contacto ni las cifras que escribes en la calculadora, que no salen de tu navegador. Tampoco medimos las páginas internas de tu cuenta.
 
 ### Datos técnicos del servidor
 
@@ -89,7 +103,7 @@ Tratamos tus datos porque son necesarios para darte el servicio que pides, por n
 
 ## Inteligencia artificial
 
-Para generar sugerencias, enviamos a la API de Gemini, de Google, información del sitio analizado: direcciones de páginas, títulos, descripciones, encabezados y otros contenidos públicos, además del nombre y el tipo de negocio que indiques en su perfil. No incluimos tu nombre, tu correo ni tu contraseña de SEObab.
+Para generar sugerencias, enviamos a la API de Gemini, de Google, información del sitio analizado: direcciones de páginas, títulos, descripciones, encabezados y otros contenidos públicos, además del nombre y el tipo de negocio que indiques en su perfil. Para generar un llms.txt, le enviamos solo la dirección, el título y la descripción de las páginas rastreadas. No incluimos tu nombre, tu correo ni tu contraseña de SEObab.
 
 Las páginas que analices pueden contener datos personales publicados en ellas. Analiza solo sitios que te pertenezcan o que tengas permiso para revisar.
 
@@ -118,6 +132,7 @@ Algunos proveedores pueden tratar los datos fuera de tu país, por ejemplo en Es
 | `language` | Recordar tu idioma | 1 año |
 | `selectedOrganization` | Recordar tu organización | 30 días |
 | `free_session` | Vincular el análisis gratuito contigo | 1 hora |
+| `free_llms_session` | Vincular el llms.txt que pediste contigo | 1 hora |
 | `signup_method` | Registrar que una cuenta se creó con Google | 5 minutos |
 | `analytics_consent` | Recordar si aceptaste la medición | 6 meses |
 | `_ga`, `_ga_*` | Google Analytics, **solo si aceptas** | Hasta 2 años |
@@ -130,10 +145,10 @@ Puedes cambiar tu decisión sobre la medición en cualquier momento desde **Cook
 
 - **Cuenta, organizaciones y sitios:** mientras tu cuenta exista o hasta que pidas borrarlos.
 - **Registros de avance de los análisis:** alrededor de un día.
-- **Resultados de la auditoría gratuita:** alrededor de una hora.
+- **Resultados de la auditoría gratuita y de los llms.txt generados:** alrededor de una hora.
 - **Cupo de la auditoría gratuita:** alrededor de dos días.
 - **Mensajes de contacto:** en nuestro buzón, mientras hagan falta para atenderte o hasta que pidas borrarlos. El registro del límite diario, alrededor de dos días.
-- **Correo con el que pediste un reporte:** 30 días desde el último, o hasta que retires tu consentimiento si aceptaste recibir consejos.
+- **Correo con el que pediste un reporte o un llms.txt:** 30 días desde el último, o hasta que retires tu consentimiento si aceptaste recibir consejos.
 - **Datos de Google Analytics:** el plazo configurado en esa herramienta.
 
 Cuando borras un sitio desde tu cuenta, se eliminan también sus páginas y sugerencias. Para borrar tu cuenta o cualquier otro dato, escríbenos. Podemos conservar lo que la ley nos obligue a guardar.

@@ -1,15 +1,21 @@
 import connectMongoose from '@/lib/db/mongoose';
 import { FREE_SESSION_TTL_MS } from '@/lib/free/session';
-import FreeJob, { type FreeJobResult, type IFreeJob } from '@/lib/models/FreeJob';
+import FreeJob, { type FreeJobLlmsTxt, type FreeJobResult, type FreeJobTool, type IFreeJob } from '@/lib/models/FreeJob';
 
 /** Más que el maxDuration del rastreo (300 s): pasado este plazo, la función que lo ejecutaba ya no existe. */
 const STALE_MS = 6 * 60 * 1000;
 
-export async function createFreeJob(url: string, visitor: string, now: Date = new Date()): Promise<string> {
+export async function createFreeJob(
+  url: string,
+  visitor: string,
+  now: Date = new Date(),
+  tool: FreeJobTool = 'analyzer',
+): Promise<string> {
   await connectMongoose();
   const id = crypto.randomUUID();
   await FreeJob.create({
     _id: id,
+    tool,
     url,
     visitor,
     status: 'running',
@@ -39,6 +45,12 @@ export async function updateFreeJobProgress(id: string, processed: number, total
 export async function completeFreeJob(id: string, result: FreeJobResult): Promise<void> {
   await connectMongoose();
   await FreeJob.updateOne({ _id: id }, { $set: { status: 'completed', result } });
+}
+
+/** Termina un trabajo del generador con las páginas rastreadas y el llms.txt. */
+export async function completeLlmsTxtJob(id: string, result: FreeJobResult, llmsTxt: FreeJobLlmsTxt): Promise<void> {
+  await connectMongoose();
+  await FreeJob.updateOne({ _id: id }, { $set: { status: 'completed', result, llmsTxt } });
 }
 
 export async function failFreeJob(id: string, errorCode: NonNullable<IFreeJob['errorCode']>): Promise<void> {

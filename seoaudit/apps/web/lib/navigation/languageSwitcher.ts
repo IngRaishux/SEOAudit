@@ -8,13 +8,22 @@ export interface LanguageSwitcherTarget {
   paths: Record<Language, string>;
 }
 
-/** Destinos del selector ES/EN en la landing y en la página de agencias; en cualquier otra ruta → null. */
-export function languageSwitcherTarget(pathname: string): LanguageSwitcherTarget | null {
+/**
+ * Destinos del selector ES/EN: la landing, la página de agencias y las parejas de rutas traducidas
+ * que llegan del servidor (el índice de herramientas y cada herramienta con traducción, ver
+ * `toolLanguagePairs`). En cualquier otra ruta → null.
+ */
+export function languageSwitcherTarget(
+  pathname: string,
+  translatedPaths: readonly Record<Language, string>[] = []
+): LanguageSwitcherTarget | null {
   const landing = landingLanguageForPath(pathname);
   if (landing) return { current: landing, paths: { es: landingPath('es'), en: landingPath('en') } };
 
   const path = pathname.replace(/\/$/, '');
-  if (path === AGENCY_PATHS.es) return { current: 'es', paths: AGENCY_PATHS };
-  if (path === AGENCY_PATHS.en) return { current: 'en', paths: AGENCY_PATHS };
+  for (const paths of [AGENCY_PATHS, ...translatedPaths]) {
+    if (path === paths.es) return { current: 'es', paths };
+    if (path === paths.en) return { current: 'en', paths };
+  }
   return null;
 }

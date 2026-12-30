@@ -3,12 +3,12 @@ title: Privacy policy
 navTitle: Privacy
 description: 'What data SEObab collects, why we use it, who we share it with, and how to ask us to delete it.'
 publishedAt: 2026-12-17
-updatedAt: 2026-12-28
+updatedAt: 2026-12-29
 translation: politica-de-privacidad
 noindex: true
 ---
 
-Last updated: December 28, 2026.
+Last updated: December 29, 2026.
 
 ## Who is responsible for your data
 
@@ -31,6 +31,18 @@ SEObab, currently in **open beta**, processes the data collected on seobab.com. 
 
 Without that permission, we delete the contact automatically 30 days after your last report. With it, we keep the contact until you withdraw it. You can withdraw your consent or ask us to delete your email at any time by writing to [contactus@seobab.com](mailto:contactus@seobab.com).
 
+### If you generate an llms.txt
+
+- **The site address** and the title and description of up to 10 of its pages, to write the file. The result is stored linked to the identifier of your IP, like the free audit, and is deleted automatically in about one hour. It also counts toward the same daily allowance.
+- **Your email address, the site's domain, your language, and the date.** We ask for it to generate the file and prevent abuse. The file is shown on the page: we do not email it to you.
+- **Whether you agreed to receive SEO and GEO tips by email**, and when, with the same optional checkbox as the report.
+
+Without that permission, we delete the contact automatically 30 days after your last report or llms.txt. With it, we keep the contact until you withdraw it.
+
+### If you use the SERP simulator, the character counter, or the robots.txt generator
+
+They work only in your browser: what you type in them is not sent to SEObab or anyone else.
+
 ### If you write to us through the contact form
 
 - **Your name, your email address, and your message**, so we can reply. They are sent to our contact mailbox through our email provider and are not stored in the SEObab database.
@@ -51,16 +63,18 @@ Without that permission, we delete the contact automatically 30 days after your 
 Google Analytics collects the public pages you visit, how you arrived, general information about your device, your approximate location, and these actions:
 
 - starting a free analysis, and whether it finishes or fails (with the number of pages analyzed or the type of error);
-- reaching the daily limit for analyses or suggestions;
+- reaching the daily limit for analyses, suggestions, or llms.txt files;
 - generating an AI suggestion;
 - requesting the report by email (including whether you agreed to receive tips);
 - clicking an invitation to upgrade, such as viewing the plans or creating an account from your results;
 - clicking “Create a free account” on the page for agencies (including where on the page you clicked it);
 - using the savings calculator on that page;
 - sending the contact form;
+- using a free tool (only which one);
+- generating an llms.txt (including whether the AI wrote it and whether you agreed to receive tips);
 - starting sign-up and creating an account.
 
-We do not send it your name, your email, the site you analyze, your contact message, or the numbers you enter in the calculator, which never leave your browser. We also do not measure the internal pages of your account.
+We do not send it your name, your email, the site you analyze, what you type in the tools, your contact message, or the numbers you enter in the calculator, which never leave your browser. We also do not measure the internal pages of your account.
 
 ### Technical server data
 
@@ -89,7 +103,7 @@ We process your data because it is needed to provide the service you request, be
 
 ## Artificial intelligence
 
-To generate suggestions, we send information about the analyzed site to Google's Gemini API: page addresses, titles, descriptions, headings, and other public content, plus the business name and type you set in its profile. We do not include your SEObab name, email, or password.
+To generate suggestions, we send information about the analyzed site to Google's Gemini API: page addresses, titles, descriptions, headings, and other public content, plus the business name and type you set in its profile. To generate an llms.txt, we send it only the address, title, and description of the crawled pages. We do not include your SEObab name, email, or password.
 
 The pages you analyze may contain personal data published on them. Only analyze sites that you own or have permission to review.
 
@@ -118,6 +132,7 @@ Some providers may process data outside your country, for example in the United 
 | `language` | Remember your language | 1 year |
 | `selectedOrganization` | Remember your organization | 30 days |
 | `free_session` | Link the free analysis to you | 1 hour |
+| `free_llms_session` | Link the llms.txt you requested to you | 1 hour |
 | `signup_method` | Record that an account was created with Google | 5 minutes |
 | `analytics_consent` | Remember whether you accepted measurement | 6 months |
 | `_ga`, `_ga_*` | Google Analytics, **only if you accept** | Up to 2 years |
@@ -130,10 +145,10 @@ You can change your measurement choice at any time from **Cookies**, in the foot
 
 - **Account, organizations, and sites:** for as long as your account exists, or until you ask us to delete them.
 - **Analysis progress records:** about one day.
-- **Free audit results:** about one hour.
+- **Free audit results and generated llms.txt files:** about one hour.
 - **Free audit allowance:** about two days.
 - **Contact messages:** in our mailbox, for as long as we need them to help you or until you ask us to delete them. The daily limit record, about two days.
-- **Email address used to request a report:** 30 days from the last one, or until you withdraw your consent if you agreed to receive tips.
+- **Email address used to request a report or an llms.txt:** 30 days from the last one, or until you withdraw your consent if you agreed to receive tips.
 - **Google Analytics data:** the period configured in that tool.
 
 When you delete a site from your account, its pages and suggestions are deleted too. To delete your account or any other data, write to us. We may keep whatever the law requires us to keep.

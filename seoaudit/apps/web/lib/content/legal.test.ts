@@ -7,6 +7,7 @@ import { entry } from './fixtures';
 vi.mock('content-collections', () => ({
   allPageIndices: [entry('page', 'es', 'politica-de-privacidad'), entry('page', 'es', 'terminos')],
   allPostIndices: [],
+  allToolIndices: [],
 }));
 
 const { COMPANY_SLUGS, LEGAL_SLUGS, legalPath, privacyPath } = await import('./legal');

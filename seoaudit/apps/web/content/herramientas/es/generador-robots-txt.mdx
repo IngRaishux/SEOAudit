@@ -1,0 +1,88 @@
+---
+title: 'Generador de robots.txt con reglas para bots de IA'
+navTitle: Generador de robots.txt
+description: 'Crea tu robots.txt: permite o bloquea GPTBot, ClaudeBot y otros bots de IA, excluye rutas y añade tu sitemap.'
+publishedAt: 2026-12-29
+tool: robots-txt
+translation: robots-txt-generator
+---
+
+Con este generador armas el **robots.txt** de tu sitio en un par de minutos: eliges qué bots de IA pueden leer tus páginas, qué rutas quieres dejar fuera y dónde está tu sitemap. El archivo se actualiza mientras eliges y lo copias o descargas listo para subir. Todo pasa en tu navegador y no necesitas crear una cuenta.
+
+## Qué es
+
+El **robots.txt** es un archivo de texto que vive en la raíz de tu dominio, por ejemplo `https://www.example.com/robots.txt`. Los rastreadores lo leen antes de recorrer tu sitio para saber qué partes pueden visitar. Si lo subes a otra carpeta, no lo van a encontrar.
+
+La herramienta te muestra una lista de **bots de IA** con la empresa que los opera. Todos empiezan permitidos y puedes cambiar cada uno a **Permitir** o **Bloquear**:
+
+| Bot | Empresa |
+| --- | --- |
+| GPTBot | OpenAI |
+| OAI-SearchBot | OpenAI |
+| ChatGPT-User | OpenAI |
+| ClaudeBot | Anthropic |
+| Claude-SearchBot | Anthropic |
+| PerplexityBot | Perplexity |
+| Google-Extended | Google |
+| Applebot-Extended | Apple |
+| CCBot | Common Crawl |
+| Bytespider | ByteDance |
+| meta-externalagent | Meta |
+
+Además puedes agregar **rutas excluidas** para todos los rastreadores y la **URL de tu sitemap**. Las rutas tienen que empezar con `/` y no llevar espacios; el sitemap tiene que ser una URL completa con `http://` o `https://`. Si un valor no es válido, verás un error y ese valor no entra en el archivo.
+
+El archivo se arma siempre en el mismo orden: primero un grupo `User-agent: *` con un `Disallow:` por cada ruta excluida (o `Allow: /` si no excluiste ninguna), después un grupo por cada bot bloqueado con `Disallow: /` y, al final, la línea `Sitemap:`. Por ejemplo, si bloqueas GPTBot y CCBot, excluyes `/admin` y agregas tu sitemap, obtienes esto:
+
+```
+User-agent: *
+Disallow: /admin
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://www.example.com/sitemap.xml
+```
+
+## Por qué importa
+
+No todos los bots de IA hacen lo mismo, y conviene saberlo antes de bloquear:
+
+- **Bots que recopilan datos para entrenar modelos**, como **GPTBot**, **ClaudeBot** o **CCBot**. Bloquearlos le pide a esas empresas que no usen tus páginas para entrenar.
+- **Bots que leen páginas para responder o citar en búsquedas con IA**, como **OAI-SearchBot**, **Claude-SearchBot** o **PerplexityBot**. Si los bloqueas, tu sitio puede dejar de aparecer en esas respuestas.
+- **Bots que visitan una página cuando un usuario lo pide**, como **ChatGPT-User**, por ejemplo cuando alguien pega tu URL en una conversación.
+- **Controles de uso para IA**: **Google-Extended** decide si Google puede usar tu contenido para entrenar Gemini, y **no afecta** cómo se indexa tu sitio en la Búsqueda de Google. **Applebot-Extended** funciona igual para el entrenamiento de IA de Apple.
+
+Por eso no hay una respuesta única. Puedes bloquear el entrenamiento y seguir permitiendo los bots que citan, o permitirlo todo si te interesa que los buscadores con IA conozcan tu negocio. Si buscas que te citen, complementa tu robots.txt con un archivo `llms.txt`, que puedes crear con el [generador de llms.txt](/herramientas/generador-llms-txt).
+
+Ten en cuenta dos cosas. La primera: robots.txt es una **convención voluntaria**, no un control de acceso. Los bots serios lo respetan, pero no impide que alguien lea tus páginas. Si tienes contenido privado, protégelo con contraseña o inicio de sesión. La segunda: un error en el grupo `User-agent: *` puede bloquear tu sitio completo para Google y los demás buscadores, así que revisa bien qué rutas excluyes.
+
+## Cómo usarla
+
+1. **Elige qué hacer con cada bot.** Deja en **Permitir** los que quieres que lean tu sitio y cambia a **Bloquear** los demás.
+2. **Agrega las rutas que no quieres rastreadas**, como `/admin` o `/carrito`. Escribe solo la ruta, empezando con `/`, no la URL completa.
+3. **Escribe la URL de tu sitemap**, por ejemplo `https://www.example.com/sitemap.xml`.
+4. **Revisa el archivo** en la vista previa y corrige los valores que marquen error.
+5. **Cópialo o descárgalo** como `robots.txt` y súbelo a la raíz de tu dominio. Si usas WordPress, algunos plugins de SEO te dejan editarlo desde el panel.
+
+Declarar el sitemap en tu robots.txt también ayuda a otras herramientas. La [auditoría SEO gratis](/auditoria-seo-gratis) busca el sitemap de tu sitio (también lo lee desde tu robots.txt) y revisa las páginas que aparecen en él: title, description, H1, canonical y estado de cada una.
+
+## Preguntas frecuentes
+
+### ¿Bloquear bots de IA afecta mi posición en Google?
+
+Bloquear **Google-Extended** no cambia cómo Google indexa tu sitio en la Búsqueda. Lo que sí afecta a Google es bloquear rutas en el grupo `User-agent: *`, porque esas reglas también aplican a su rastreador. Para cuidar cómo se ve cada página en los resultados, usa el [simulador de SERP](/herramientas/simulador-serp) y el [contador de caracteres SEO](/herramientas/contador-caracteres-seo).
+
+### ¿Dónde tengo que subir el archivo?
+
+En la raíz de tu dominio, para que quede en `tudominio.com/robots.txt`. Cada subdominio necesita su propio archivo.
+
+### ¿El robots.txt protege mis páginas privadas?
+
+No. Es una petición que los bots pueden respetar o no, y además el archivo es público: cualquiera puede leer qué rutas excluiste. Para contenido privado usa contraseña o inicio de sesión.
+
+### ¿Se guarda lo que escribo?
+
+No. El archivo se genera en tu navegador y no se envía a ningún servidor. Si recargas la página, empiezas de nuevo.

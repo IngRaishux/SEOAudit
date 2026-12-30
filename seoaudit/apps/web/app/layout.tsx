@@ -13,12 +13,16 @@ import { fallbackOpenGraph } from "@/lib/landingMetadata";
 import { publishedContent } from "@/lib/content";
 import { freeToolsEnabled, turnstileSiteKey } from "@/lib/free/config";
 import { publicNavItems } from "@/lib/navigation/publicNav";
+import { toolLanguagePairs } from "@/lib/navigation/toolLanguagePairs";
 import type { Language } from "@/lib/i18n/ui";
 
 /** Enlaces del menú público por idioma: el Header es cliente y no puede leer el contenido publicado. */
 function navItemsByLanguage(): Record<Language, ReturnType<typeof publicNavItems>> {
   const forLanguage = (lang: Language) =>
-    publicNavItems(lang, { hasPosts: publishedContent({ kind: "post", lang }).length > 0 });
+    publicNavItems(lang, {
+      hasPosts: publishedContent({ kind: "post", lang }).length > 0,
+      hasTools: publishedContent({ kind: "tool", lang }).length > 0,
+    });
   return { es: forLanguage("es"), en: forLanguage("en") };
 }
 
@@ -49,7 +53,11 @@ export default async function RootLayout({
       <body>
         <LanguageProvider initialLanguage={lang}>
           <SessionProvider>
-            <Header navItems={navItemsByLanguage()} analyzerEnabled={analyzerEnabled} />
+            <Header
+              navItems={navItemsByLanguage()}
+              translatedPaths={toolLanguagePairs(publishedContent({ kind: "tool" }))}
+              analyzerEnabled={analyzerEnabled}
+            />
             <CrawlProvider>{children}</CrawlProvider>
           </SessionProvider>
           <AppToaster />

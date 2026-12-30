@@ -24,6 +24,21 @@ describe('leadUpdate', () => {
   });
 });
 
+describe('leadUpdate según el origen', () => {
+  it('el reporte sigue escribiendo free_report y lastReportAt', () => {
+    const [{ $set }] = leadUpdate({ lang: 'es', marketingConsent: false, source: 'free_report' }, now);
+    expect($set).toMatchObject({ source: 'free_report', lastReportAt: now });
+    expect($set).not.toHaveProperty('lastLlmsTxtAt');
+  });
+
+  it('el generador de llms.txt escribe su origen y lastLlmsTxtAt, con la misma caducidad', () => {
+    const [{ $set }] = leadUpdate({ lang: 'en', marketingConsent: false, source: 'free_llms_txt' }, now);
+    expect($set).toMatchObject({ source: 'free_llms_txt', lastLlmsTxtAt: now, lang: 'en' });
+    expect($set).not.toHaveProperty('lastReportAt');
+    expect($set.expiresAt).toEqual(leadUpdate({ lang: 'en', marketingConsent: false }, now)[0].$set.expiresAt);
+  });
+});
+
 describe('leadKey', () => {
   it('normaliza el correo y el dominio', () => {
     expect(leadKey({ email: ' Ana@Ejemplo.com ', domain: 'Ejemplo.com' })).toEqual({ email: 'ana@ejemplo.com', domain: 'ejemplo.com' });

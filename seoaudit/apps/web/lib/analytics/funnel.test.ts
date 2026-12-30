@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLimitTracker, reportableAnalysisError } from './funnel';
+import { createFirstUseTracker, createLimitTracker, reportableAnalysisError } from './funnel';
 
 describe('reportableAnalysisError', () => {
   it.each(['INVALID_URL', 'DISABLED', 'QUOTA_EXCEEDED', 'LOCKED'] as const)('no reporta %s', (code) =>
@@ -26,5 +26,25 @@ describe('createLimitTracker', () => {
     const second = createLimitTracker();
     expect(first('crawl')).toBe(true);
     expect(second('crawl')).toBe(true);
+  });
+});
+
+describe('límite del generador de llms.txt', () => {
+  it('se cuenta aparte de los del analizador', () => {
+    const reach = createLimitTracker();
+    expect(reach('crawl')).toBe(true);
+    expect(reach('llms_txt')).toBe(true);
+    expect(reach('llms_txt')).toBe(false);
+  });
+});
+
+describe('createFirstUseTracker', () => {
+  it('avisa una sola vez por herramienta del navegador, por muchos cambios que haya', () => {
+    const use = createFirstUseTracker();
+    expect(use('serp_simulator')).toBe(true);
+    expect(use('serp_simulator')).toBe(false);
+    expect(use('serp_simulator')).toBe(false);
+    expect(use('robots_txt')).toBe(true);
+    expect(use('character_counter')).toBe(true);
   });
 });

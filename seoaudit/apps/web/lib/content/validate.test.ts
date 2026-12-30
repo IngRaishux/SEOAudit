@@ -16,6 +16,10 @@ describe('validateContentSet', () => {
     expect(() => validateContentSet([entry('page', 'es', slug)])).toThrow(/reservado|robots\.txt bloquea/);
   });
 
+  it.each([['es', 'herramientas'], ['en', 'tools']] as const)('rechaza en %s la página con el slug del índice de herramientas', (lang, slug) => {
+    expect(() => validateContentSet([entry('page', lang, slug)])).toThrow(`el slug "${slug}" está reservado`);
+  });
+
   it.each([['es', 'agencias'], ['en', 'agencies']] as const)('rechaza en %s la página con el slug de la página para agencias', (lang, slug) => {
     expect(() => validateContentSet([entry('page', lang, slug)])).toThrow(`el slug "${slug}" está reservado`);
   });

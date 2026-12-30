@@ -1,0 +1,88 @@
+---
+title: 'robots.txt generator with rules for AI bots'
+navTitle: robots.txt generator
+description: 'Build your robots.txt: allow or block GPTBot, ClaudeBot and other AI bots, exclude paths and add your sitemap.'
+publishedAt: 2026-12-29
+tool: robots-txt
+translation: generador-robots-txt
+---
+
+This generator builds your site's **robots.txt** in a couple of minutes: you choose which AI bots can read your pages, which paths to keep out, and where your sitemap lives. The file updates as you go, and you can copy or download it ready to upload. Everything runs in your browser, and you don't need an account.
+
+## What it is
+
+**robots.txt** is a plain text file that lives at the root of your domain, for example `https://www.yourbusiness.com/robots.txt`. Crawlers read it before going through your site to learn which parts they may visit. If you put it in a subfolder, they won't find it.
+
+The tool shows a list of **AI crawlers** along with the company behind each one. They all start allowed, and you can switch each to **Allow** or **Block**:
+
+| Bot | Company |
+| --- | --- |
+| GPTBot | OpenAI |
+| OAI-SearchBot | OpenAI |
+| ChatGPT-User | OpenAI |
+| ClaudeBot | Anthropic |
+| Claude-SearchBot | Anthropic |
+| PerplexityBot | Perplexity |
+| Google-Extended | Google |
+| Applebot-Extended | Apple |
+| CCBot | Common Crawl |
+| Bytespider | ByteDance |
+| meta-externalagent | Meta |
+
+You can also add **excluded paths** for all crawlers and your **sitemap URL**. Paths must start with `/` and contain no spaces; the sitemap must be a full URL starting with `http://` or `https://`. If a value is invalid, you'll see an error and that value is left out of the file.
+
+The file is always built in the same order: first a `User-agent: *` group with one `Disallow:` per excluded path (or `Allow: /` if you didn't exclude any), then one group per blocked bot with `Disallow: /`, and finally the `Sitemap:` line. For example, if you block GPTBot and CCBot, exclude `/admin`, and add your sitemap, you get this:
+
+```
+User-agent: *
+Disallow: /admin
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://www.yourbusiness.com/sitemap.xml
+```
+
+## Why it matters
+
+Not all AI bots do the same thing, and it helps to know the difference before you block anything:
+
+- **Bots that collect data to train models**, such as **GPTBot**, **ClaudeBot**, or **CCBot**. Blocking them asks those companies not to use your pages for training.
+- **Bots that fetch pages to answer or cite in AI search**, such as **OAI-SearchBot**, **Claude-SearchBot**, or **PerplexityBot**. If you block them, your site may stop showing up in those answers.
+- **Bots that visit a page when a user asks**, such as **ChatGPT-User**, for example when someone pastes your URL into a conversation.
+- **AI usage controls**: **Google-Extended** decides whether Google can use your content to train Gemini, and it **does not affect** how your site is indexed in Google Search. **Applebot-Extended** works the same way for Apple's AI training.
+
+So there's no single right answer. You can block training while still allowing the bots that cite you, or allow everything if you want AI search engines to know about your business. If being cited is the goal, pair your robots.txt with an `llms.txt` file, which you can create with the [llms.txt generator](/en/tools/llms-txt-generator).
+
+Keep two things in mind. First, robots.txt is a **voluntary convention**, not access control. Well-behaved bots respect it, but it doesn't stop anyone from reading your pages. If you have private content, protect it with a password or a login. Second, a mistake in the `User-agent: *` group can block your whole site for Google and every other search engine, so double-check the paths you exclude.
+
+## How to use it
+
+1. **Choose what to do with each bot.** Leave the ones you want reading your site on **Allow** and switch the rest to **Block**.
+2. **Add the paths you don't want crawled**, such as `/admin` or `/cart`. Type only the path, starting with `/`, not the full URL.
+3. **Enter your sitemap URL**, for example `https://www.yourbusiness.com/sitemap.xml`.
+4. **Review the file** in the preview and fix any values flagged with an error.
+5. **Copy or download it** as `robots.txt` and upload it to the root of your domain. If you use WordPress, some SEO plugins let you edit it from the dashboard.
+
+Declaring your sitemap in robots.txt helps other tools too. The [free SEO audit](/en/free-seo-audit) finds your site's sitemap (it also reads it from your robots.txt) and checks the pages listed there: title, description, H1, canonical, and status for each one.
+
+## Frequently asked questions
+
+### Does blocking AI bots affect my Google rankings?
+
+Blocking **Google-Extended** doesn't change how Google indexes your site in Search. What does affect Google is blocking paths in the `User-agent: *` group, because those rules apply to its crawler too. To control how each page looks in the results, use the [SERP simulator](/en/tools/serp-simulator) and the [SEO character counter](/en/tools/seo-character-counter).
+
+### Where do I upload the file?
+
+At the root of your domain, so it ends up at `yourdomain.com/robots.txt`. Each subdomain needs its own file.
+
+### Does robots.txt protect my private pages?
+
+No. It's a request that bots may or may not follow, and the file itself is public: anyone can read which paths you excluded. For private content, use a password or a login.
+
+### Is what I type saved anywhere?
+
+No. The file is generated in your browser and isn't sent to any server. If you reload the page, you start over.

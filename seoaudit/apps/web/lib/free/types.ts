@@ -26,6 +26,29 @@ export type FreeReportErrorCode =
   | 'MAIL_FAILED'
   | 'SERVER_ERROR';
 
+/** Errores de `/api/free/llms-txt`. */
+export type FreeLlmsTxtErrorCode =
+  | 'DISABLED'
+  | 'INVALID_EMAIL'
+  | 'INVALID_URL'
+  | 'TURNSTILE_FAILED'
+  | 'LLMS_TXT_LIMIT'
+  | 'QUOTA_EXCEEDED'
+  | 'NO_SITEMAP'
+  | 'CRAWL_FAILED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'SERVER_ERROR';
+
+/** Estado de un llms.txt pedido: progreso del rastreo y, al terminar, el archivo completo. */
+export interface FreeLlmsTxtStatus {
+  status: 'running' | 'completed' | 'failed';
+  processed: number;
+  total: number;
+  error: 'NO_SITEMAP' | 'CRAWL_FAILED' | null;
+  result: { content: string; mode: 'ai' | 'fallback' } | null;
+}
+
 export interface FreeQuota {
   crawl: { used: number; limit: number };
   suggestions: { used: number; limit: number };

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { RiArrowRightLine, RiCheckLine, RiFileCopyLine, RiLock2Line, RiLockLine, RiMagicLine, RiMailSendLine, RiRefreshLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
 import { SERPPreview } from '@/components/SERPPreview';
-import { createLimitTracker, reportableAnalysisError } from '@/lib/analytics/funnel';
-import { trackEvent, type FreeTool } from '@/lib/analytics/gtag';
+import { trackLimitReached } from '@/lib/analytics/freeTools';
+import { reportableAnalysisError } from '@/lib/analytics/funnel';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { parseSiteInput } from '@/lib/free/input';
 import {
   ANALYZE_EVENT,
@@ -38,16 +39,8 @@ type SuggestionState = { status: 'loading' } | { status: 'done'; data: FreeSugge
 
 const POLL_MS = 1000;
 
-/**
- * Límites ya enviados a la analítica: uno por herramienta en cada carga de la página. A nivel de módulo
- * para que volver a la landing sin recargar no lo reinicie. En el servidor nunca se llama (solo desde
- * manejadores y efectos), así que no se comparte entre visitantes.
- */
-const firstLimitReach = createLimitTracker();
-
-function reachLimit(tool: FreeTool) {
-  if (firstLimitReach(tool)) trackEvent('free_limit_reached', { tool });
-}
+// Un aviso de límite por herramienta y carga, compartido con el generador de llms.txt
+const reachLimit = trackLimitReached;
 
 function displayPath(url: string) {
   try {

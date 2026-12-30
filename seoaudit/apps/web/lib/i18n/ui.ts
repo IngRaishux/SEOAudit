@@ -964,6 +964,85 @@ export const translations = {
     },
 
     // Landing
+    // Herramientas gratuitas (/herramientas y /en/tools): solo títulos, etiquetas, botones y avisos
+    tools: {
+      index: {
+        title: 'Herramientas SEO gratis',
+        /** Solo para los metadatos: la página no muestra descripción. */
+        metaDescription:
+          'Herramientas SEO gratis: simulador SERP, contador de caracteres, generador de robots.txt y generador de llms.txt con IA.',
+        open: 'Abrir',
+      },
+      breadcrumb: 'Herramientas',
+      related: 'Más herramientas',
+      cta: {
+        title: 'Audita tu sitio completo gratis',
+        guest: 'Analizar mi sitio',
+        user: 'Ir a mi panel',
+      },
+      copy: 'Copiar',
+      copied: 'Copiado',
+      download: 'Descargar',
+      approx: '≈ {{px}} px',
+      chars: '{{count}} caracteres',
+      desktop: 'Escritorio',
+      mobile: 'Móvil',
+      serp: {
+        title: 'Título',
+        description: 'Descripción',
+        url: 'URL',
+        urlPlaceholder: 'https://www.tusitio.com/pagina',
+      },
+      counter: {
+        title: 'Title',
+        description: 'Meta description',
+        status: {
+          empty: 'Vacío',
+          short: 'Corto',
+          ok: 'Bien',
+          long: 'Demasiado largo',
+        },
+      },
+      robots: {
+        bots: 'Bots de IA',
+        bot: 'Bot',
+        company: 'Empresa',
+        allow: 'Permitir',
+        block: 'Bloquear',
+        disallow: 'Rutas excluidas',
+        disallowPlaceholder: '/admin',
+        add: 'Añadir',
+        remove: 'Quitar {{path}}',
+        sitemap: 'URL del sitemap',
+        sitemapPlaceholder: 'https://www.tusitio.com/sitemap.xml',
+        result: 'robots.txt',
+        errors: {
+          path: 'La ruta debe empezar por / y no tener espacios',
+          duplicate: 'Esa ruta ya está en la lista',
+          sitemap: 'Usa una URL completa que empiece por http:// o https://',
+        },
+      },
+      llms: {
+        url: 'URL de tu sitio',
+        urlPlaceholder: 'https://www.tusitio.com',
+        email: 'Tu correo',
+        emailPlaceholder: 'tu@correo.com',
+        submit: 'Generar llms.txt',
+        submitting: 'Verificando…',
+        crawlingStart: 'Buscando el sitemap…',
+        crawling: 'Rastreando {{processed}} de {{total}} páginas…',
+        writing: 'Redactando el llms.txt…',
+        result: 'llms.txt',
+        fallback: 'Generado sin IA: la IA no respondió. No se descontó de tu límite diario.',
+        again: 'Generar otro',
+        unavailable: 'El generador no está disponible en este momento.',
+        errors: {
+          email: 'Introduce un correo válido, como ana@ejemplo.com',
+          LLMS_TXT_LIMIT: 'Llegaste al límite de llms.txt de hoy. Se renueva el {{date}}.',
+          EXPIRED: 'Este resultado caducó. Genera uno nuevo.',
+        },
+      },
+    },
     content: {
       home: 'Inicio',
       breadcrumb: 'Ruta de navegación',
@@ -2327,6 +2406,85 @@ export const translations = {
     },
 
     // Landing
+    // Free tools (/herramientas and /en/tools): titles, labels, buttons and notices only
+    tools: {
+      index: {
+        title: 'Free SEO tools',
+        /** Metadata only: the page shows no description. */
+        metaDescription:
+          'Free SEO tools: SERP simulator, character counter, robots.txt generator and AI llms.txt generator.',
+        open: 'Open',
+      },
+      breadcrumb: 'Tools',
+      related: 'More tools',
+      cta: {
+        title: 'Audit your whole site for free',
+        guest: 'Analyze my site',
+        user: 'Go to my dashboard',
+      },
+      copy: 'Copy',
+      copied: 'Copied',
+      download: 'Download',
+      approx: '≈ {{px}} px',
+      chars: '{{count}} characters',
+      desktop: 'Desktop',
+      mobile: 'Mobile',
+      serp: {
+        title: 'Title',
+        description: 'Description',
+        url: 'URL',
+        urlPlaceholder: 'https://www.yoursite.com/page',
+      },
+      counter: {
+        title: 'Title',
+        description: 'Meta description',
+        status: {
+          empty: 'Empty',
+          short: 'Short',
+          ok: 'Good',
+          long: 'Too long',
+        },
+      },
+      robots: {
+        bots: 'AI bots',
+        bot: 'Bot',
+        company: 'Company',
+        allow: 'Allow',
+        block: 'Block',
+        disallow: 'Excluded paths',
+        disallowPlaceholder: '/admin',
+        add: 'Add',
+        remove: 'Remove {{path}}',
+        sitemap: 'Sitemap URL',
+        sitemapPlaceholder: 'https://www.yoursite.com/sitemap.xml',
+        result: 'robots.txt',
+        errors: {
+          path: 'The path must start with / and have no spaces',
+          duplicate: 'That path is already on the list',
+          sitemap: 'Use a full URL that starts with http:// or https://',
+        },
+      },
+      llms: {
+        url: 'Your site URL',
+        urlPlaceholder: 'https://www.yoursite.com',
+        email: 'Your email',
+        emailPlaceholder: 'you@email.com',
+        submit: 'Generate llms.txt',
+        submitting: 'Verifying…',
+        crawlingStart: 'Looking for the sitemap…',
+        crawling: 'Crawling {{processed}} of {{total}} pages…',
+        writing: 'Writing the llms.txt…',
+        result: 'llms.txt',
+        fallback: 'Generated without AI: the AI did not respond. It did not count against your daily limit.',
+        again: 'Generate another',
+        unavailable: 'The generator is not available right now.',
+        errors: {
+          email: 'Enter a valid email, like ana@example.com',
+          LLMS_TXT_LIMIT: 'You reached today\'s llms.txt limit. It resets on {{date}}.',
+          EXPIRED: 'This result expired. Generate a new one.',
+        },
+      },
+    },
     content: {
       home: 'Home',
       breadcrumb: 'Breadcrumb',
