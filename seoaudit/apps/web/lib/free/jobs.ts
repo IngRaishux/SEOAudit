@@ -72,6 +72,8 @@ export async function crawlFreeJob({ jobId, url, visitor, day, reserved }: FreeC
       },
     });
     const pages = crawl.pages.filter((page) => !page.url.endsWith('.xml'));
+    // El rastreador no lanza si una página falla: la devuelve vacía y sin código HTTP
+    if (pages.length > 0 && pages.every((page) => !page.statusCode)) throw new Error('No page could be crawled');
     // Lo que no es una página tampoco cuenta en el total del sitemap: si no, un sitio completo parecería parcial
     const skipped = crawl.pages.length - pages.length;
     result = { site: crawl.site, sitemapTotal: crawl.sitemapTotal - skipped, pages: pages.map(toJobPage) };

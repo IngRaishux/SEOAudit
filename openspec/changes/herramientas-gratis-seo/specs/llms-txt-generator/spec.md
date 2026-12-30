@@ -37,6 +37,10 @@ Generar un llms.txt SHALL requerir superar la verificación anti-bots. Cada visi
 - **WHEN** el rastreo del sitio falla
 - **THEN** el visitante ve el error y su cupo del generador no cambia
 
+#### Scenario: Ninguna página rastreada
+- **WHEN** el sitio tiene sitemap, pero no se puede rastrear ninguna de sus páginas
+- **THEN** el visitante ve el error y no cambian ni su cupo del generador ni su cupo de rastreo
+
 #### Scenario: Generación interrumpida
 - **WHEN** el servidor corta la generación antes de terminar y el visitante sigue consultando el progreso
 - **THEN** ve el error y recupera su uso del generador una sola vez, aunque lo consulte varias veces o a la vez

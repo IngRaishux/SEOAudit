@@ -42,6 +42,7 @@ vi.mock('@/lib/repositories/freeUsageRepository', () => ({
 import { crawlSite } from '@seo-optimizer/crawler';
 import type { FreeJobTool } from '@/lib/models/FreeJob';
 import { createFreeJob, getFreeJob } from '@/lib/repositories/freeJobRepository';
+import { settleCrawl } from '@/lib/repositories/freeUsageRepository';
 import { runLlmsTxtJob } from './llmsTxtJob';
 
 const URL_HOME = 'https://ejemplo.com/';
@@ -103,6 +104,27 @@ describe('runLlmsTxtJob: uso del generador', () => {
     expect(store.jobs.get(id)).toMatchObject({ status: 'failed', errorCode: 'CRAWL_FAILED' });
     expect(aiModel).not.toHaveBeenCalled();
     expect(usage()).toEqual(RELEASED);
+  });
+
+  it('si todas las páginas fallan (Crawl4AI caído), falla y devuelve el uso y las páginas', async () => {
+    const failed = { ...page, statusCode: 0, title: null, description: null };
+    vi.mocked(crawlSite).mockResolvedValue(crawled([failed, { ...failed, url: `${URL_HOME}menu` }]));
+    const id = await create();
+    await run(id);
+    expect(store.jobs.get(id)).toMatchObject({ status: 'failed', errorCode: 'CRAWL_FAILED' });
+    expect(aiModel).not.toHaveBeenCalled();
+    expect(usage()).toEqual(RELEASED);
+    expect(settleCrawl).toHaveBeenCalledWith(VISITOR, DAY, 10);
+  });
+
+  it('si solo fallan algunas, sigue y las conserva: su URL es del sitemap', async () => {
+    const failed = { ...page, url: `${URL_HOME}menu`, statusCode: 0, title: null, description: null };
+    vi.mocked(crawlSite).mockResolvedValue(crawled([page, failed]));
+    const id = await create();
+    await run(id);
+    expect(store.jobs.get(id)).toMatchObject({ status: 'completed', result: { pages: [{ url: URL_HOME }, { url: failed.url }] } });
+    expect(usage()).toEqual(USED);
+    expect(settleCrawl).toHaveBeenCalledWith(VISITOR, DAY, 8);
   });
 
   it('si la IA no responde, entrega el respaldo y lo devuelve', async () => {
