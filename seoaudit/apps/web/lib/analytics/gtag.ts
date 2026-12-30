@@ -15,7 +15,9 @@ declare global {
  */
 export type ReportableAnalysisError = Exclude<FreeErrorCode, 'INVALID_URL' | 'DISABLED' | 'QUOTA_EXCEEDED' | 'LOCKED'>;
 
-export type FreeTool = 'crawl' | 'suggestions';
+export type FreeTool = 'crawl' | 'suggestions' | 'llms_txt';
+/** Herramientas que corren solo en el navegador. */
+export type BrowserTool = 'serp_simulator' | 'character_counter' | 'robots_txt';
 export type UpsellPlacement = 'limit' | 'geo' | 'suggestion';
 export type UpsellAction = 'plans' | 'register';
 export type AgencyCtaPlacement = 'hero' | 'plan' | 'final';
@@ -33,6 +35,10 @@ interface AnalyticsEvents {
   /** Una vez por herramienta en cada carga de la página. */
   free_limit_reached: { tool: FreeTool };
   free_suggestion_generated: Record<string, never>;
+  /** Primer uso de una herramienta del navegador en cada carga de la página. Nunca lo escrito. */
+  free_tool_used: { tool: BrowserTool };
+  /** llms.txt entregado: con IA o con el respaldo. Nunca la URL, el dominio ni el correo. */
+  llms_txt_generated: { mode: 'ai' | 'fallback'; marketing_consent: boolean };
   /** Reporte enviado por correo; nunca el correo ni el dominio. */
   free_report_requested: { marketing_consent: boolean };
   /** Acción pulsada en una invitación a mejorar del analizador. */

@@ -4,7 +4,7 @@ import { entry } from '@/lib/content/fixtures';
 // El módulo generado no existe en los tests: la página de contacto solo está publicada en inglés
 vi.mock('content-collections', async () => {
   const { entry } = await import('@/lib/content/fixtures');
-  return { allPageIndices: [entry('page', 'en', 'contact')], allPostIndices: [] };
+  return { allPageIndices: [entry('page', 'en', 'contact')], allPostIndices: [], allToolIndices: [] };
 });
 
 const {
@@ -179,6 +179,66 @@ describe('llms.txt', () => {
     expect(txt).toContain('## Páginas principales / Main pages');
     expect(txt).toContain('## Opcional / Optional');
     expect(txt.match(/^## /gm)).toHaveLength(2);
+  });
+});
+
+describe('herramientas en sitemap y llms.txt', () => {
+  const TOOLS = [
+    entry('tool', 'es', 'simulador-serp', { tool: 'serp-simulator', translation: 'serp-simulator', updatedAt: '2026-12-20' }),
+    entry('tool', 'en', 'serp-simulator', { tool: 'serp-simulator', translation: 'simulador-serp' }),
+    entry('tool', 'es', 'generador-llms-txt', { tool: 'llms-txt', draft: true }),
+  ];
+  const PUBLISHED_TOOLS = publishedContent(TOOLS, { env: 'production' });
+
+  it('incluye los dos índices y las herramientas publicadas con sus alternativas, sin borradores', () => {
+    const entries = sitemapEntries(PUBLISHED_TOOLS);
+    const urls = entries.map((e) => e.url);
+    expect(urls).toEqual(expect.arrayContaining([`${BASE}/herramientas`, `${BASE}/en/tools`, `${BASE}/herramientas/simulador-serp`, `${BASE}/en/tools/serp-simulator`]));
+    expect(urls.some((u) => u.includes('generador-llms-txt'))).toBe(false);
+    const tool = entries.find((e) => e.url === `${BASE}/herramientas/simulador-serp`);
+    expect(tool?.priority).toBe(0.8);
+    expect(tool?.alternates?.languages).toEqual({
+      es: `${BASE}/herramientas/simulador-serp`,
+      en: `${BASE}/en/tools/serp-simulator`,
+      'x-default': `${BASE}/herramientas/simulador-serp`,
+    });
+    const index = entries.find((e) => e.url === `${BASE}/herramientas`);
+    expect(index?.lastModified).toBe('2026-12-20');
+    expect(index?.alternates?.languages).toMatchObject({ en: `${BASE}/en/tools` });
+  });
+
+  it('sin herramientas publicadas en un idioma, su índice no aparece', () => {
+    const urls = sitemapEntries(PUBLISHED_TOOLS.filter((e) => e.lang === 'es')).map((e) => e.url);
+    expect(urls).toContain(`${BASE}/herramientas`);
+    expect(urls).not.toContain(`${BASE}/en/tools`);
+  });
+
+  it('llms.txt tiene una sección de herramientas con las publicadas y sin borradores', () => {
+    const txt = buildLlmsTxt(PUBLISHED_TOOLS);
+    expect(txt).toContain('## Herramientas / Tools');
+    expect(txt).toContain(`](${BASE}/herramientas):`);
+    expect(txt).toContain(`(${BASE}/herramientas/simulador-serp): Descripción simulador-serp`);
+    expect(txt).toContain(`(${BASE}/en/tools/serp-simulator)`);
+    expect(txt).not.toContain('generador-llms-txt');
+    expect(txt).not.toContain('## Contenido');
+  });
+
+  it('sin herramientas no hay sección de herramientas', () => {
+    expect(buildLlmsTxt([])).not.toContain('Herramientas');
+  });
+});
+
+describe('JSON-LD de una herramienta', () => {
+  it('declara WebApplication gratuita sin offers y BreadcrumbList Inicio > Herramientas > herramienta', async () => {
+    const { toolJsonLd } = await import('./publicSeo');
+    const graph = toolJsonLd(entry('tool', 'en', 'serp-simulator', { tool: 'serp-simulator', navTitle: 'SERP simulator' }))['@graph'] as Record<string, unknown>[];
+    const app = graph.find((n) => n['@type'] === 'WebApplication');
+    expect(app).toMatchObject({ applicationCategory: 'SEOTool', isAccessibleForFree: true, name: 'SERP simulator' });
+    expect(app).not.toHaveProperty('offers');
+    const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement as { name: string; item: string }[];
+    expect(crumbs.map((c) => c.name)).toEqual(['Home', 'Tools', 'SERP simulator']);
+    expect(crumbs[1].item).toBe(`${BASE}/en/tools`);
+    expect(graph.some((n) => n['@type'] === 'FAQPage')).toBe(false);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   blogIndexPath,
   canonicalFor,
   contentPath,
+  toolsIndexPath,
   translationOf,
   type ContentEntry,
 } from '@/lib/content/entries';
@@ -81,8 +82,8 @@ function lastModifiedOf(entry: Pick<ContentEntry, 'publishedAt' | 'updatedAt'>):
 
 /**
  * Todas las URLs públicas indexables: las dos landings, la página para agencias en los dos
- * idiomas, el índice del blog de cada idioma que
- * tenga artículos y el contenido publicado. `content` debe venir ya filtrado por
+ * idiomas, el índice del blog y el de herramientas de cada idioma que tenga contenido de ese tipo,
+ * y el contenido publicado. `content` debe venir ya filtrado por
  * `publishedContent()`, así un borrador nunca aparece ni como traducción.
  */
 export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
@@ -112,6 +113,19 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
     });
   }
 
+  const toolLanguages = LANDING_LANGUAGES.filter((lang) => content.some((e) => e.kind === 'tool' && e.lang === lang));
+  for (const lang of toolLanguages) {
+    const tools = content.filter((e) => e.kind === 'tool' && e.lang === lang);
+    routes.push({
+      path: toolsIndexPath(lang),
+      lang,
+      lastModified: tools.map(lastModifiedOf).sort().at(-1),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      ...(toolLanguages.length === 2 && { alternates: { es: toolsIndexPath('es'), en: toolsIndexPath('en') } }),
+    });
+  }
+
   for (const entry of content.filter((e) => !e.noindex)) {
     // `content` ya está filtrado: sin entorno, translationOf no vuelve a descartar borradores
     const translation = translationOf(content, entry, undefined);
@@ -119,8 +133,8 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
       path: contentPath(entry),
       lang: entry.lang,
       lastModified: lastModifiedOf(entry),
-      changeFrequency: entry.kind === 'page' ? 'weekly' : 'monthly',
-      priority: entry.kind === 'page' ? 0.9 : 0.6,
+      changeFrequency: entry.kind === 'post' ? 'monthly' : 'weekly',
+      priority: { page: 0.9, tool: 0.8, post: 0.6 }[entry.kind],
       ...(translation && {
         alternates: entry.lang === 'es'
           ? { es: contentPath(entry), en: contentPath(translation) }
@@ -177,12 +191,29 @@ export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
     `- [${agencies.es.title} (Español)](${publicUrl(agencyPath('es'))}): ${agencies.es.description}`,
     `- [${agencies.en.title} (English)](${publicUrl(agencyPath('en'))}): ${agencies.en.description}`,
     '',
-    ...contentLlmsSection(content),
+    ...toolsLlmsSection(content),
+    ...contentLlmsSection(content.filter((e) => e.kind !== 'tool')),
     '## Opcional / Optional',
     '',
     `- [Crear cuenta / Create account](${registerUrl}): Alta de cuenta para empezar a rastrear un sitio. / Create an account to start crawling a site.`,
     '',
   ].join('\n');
+}
+
+/** Sección de llms.txt con los índices y las herramientas publicadas. */
+function toolsLlmsSection(content: readonly ContentEntry[]): string[] {
+  const tools = content.filter((e) => e.kind === 'tool' && !e.noindex);
+  if (tools.length === 0) return [];
+  const indexLines = LANDING_LANGUAGES.filter((lang) => tools.some((e) => e.lang === lang)).map((lang) => {
+    const { index } = getServerTranslations(lang).tools;
+    const language = lang === 'es' ? 'Español' : 'English';
+    return `- [${index.title} (${language})](${publicUrl(toolsIndexPath(lang))}): ${index.metaDescription}`;
+  });
+  const toolLines = tools.map((entry) => {
+    const language = entry.lang === 'es' ? 'Español' : 'English';
+    return `- [${entry.title} (${language})](${canonicalFor(entry)}): ${entry.description}`;
+  });
+  return ['## Herramientas / Tools', '', ...indexLines, ...toolLines, ''];
 }
 
 /** Sección de llms.txt con el contenido publicado (páginas primero, luego artículos). */
@@ -297,9 +328,9 @@ function siteNodes(lang: Language): Record<string, unknown>[] {
   ];
 }
 
-const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string }> = {
-  es: { home: 'Inicio', blog: 'Blog' },
-  en: { home: 'Home', blog: 'Blog' },
+const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string; tools: string }> = {
+  es: { home: 'Inicio', blog: 'Blog', tools: 'Herramientas' },
+  en: { home: 'Home', blog: 'Blog', tools: 'Tools' },
 };
 
 /**
@@ -367,6 +398,88 @@ function breadcrumbNode(id: string, crumbs: { name: string; url: string }[]): Re
       name: crumb.name,
       item: crumb.url,
     })),
+  };
+}
+
+/**
+ * JSON-LD de una herramienta: `WebPage`, `BreadcrumbList` (Inicio → Herramientas → herramienta) y
+ * `WebApplication` gratuita. Sin `offers` ni `FAQPage`: las preguntas frecuentes van en el texto.
+ */
+export function toolJsonLd(entry: ContentEntry): Record<string, unknown> {
+  const { organizationId, websiteId } = siteIds();
+  const url = canonicalFor(entry);
+  const labels = BREADCRUMB_LABELS[entry.lang];
+  const breadcrumbId = `${url}#breadcrumb`;
+  const applicationId = `${url}#application`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...siteNodes(entry.lang),
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        name: entry.title,
+        description: entry.description,
+        url,
+        inLanguage: entry.lang,
+        datePublished: entry.publishedAt,
+        dateModified: entry.updatedAt ?? entry.publishedAt,
+        isPartOf: { '@id': websiteId },
+        publisher: { '@id': organizationId },
+        breadcrumb: { '@id': breadcrumbId },
+        mainEntity: { '@id': applicationId },
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': applicationId,
+        name: entry.navTitle ?? entry.title,
+        description: entry.description,
+        url,
+        inLanguage: entry.lang,
+        applicationCategory: 'SEOTool',
+        operatingSystem: 'Web',
+        browserRequirements: 'Requires JavaScript',
+        isAccessibleForFree: true,
+        publisher: { '@id': organizationId },
+      },
+      breadcrumbNode(breadcrumbId, [
+        { name: labels.home, url: publicUrl(landingPath(entry.lang)) },
+        { name: labels.tools, url: publicUrl(toolsIndexPath(entry.lang)) },
+        { name: entry.navTitle ?? entry.title, url },
+      ]),
+    ],
+  };
+}
+
+/** JSON-LD del índice de herramientas: `CollectionPage` con sus herramientas y `BreadcrumbList`. */
+export function toolsIndexJsonLd(lang: Language, tools: readonly ContentEntry[]): Record<string, unknown> {
+  const { organizationId, websiteId } = siteIds();
+  const { tools: texts } = getServerTranslations(lang);
+  const url = publicUrl(toolsIndexPath(lang));
+  const breadcrumbId = `${url}#breadcrumb`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...siteNodes(lang),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#webpage`,
+        name: texts.index.title,
+        description: texts.index.metaDescription,
+        url,
+        inLanguage: lang,
+        isPartOf: { '@id': websiteId },
+        publisher: { '@id': organizationId },
+        breadcrumb: { '@id': breadcrumbId },
+        hasPart: tools.map((tool) => ({ '@id': `${canonicalFor(tool)}#application` })),
+      },
+      breadcrumbNode(breadcrumbId, [
+        { name: BREADCRUMB_LABELS[lang].home, url: publicUrl(landingPath(lang)) },
+        { name: BREADCRUMB_LABELS[lang].tools, url },
+      ]),
+    ],
   };
 }
 

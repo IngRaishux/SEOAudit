@@ -47,7 +47,7 @@ export interface TurnstileEvents {
  * enviarlo hay que llamar a `reset` para obtener otro.
  */
 export function useTurnstile(siteKey: string, lang: string, events: TurnstileEvents = {}) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerNode = useRef<HTMLDivElement | null>(null);
   const widgetId = useRef<string | null>(null);
   const eventsRef = useRef(events);
   const [token, setToken] = useState<string | null>(null);
@@ -56,12 +56,22 @@ export function useTurnstile(siteKey: string, lang: string, events: TurnstileEve
     eventsRef.current = events;
   });
 
+  // El widget vive lo mismo que su contenedor: si se desmonta (p. ej. al mostrar un resultado), se
+  // elimina, y el siguiente `load` crea otro en el contenedor nuevo
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    containerNode.current = node;
+    if (node) return;
+    if (widgetId.current) window.turnstile?.remove(widgetId.current);
+    widgetId.current = null;
+    setToken(null);
+  }, []);
+
   const load = useCallback(() => {
-    if (widgetId.current || !containerRef.current) return;
-    const container = containerRef.current;
+    if (widgetId.current || !containerNode.current) return;
+    const container = containerNode.current;
     loadTurnstile()
       .then((api) => {
-        if (widgetId.current) return;
+        if (widgetId.current || containerNode.current !== container) return;
         widgetId.current = api.render(container, {
           sitekey: siteKey,
           language: lang,
@@ -84,14 +94,6 @@ export function useTurnstile(siteKey: string, lang: string, events: TurnstileEve
     setToken(null);
     if (widgetId.current) window.turnstile?.reset(widgetId.current);
   }, []);
-
-  useEffect(
-    () => () => {
-      if (widgetId.current) window.turnstile?.remove(widgetId.current);
-      widgetId.current = null;
-    },
-    [],
-  );
 
   return { containerRef, token, load, reset };
 }

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { FREE_LIMITS, freeToolsEnabled } from './config';
 import { resetsAt } from './quota';
-import type { FreeErrorCode, FreeQuota } from './types';
+import type { FreeErrorCode, FreeLlmsTxtErrorCode, FreeQuota } from './types';
 import type { FreeUsageCounts } from '@/lib/repositories/freeUsageRepository';
 
-export function freeError(code: FreeErrorCode, status: number, extra: Record<string, unknown> = {}) {
+export function freeError(code: FreeErrorCode | FreeLlmsTxtErrorCode, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ code, ...extra }, { status });
 }
 
