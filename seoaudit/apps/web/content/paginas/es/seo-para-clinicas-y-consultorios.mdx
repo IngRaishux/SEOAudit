@@ -1,0 +1,105 @@
+---
+title: 'SEO para clínicas y consultorios: que te encuentren'
+navTitle: SEO para clínicas
+description: 'Audita gratis el SEO de tu clínica o consultorio: title, description, H1 y canonicals, y con una cuenta gratis tu JSON-LD de MedicalClinic. ¡Empieza!'
+publishedAt: 2026-12-30
+translation: seo-for-clinics
+---
+
+Cuando alguien busca "dermatólogo en Monterrey" o "clínica dental cerca de mí", decide en pocos segundos a quién llamar. Para estar en esa lista, Google tiene que tener claro qué especialidad atiendes, dónde está tu consultorio y cómo contactarte. Y como la salud es un tema delicado, Google es especialmente exigente con la información médica: quiere saber quién la publica y que los datos sean consistentes en todo tu sitio.
+
+Esta página te explica los problemas SEO más comunes en sitios de clínicas, consultorios, dentistas y médicos, y qué puedes revisar gratis con SEObab.
+
+## Problemas típicos de clínicas y consultorios
+
+- **Un sitio de una sola página.** Todos los servicios en la portada, sin una página por especialidad o tratamiento. Quien busca un tratamiento concreto no encuentra una página que hable de él.
+- **Datos de contacto distintos en cada lugar.** El teléfono del pie no es el mismo que el de la página de contacto, o la dirección cambió y solo se actualizó en una parte. Google y la IA no saben cuál creer.
+- **Varias sedes mezcladas.** Una clínica con dos o tres ubicaciones que las presenta en una sola página, sin que cada sede tenga su dirección, su teléfono y su horario.
+- **Titles sin especialidad ni ciudad.** "Dr. Pérez" o "Bienvenidos" no dicen qué atiendes ni dónde.
+- **Páginas de médicos sin información.** Perfiles sin nombre completo, especialidad ni formación, justo lo que Google valora en temas de salud.
+- **Sin datos estructurados.** Sin un JSON-LD de `MedicalClinic`, `Dentist` o `Physician`, tu especialidad y tu horario quedan escondidos en el texto.
+
+## Qué detecta SEObab
+
+### En el análisis gratis, sin registrarte
+
+Escribe la URL de tu sitio al final de esta página. SEObab lee tu sitemap y revisa cada página que encuentra:
+
+- el **estado HTTP**, para ver qué páginas responden con error o redirección;
+- el **title**, si existe y si mide entre 30 y 70 caracteres;
+- la **meta description**, si existe y si mide entre 120 y 170 caracteres;
+- el **H1**, si hay uno y solo uno;
+- la **canonical**, si falta, si apunta a otra URL de tu sitio o a otro dominio.
+
+También te enseña cómo se ve cada página en los resultados de Google. El análisis gratis no revisa datos estructurados ni renderiza JavaScript: lee el HTML tal como lo entrega tu servidor.
+
+### En el panel, con una cuenta gratis
+
+Con una [cuenta gratis](/register) puedes guardar tu sitio y usar la revisión GEO:
+
+- un **perfil del negocio** donde eliges el tipo de cada sede: `MedicalClinic`, `Dentist` o `Physician`, y confirmas su nombre, dirección, teléfono y horario;
+- la **revisión del JSON-LD de cada página**: si falta, si no es válido, si declara otro tipo, si le faltan propiedades requeridas (como el teléfono o la dirección) o recomendadas, y si sus datos no coinciden con el perfil;
+- **sugerencias opcionales del tipo**, como `medicalSpecialty` y `openingHoursSpecification`;
+- **bloques de JSON-LD listos para pegar** en tu sitio, generados desde el perfil;
+- tu archivo **`llms.txt`**, para que los buscadores con IA encuentren tus páginas clave. También puedes probar el [generador de llms.txt](/herramientas/generador-llms-txt) sin cuenta.
+
+Si tienes varias sedes, cada una es una entidad del perfil con el prefijo de URL de sus páginas, y la revisión comprueba que cada página declare la sede que le corresponde.
+
+## Ejemplo de JSON-LD para clínicas
+
+Este es un ejemplo de datos estructurados para una clínica. Todos los datos son ficticios: cámbialos por los tuyos y pégalo en un `<script type="application/ld+json">` de la página de la clínica. Para un consultorio dental usa `Dentist`, y para el consultorio de un médico, `Physician`.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  "@id": "https://ejemplo.com/#business",
+  "name": "Clínica Ejemplo",
+  "url": "https://ejemplo.com/",
+  "description": "Clínica de dermatología y pediatría con consulta de lunes a sábado.",
+  "telephone": "+52 55 0000 0000",
+  "image": "https://ejemplo.com/img/clinica.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Avenida Ejemplo 456",
+    "addressLocality": "Monterrey",
+    "addressRegion": "NL",
+    "postalCode": "64000",
+    "addressCountry": "MX"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 25.6866,
+    "longitude": -100.3161
+  },
+  "openingHours": ["Mo-Fr 09:00-19:00", "Sa 09:00-14:00"],
+  "medicalSpecialty": ["Dermatology", "Pediatric"],
+  "sameAs": ["https://www.facebook.com/clinicaejemplo"]
+}
+```
+
+Los valores de `medicalSpecialty` son los nombres en inglés que define schema.org, como `Dermatology`, `Pediatric` o `Cardiovascular`, aunque tu sitio esté en español.
+
+## Preguntas frecuentes
+
+### ¿Qué tipo uso: `MedicalClinic`, `Dentist` o `Physician`?
+
+`MedicalClinic` para una clínica con varias especialidades o varios médicos; `Dentist` para un consultorio dental; `Physician` para el consultorio de un médico. Los tres son negocios locales, así que necesitan dirección y teléfono.
+
+### ¿SEObab revisa el contenido médico de mis páginas?
+
+No. SEObab revisa aspectos técnicos: el estado de cada página, el title, la description, el H1, las canonicals y, en el panel, los datos estructurados. La exactitud del contenido médico es responsabilidad de quien lo escribe.
+
+### ¿Esto sustituye a mi perfil de Google Business Profile?
+
+No, se complementan. Tu perfil de empresa en Google y tu sitio deben tener el mismo nombre, dirección, teléfono y horario. El JSON-LD ayuda a que Google confirme que tu sitio y tu perfil hablan del mismo lugar.
+
+### Tengo varias sedes, ¿necesito un JSON-LD por cada una?
+
+Sí. Cada sede lleva su propio nodo, con su dirección y su teléfono, en la página de esa sede. Si las sedes pertenecen a un mismo grupo, el grupo se declara como `Organization` y cada sede lo enlaza con `parentOrganization`.
+
+## Audita tu sitio
+
+Escribe la URL de tu clínica o consultorio. Puedes rastrear hasta <CupoRastreo /> páginas al día sin registrarte.
+
+<Analizador />

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPPORTED_TYPES } from './rules';
+import { SUPPORTED_TYPES, familyOf } from './rules';
 import { normalizeScope } from './url';
 
 export const SOURCES = ['user', 'existing-jsonld', 'extracted', 'generated'] as const;
@@ -127,6 +127,11 @@ export function validateProfile(input: unknown): ProfileValidation {
   }
 
   return errors.length ? { ok: false, errors } : { ok: true, profile };
+}
+
+/** Entidades que pueden ser la organización padre de otra: las de la familia Organization, incluida OnlineStore. */
+export function parentCandidates(entities: ProfileEntity[], entity: Pick<ProfileEntity, 'key'>): ProfileEntity[] {
+  return entities.filter((e) => e.key !== entity.key && familyOf(e.type) === 'Organization');
 }
 
 export function internalEntities(profile: Pick<ProfileInput, 'entities'>): ProfileEntity[] {

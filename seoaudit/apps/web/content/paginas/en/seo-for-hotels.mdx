@@ -1,0 +1,108 @@
+---
+title: 'SEO for hotels: show up on Google and in AI answers'
+navTitle: SEO for hotels
+description: "Audit your hotel's SEO for free: we check title, description, H1 and canonicals, and with a free account your Hotel JSON-LD and llms.txt. Start now!"
+publishedAt: 2026-12-30
+translation: seo-para-hoteles
+---
+
+A hotel competes on Google against online travel agencies, metasearch sites and every other hotel in its destination. Each booking that comes through your own site is a commission you don't pay, but for it to happen, Google has to understand what your hotel is, where it is and what it offers. And more and more travelers ask ChatGPT, Gemini or Perplexity "where should I stay in…", so AI has to understand it too.
+
+This page covers the most common SEO problems on hotel websites and what you can check for free with SEObab.
+
+## Common SEO problems for hotels
+
+- **Near-identical room pages.** One page per room type with the same text and just a different photo. If they also share a title and description, Google can't tell which one to show.
+- **The booking engine takes over the URLs.** Many booking engines create pages with date or rate parameters. Without a clear canonical, they compete with your real pages.
+- **Generic titles.** "Home", "Rooms" or just the hotel name, with no destination. Someone searching for "hotel in downtown Mérida" can't see in the result that your hotel is exactly that.
+- **Poorly linked bilingual sites.** The English version exists, but each language declares the hotel as if it were a different business, with different data.
+- **Missing or incomplete structured data.** Without a `Hotel` JSON-LD with address, phone and location, Google and AI have to guess facts you know better than anyone.
+- **Chains with several properties.** Each hotel needs its own entity, linked to the organization that groups them, so their addresses and phone numbers don't get mixed up.
+
+## What SEObab checks
+
+### In the free analysis, no sign-up
+
+Enter your site's URL at the bottom of this page. SEObab reads your sitemap and checks every page it finds:
+
+- the **HTTP status**, to see which pages return an error or a redirect;
+- the **title**, whether it exists and is between 30 and 70 characters;
+- the **meta description**, whether it exists and is between 120 and 170 characters;
+- the **H1**, whether there is exactly one;
+- the **canonical**, whether it is missing or points to another URL on your site or to another domain.
+
+It also shows how each page looks in Google's results. The free analysis does not check structured data or render JavaScript: it reads the HTML exactly as your server delivers it.
+
+### In the dashboard, with a free account
+
+With a [free account](/register) you can save your site and use the GEO review, built with hotels and chains in mind:
+
+- a **business profile** with the type of each property (`Hotel`, `Resort`, `BedAndBreakfast`, `Hostel`, `Motel`, `VacationRental` or `LodgingBusiness`), suggested from your site for you to confirm;
+- a **review of each page's JSON-LD**: whether it is missing, invalid, declares another type, lacks required or recommended properties, or has data that doesn't match the profile, such as a different phone number;
+- **optional suggestions for the type**, such as `checkinTime`, `checkoutTime`, `starRating` or `numberOfRooms`;
+- detection of the same hotel with a **different `@id` per language**;
+- **ready-to-paste JSON-LD blocks**, generated from the profile;
+- your **`llms.txt`** file, so AI search engines find your key pages. You can also try the [llms.txt generator](/en/tools/llms-txt-generator) without an account.
+
+## JSON-LD example for hotels
+
+Here is an example of structured data for a hotel. All the data is fictional: replace it with your hotel's details and paste it inside a `<script type="application/ld+json">` on the hotel's page.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Hotel",
+  "@id": "https://example.com/#hotel",
+  "name": "Example Hotel",
+  "url": "https://example.com/",
+  "description": "A 24-room boutique hotel in the historic center.",
+  "telephone": "+52 55 0000 0000",
+  "image": "https://example.com/img/front.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Ejemplo 123",
+    "addressLocality": "Mexico City",
+    "addressRegion": "CDMX",
+    "postalCode": "06000",
+    "addressCountry": "MX"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 19.4326,
+    "longitude": -99.1332
+  },
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Free wifi", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Pool", "value": true }
+  ],
+  "checkinTime": "15:00",
+  "checkoutTime": "12:00",
+  "sameAs": ["https://www.instagram.com/examplehotel"]
+}
+```
+
+The `@id` stays the same across languages: the Spanish version of your site should declare the same `https://example.com/#hotel`, with only the `description` translated.
+
+## Frequently asked questions
+
+### Should I use `Hotel` or `LodgingBusiness`?
+
+Use the most specific type that describes your property: `Hotel`, `Resort`, `BedAndBreakfast`, `Hostel`, `Motel` or `VacationRental`. `LodgingBusiness` is the general type and works if none of them fit.
+
+### I run a chain with several hotels. How do I declare it?
+
+Each hotel gets its own node, with its own address and phone, on that property's pages. The chain is declared as an `Organization`, and each hotel links to it with `parentOrganization`. In the SEObab profile you define each property by the URL prefix of its pages.
+
+### Does structured data make me rank higher on Google?
+
+Not on its own. What it does is remove doubts for Google and AI about who you are, where you are and how to contact you, and it can make you eligible for rich results. Your content and page experience still matter.
+
+### Can I audit my site if bookings happen on another domain?
+
+Yes. SEObab analyzes the pages in your sitemap on the domain you enter. Booking engine pages on another domain are not crawled.
+
+## Audit your site
+
+Enter your hotel's URL. You can crawl up to <CupoRastreo /> pages a day without signing up.
+
+<Analizador />

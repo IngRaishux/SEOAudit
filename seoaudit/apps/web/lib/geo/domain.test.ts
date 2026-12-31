@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { assignEntity, detectSiteLanguages, entityId, normalizePath } from './url';
-import { RULES, isCompatibleType, familyOf, rulesFor } from './rules';
+import { RULES, SUPPORTED_TYPES, isCompatibleType, familyOf, rulesFor } from './rules';
+import { validateProfile } from './profile';
+import { brisasProfile } from './__fixtures__/profile';
 import { findEntityNode, flattenNodes, isValidSchemaBlock, nodesFromBlocks } from './jsonld';
 import { brisasOrganization, brisasResort } from './__fixtures__/brisas';
 
@@ -78,6 +80,35 @@ describe('rules', () => {
       extra: ['checkinTime', 'checkoutTime', 'priceRange', 'starRating', 'numberOfRooms', 'petsAllowed'],
     });
     expect(RULES.Organization.req).toContain('logo');
+  });
+
+  it('los tipos de sector heredan la familia de su cadena', () => {
+    expect(familyOf('Dentist')).toBe('LocalBusiness');
+    expect(familyOf('Restaurant')).toBe('LocalBusiness');
+    expect(familyOf('Store')).toBe('LocalBusiness');
+    expect(familyOf('OnlineStore')).toBe('Organization');
+    expect(isCompatibleType('Restaurant', 'LocalBusiness')).toBe(true);
+    expect(isCompatibleType('Dentist', 'LocalBusiness')).toBe(true);
+    expect(isCompatibleType('OnlineStore', 'LocalBusiness')).toBe(false);
+  });
+
+  it('los eslabones no entran en el catálogo', () => {
+    expect(SUPPORTED_TYPES).not.toContain('FoodEstablishment');
+    expect(SUPPORTED_TYPES).not.toContain('MedicalBusiness');
+  });
+
+  it('las sugerencias del tipo se suman a las de la familia sin duplicados', () => {
+    expect(rulesFor('Restaurant')?.extra).toEqual(['priceRange', 'servesCuisine', 'hasMenu', 'acceptsReservations', 'openingHoursSpecification']);
+    expect(rulesFor('OnlineStore')?.extra).toEqual(['paymentAccepted']);
+    expect(rulesFor('LocalBusiness')?.extra).toEqual(['priceRange']);
+  });
+
+  it('un perfil con Product no valida', () => {
+    const input = structuredClone(brisasProfile);
+    (input.entities[1] as { type: string }).type = 'Product';
+    const result = validateProfile(input);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors[0]).toMatch(/tipo no soportado; permitidos: .*Restaurant/);
   });
 });
 
