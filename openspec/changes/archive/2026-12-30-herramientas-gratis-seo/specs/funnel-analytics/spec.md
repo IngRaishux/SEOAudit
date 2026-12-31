@@ -24,7 +24,7 @@ Cuando el visitante intenta usar una herramienta gratuita con su cupo diario ago
 - **THEN** se envía el evento de límite alcanzado con la herramienta `llms_txt`
 
 ### Requirement: Acciones medidas en la política de privacidad
-La política de privacidad (ES y EN) SHALL enumerar las acciones medidas: iniciar, completar o no completar un análisis gratuito, alcanzar el límite diario, generar una sugerencia con IA, pedir el reporte por correo, pulsar una invitación a mejorar, registrarse desde la página de agencias, usar la calculadora de ahorro, enviar el formulario de contacto, usar una herramienta gratuita, generar un llms.txt, y empezar y terminar el registro. MUST aclarar que no se envían nombre, correo, sitio analizado, textos escritos, mensaje ni cifras de la calculadora.
+La política de privacidad (ES y EN) SHALL enumerar las acciones medidas: análisis gratuito (inicio, fin o fallo), límite diario, sugerencia con IA, reporte por correo, invitación a mejorar, registro desde agencias, calculadora de ahorro, formulario de contacto, uso de una herramienta gratuita, llms.txt generado, e inicio y fin del registro. MUST aclarar que no se envían nombre, correo, sitio analizado, textos escritos, mensaje ni cifras de la calculadora.
 
 #### Scenario: Lectura de la política
 - **WHEN** un visitante abre la política de privacidad en español o en inglés
