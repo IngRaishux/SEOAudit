@@ -8,7 +8,11 @@ import {
 } from './schema';
 
 /** Carpeta de `content/` de cada tipo de contenido. */
-export const CONTENT_DIRECTORIES: Record<ContentKind, string> = { page: 'content/paginas', post: 'content/blog' };
+export const CONTENT_DIRECTORIES: Record<ContentKind, string> = {
+  page: 'content/paginas',
+  post: 'content/blog',
+  tool: 'content/herramientas',
+};
 
 export interface ContentLocation {
   kind: ContentKind;

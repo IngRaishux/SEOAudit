@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useCurrentLanguage, useI18n } from '@/lib/i18n/useI18n';
+import { localizeApiMessage } from '@/lib/i18n/apiMessages';
 import { formatMessage } from '@/lib/i18n/format';
 import { can, type AssignableRole, type OrgRole } from '@/lib/auth/permissions';
 import type { MemberView } from '@/lib/org/members';
@@ -27,8 +28,10 @@ export function useTeamT() {
   );
   const errorText = useCallback(
     (data: { code?: string; error?: string } | null | undefined) =>
-      (data?.code && t(`team.errors.${data.code}`)) || data?.error || t('team.errors.generic'),
-    [t]
+      (data?.code && t(`team.errors.${data.code}`)) ||
+      (data?.error && localizeApiMessage(data.error, lang)) ||
+      t('team.errors.generic'),
+    [t, lang]
   );
   const roleLabel = useCallback((role: OrgRole) => t(`team.roles.${role}`), [t]);
   return { lang, t, tt, errorText, roleLabel };

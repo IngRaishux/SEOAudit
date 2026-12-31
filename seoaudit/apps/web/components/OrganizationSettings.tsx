@@ -78,6 +78,7 @@ export function OrganizationSettings({
               variant="primary"
               onClick={handleSave}
               isLoading={isSaving}
+              loadingLabel={t('a11y.loading')}
             >
               {isSaving ? t('common.loading') : t('common.save')}
             </Button>

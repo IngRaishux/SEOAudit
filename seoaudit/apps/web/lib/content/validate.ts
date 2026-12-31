@@ -10,10 +10,19 @@ export type ValidatableEntry = ContentLocation & { translation?: string };
 
 /**
  * Primeros segmentos que una página de contenido no puede usar: las rutas de la aplicación
- * (todas están en PRIVATE_PATHS, ver el test de `app/`), `api`, `en`, `blog` y la página para agencias
- * en cada idioma, cuya ruta estática taparía al contenido.
+ * (todas están en PRIVATE_PATHS, ver el test de `app/`), `api`, `en`, `blog`, la página para agencias
+ * y el índice de herramientas en cada idioma, cuya ruta estática taparía al contenido.
  */
-export const RESERVED_SEGMENTS = new Set([...PRIVATE_SEGMENTS, 'api', 'en', 'blog', 'agencias', 'agencies']);
+export const RESERVED_SEGMENTS = new Set([
+  ...PRIVATE_SEGMENTS,
+  'api',
+  'en',
+  'blog',
+  'agencias',
+  'agencies',
+  'herramientas',
+  'tools',
+]);
 
 /**
  * Validaciones que necesitan ver todas las entradas de un tipo a la vez. Lanza un ContentError

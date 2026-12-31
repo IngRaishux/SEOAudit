@@ -50,7 +50,7 @@ function Section({ title, description, children }: { title: string; description:
 }
 
 function TransferDialog({ org, admins, onDone }: { org: TeamOrg; admins: MemberView[]; onDone: () => void }) {
-  const { tt, errorText } = useTeamT();
+  const { t, tt, errorText } = useTeamT();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState(admins[0]?.userId ?? '');
   const [confirmName, setConfirmName] = useState('');
@@ -108,7 +108,7 @@ function TransferDialog({ org, admins, onDone }: { org: TeamOrg; admins: MemberV
             <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={saving}>
               {tt('invite.close')}
             </Button>
-            <Button type="submit" size="sm" isLoading={saving} disabled={confirmName.trim() !== org.name.trim() || !target}>
+            <Button type="submit" size="sm" isLoading={saving} loadingLabel={t('a11y.loading')} disabled={confirmName.trim() !== org.name.trim() || !target}>
               {tt('danger.transferButton')}
             </Button>
           </DialogFooter>
@@ -120,7 +120,7 @@ function TransferDialog({ org, admins, onDone }: { org: TeamOrg; admins: MemberV
 
 export function DangerZone({ org, members, currentUserId, currentRole, onChange }: Props) {
   const router = useRouter();
-  const { tt, errorText } = useTeamT();
+  const { t, tt, errorText } = useTeamT();
   const [leaving, setLeaving] = useState(false);
   const me = { userId: currentUserId, role: currentRole };
   const admins = members.filter((m) => m.role === 'admin');
@@ -170,6 +170,7 @@ export function DangerZone({ org, members, currentUserId, currentRole, onChange 
               variant="destructive"
               size="sm"
               isLoading={leaving}
+              loadingLabel={t('a11y.loading')}
               onClick={leave}
               icon={<RiLogoutBoxRLine className="size-4" aria-hidden="true" />}
             >

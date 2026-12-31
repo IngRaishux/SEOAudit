@@ -7,27 +7,23 @@ import Link from 'next/link';
 import { Button } from '@seo-optimizer/ui';
 import { RiErrorWarningLine, RiGoogleFill, RiShieldCheckLine } from '@remixicon/react';
 import { FormField } from '@/components/auth/FormField';
+import { LegalNotice, type LegalPaths } from '@/components/auth/LegalNotice';
 import { trackEvent } from '@/lib/analytics/gtag';
 import { validateRegistration, type RegistrationValues } from '@/lib/auth/validation';
 import { useI18n, useCurrentLanguage } from '@/lib/i18n/useI18n';
 import { InviteBanner } from '@/components/invitations/InviteBanner';
 import { inviteCallbackUrl, withInvite, type InviteContext } from '@/components/invitations/inviteContext';
 
-const FIELD_ORDER: (keyof RegistrationValues)[] = ['name', 'email', 'password', 'confirmPassword'];
+const FIELD_ORDER: (keyof RegistrationValues)[] = ['email', 'password'];
 
-type Values = RegistrationValues & { organizationName: string };
-
-export function RegisterForm({ invite = null }: { invite?: InviteContext | null }) {
+export function RegisterForm({ invite = null, legalPaths }: { invite?: InviteContext | null; legalPaths: LegalPaths }) {
   const router = useRouter();
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
 
-  const [values, setValues] = useState<Values>({
-    name: '',
+  const [values, setValues] = useState<RegistrationValues>({
     email: invite?.email ?? '',
-    organizationName: '',
     password: '',
-    confirmPassword: '',
   });
   // Los errores de campo solo se muestran tras el primer intento de envío; luego se recalculan en vivo
   const [submitted, setSubmitted] = useState(false);
@@ -47,7 +43,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
   const errors = submitted ? validateRegistration(values) : {};
   const emailError =
     errors.email ?? (emailTakenFor !== null && emailTakenFor === values.email ? 'auth.userAlreadyExists' : undefined);
-  const update = (field: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const update = (field: keyof RegistrationValues) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues((prev) => ({ ...prev, [field]: e.target.value }));
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -70,13 +66,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
       const response = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email,
-          password: values.password,
-          // Un invitado entra a la organización que lo invitó: no crea una propia
-          organizationName: invite ? undefined : values.organizationName.trim() || undefined,
-        }),
+        body: JSON.stringify({ email, password: values.password }),
       });
 
       if (!response.ok) {
@@ -129,19 +119,15 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
         </div>
       )}
 
+      <button type="button" onClick={handleGoogleSignUp} disabled={isLoading} className="btn btn-outline w-full">
+        <RiGoogleFill className="size-4" aria-hidden="true" />
+        {t('auth.continueWithGoogle')}
+      </button>
+
+      <div className="divider text-sm text-base-content/60 my-0">{t('auth.or')}</div>
+
       {/* noValidate: la validación y sus mensajes son de la aplicación, iguales en todos los navegadores */}
       <form noValidate onSubmit={handleSubmit} className="space-y-3">
-        <FormField
-          id="name"
-          type="text"
-          autoComplete="name"
-          label={t('auth.name')}
-          placeholder={t('auth.namePlaceholder')}
-          value={values.name}
-          onChange={update('name')}
-          error={errors.name && t(errors.name)}
-          disabled={isLoading}
-        />
         <FormField
           id="email"
           type="email"
@@ -156,19 +142,6 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
           className={invite ? 'bg-base-200' : ''}
           disabled={isLoading}
         />
-        {!invite && (
-          <FormField
-            id="organizationName"
-            type="text"
-            autoComplete="organization"
-            label={t('common.organization')}
-            optionalLabel={t('auth.optional')}
-            placeholder={t('auth.organizationPlaceholder')}
-            value={values.organizationName}
-            onChange={update('organizationName')}
-            disabled={isLoading}
-          />
-        )}
         <FormField
           id="password"
           type="password"
@@ -179,17 +152,6 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
           onChange={update('password')}
           error={errors.password && t(errors.password)}
           hint={t('auth.passwordHint')}
-          disabled={isLoading}
-        />
-        <FormField
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          label={t('auth.confirmPassword')}
-          placeholder="••••••••"
-          value={values.confirmPassword}
-          onChange={update('confirmPassword')}
-          error={errors.confirmPassword && t(errors.confirmPassword)}
           disabled={isLoading}
         />
 
@@ -204,12 +166,7 @@ export function RegisterForm({ invite = null }: { invite?: InviteContext | null 
         </Button>
       </form>
 
-      <div className="divider text-sm text-base-content/60 my-0">{t('auth.or')}</div>
-
-      <button type="button" onClick={handleGoogleSignUp} disabled={isLoading} className="btn btn-outline w-full">
-        <RiGoogleFill className="size-4" aria-hidden="true" />
-        {t('auth.continueWithGoogle')}
-      </button>
+      <LegalNotice paths={legalPaths} />
 
       <p className="text-center text-sm text-base-content/70">
         {t('auth.alreadyHaveAccount')}{' '}

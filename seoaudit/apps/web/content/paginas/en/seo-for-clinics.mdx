@@ -1,0 +1,105 @@
+---
+title: 'SEO for clinics and medical practices: get found'
+navTitle: SEO for clinics
+description: 'Audit your clinic or practice SEO for free: title, description, H1 and canonicals, and with a free account your MedicalClinic JSON-LD. Start now!'
+publishedAt: 2026-12-30
+translation: seo-para-clinicas-y-consultorios
+---
+
+When someone searches for "dermatologist in Monterrey" or "dental clinic near me", they decide who to call within seconds. To make that list, Google needs to be clear about which specialty you offer, where your practice is and how to reach you. And because health is a sensitive topic, Google is especially demanding with medical information: it wants to know who publishes it and to see consistent data across your whole site.
+
+This page covers the most common SEO problems on websites for clinics, practices, dentists and doctors, and what you can check for free with SEObab.
+
+## Common SEO problems for clinics and medical practices
+
+- **A one-page website.** Every service on the home page, with no page per specialty or treatment. Someone searching for a specific treatment can't find a page about it.
+- **Different contact details in different places.** The phone in the footer doesn't match the one on the contact page, or the address changed and was only updated in one spot. Google and AI don't know which one to trust.
+- **Several locations mixed together.** A clinic with two or three locations shown on a single page, without each one having its own address, phone and opening hours.
+- **Titles with no specialty or city.** "Dr. Pérez" or "Welcome" doesn't say what you treat or where.
+- **Doctor pages with no information.** Profiles without full name, specialty or background, exactly what Google values on health topics.
+- **No structured data.** Without a `MedicalClinic`, `Dentist` or `Physician` JSON-LD, your specialty and opening hours stay buried in the text.
+
+## What SEObab checks
+
+### In the free analysis, no sign-up
+
+Enter your site's URL at the bottom of this page. SEObab reads your sitemap and checks every page it finds:
+
+- the **HTTP status**, to see which pages return an error or a redirect;
+- the **title**, whether it exists and is between 30 and 70 characters;
+- the **meta description**, whether it exists and is between 120 and 170 characters;
+- the **H1**, whether there is exactly one;
+- the **canonical**, whether it is missing or points to another URL on your site or to another domain.
+
+It also shows how each page looks in Google's results. The free analysis does not check structured data or render JavaScript: it reads the HTML exactly as your server delivers it.
+
+### In the dashboard, with a free account
+
+With a [free account](/register) you can save your site and use the GEO review:
+
+- a **business profile** where you choose the type of each location: `MedicalClinic`, `Dentist` or `Physician`, and confirm its name, address, phone and opening hours;
+- a **review of each page's JSON-LD**: whether it is missing, invalid, declares another type, lacks required properties (such as phone or address) or recommended ones, or has data that doesn't match the profile;
+- **optional suggestions for the type**, such as `medicalSpecialty` and `openingHoursSpecification`;
+- **ready-to-paste JSON-LD blocks**, generated from the profile;
+- your **`llms.txt`** file, so AI search engines find your key pages. You can also try the [llms.txt generator](/en/tools/llms-txt-generator) without an account.
+
+If you have several locations, each one is a profile entity with the URL prefix of its pages, and the review checks that every page declares the location it belongs to.
+
+## JSON-LD example for clinics
+
+Here is an example of structured data for a clinic. All the data is fictional: replace it with your own and paste it inside a `<script type="application/ld+json">` on the clinic's page. For a dental practice use `Dentist`, and for a doctor's practice, `Physician`.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  "@id": "https://example.com/#business",
+  "name": "Example Clinic",
+  "url": "https://example.com/",
+  "description": "Dermatology and pediatrics clinic, open Monday to Saturday.",
+  "telephone": "+52 55 0000 0000",
+  "image": "https://example.com/img/clinic.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Avenida Ejemplo 456",
+    "addressLocality": "Monterrey",
+    "addressRegion": "NL",
+    "postalCode": "64000",
+    "addressCountry": "MX"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 25.6866,
+    "longitude": -100.3161
+  },
+  "openingHours": ["Mo-Fr 09:00-19:00", "Sa 09:00-14:00"],
+  "medicalSpecialty": ["Dermatology", "Pediatric"],
+  "sameAs": ["https://www.facebook.com/exampleclinic"]
+}
+```
+
+The `medicalSpecialty` values are the names schema.org defines, such as `Dermatology`, `Pediatric` or `Cardiovascular`.
+
+## Frequently asked questions
+
+### Which type should I use: `MedicalClinic`, `Dentist` or `Physician`?
+
+`MedicalClinic` for a clinic with several specialties or doctors; `Dentist` for a dental practice; `Physician` for a doctor's practice. All three are local businesses, so they need an address and a phone number.
+
+### Does SEObab review the medical content of my pages?
+
+No. SEObab checks technical aspects: each page's status, title, description, H1, canonicals and, in the dashboard, structured data. The accuracy of medical content is the responsibility of whoever writes it.
+
+### Does this replace my Google Business Profile?
+
+No, they complement each other. Your Google Business Profile and your site should show the same name, address, phone and opening hours. JSON-LD helps Google confirm that your site and your profile describe the same place.
+
+### I have several locations. Do I need a JSON-LD for each one?
+
+Yes. Each location gets its own node, with its own address and phone, on that location's page. If the locations belong to the same group, the group is declared as an `Organization` and each location links to it with `parentOrganization`.
+
+## Audit your site
+
+Enter your clinic's or practice's URL. You can crawl up to <CupoRastreo /> pages a day without signing up.
+
+<Analizador />

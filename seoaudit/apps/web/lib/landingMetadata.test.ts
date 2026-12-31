@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyMetadata, landingMetadata, pageMetadata } from './landingMetadata';
+import { agencyMetadata, fallbackOpenGraph, landingMetadata, pageMetadata } from './landingMetadata';
 
 const ALTERNATES = { es: '/', en: '/en', 'x-default': '/' };
 
@@ -20,6 +20,13 @@ describe('landingMetadata', () => {
     expect(meta.title).toEqual({ absolute: 'AI-Powered SEO and GEO Audit Tool for Websites · SEObab' });
     expect(meta.description).toMatch(/^Crawl your website/);
     expect(meta.openGraph).toMatchObject({ siteName: 'SEObab', locale: 'en_US', url: '/en' });
+  });
+});
+
+describe('fallbackOpenGraph', () => {
+  it.each(['es', 'en'] as const)('en %s: la misma imagen y el mismo alt que la landing', (lang) => {
+    expect(fallbackOpenGraph(lang)).toMatchObject({ siteName: 'SEObab', type: 'website' });
+    expect(fallbackOpenGraph(lang).images).toEqual(landingMetadata(lang).openGraph?.images);
   });
 });
 

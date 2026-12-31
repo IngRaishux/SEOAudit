@@ -1,0 +1,87 @@
+---
+title: 'Generador de llms.txt con IA para tu sitio'
+navTitle: Generador de llms.txt
+description: 'Genera el llms.txt de tu sitio con IA: rastreamos tus páginas y redactamos el resumen y las descripciones.'
+publishedAt: 2026-12-29
+tool: llms-txt
+translation: llms-txt-generator
+---
+
+Los asistentes con IA, como ChatGPT o Perplexity, cada vez responden más preguntas que antes se buscaban en Google. Un archivo **llms.txt** les da un resumen ordenado de tu sitio en un formato que leen fácilmente. Con este generador escribes la URL de tu sitio y en unos minutos tienes un borrador listo para revisar, copiar y subir.
+
+## Qué es
+
+**llms.txt** es una propuesta de estándar publicada en [llmstxt.org](https://llmstxt.org). Se trata de un archivo en Markdown que vive en la raíz de tu sitio, por ejemplo `https://www.example.com/llms.txt`, y que explica a los modelos de lenguaje de qué trata tu sitio y cuáles son sus páginas más importantes.
+
+El formato es sencillo:
+
+- Un **título** (H1) con el nombre del sitio o del negocio.
+- Un **resumen** corto dentro de una cita (`>`).
+- **Secciones** (H2) con listas de enlaces, cada uno con una descripción de una línea.
+
+Así se ve un ejemplo:
+
+```markdown
+# Panadería La Espiga
+
+> Panadería artesanal en Puebla con pan de masa madre, pasteles por encargo y entrega a domicilio.
+
+## Productos
+
+- [Pan de masa madre](https://www.example.com/pan): variedades del día y horarios de horneado.
+- [Pasteles por encargo](https://www.example.com/pasteles): sabores, tamaños y cómo pedir.
+
+## Información
+
+- [Contacto](https://www.example.com/contacto): dirección, teléfono y horario de atención.
+```
+
+Conviene tenerlo claro: llms.txt es **una propuesta, no un estándar oficial** de ningún buscador. Cada sistema de IA decide si lo lee o no, y no hay garantía de que lo haga.
+
+## Por qué importa
+
+El **GEO** (optimización para motores generativos) busca que los buscadores con IA, como ChatGPT, Perplexity o los AI Overviews de Google, entiendan bien tu sitio. Un llms.txt les ahorra trabajo: en lugar de adivinar qué páginas importan, encuentran una lista curada con descripciones claras.
+
+Es una pieza más, no la única. También cuentan:
+
+- **El acceso de los bots de IA.** Si tu `robots.txt` los bloquea, no podrán leer tu sitio aunque tengas llms.txt. Puedes decidir cuáles dejar pasar con el [generador de robots.txt](/herramientas/generador-robots-txt).
+- **Los datos estructurados (JSON-LD)**, que describen tu negocio, tus productos o tus artículos de forma que las máquinas entienden sin ambigüedad.
+- **Buenos titles y meta descriptions.** Además de ayudarte en Google, son la materia prima de tu llms.txt. Revisa su largo con el [contador de caracteres SEO](/herramientas/contador-caracteres-seo) y cómo se ven en resultados con el [simulador de SERP](/herramientas/simulador-serp).
+
+## Cómo usarla
+
+1. **Escribe la URL de tu sitio y tu correo.** Si quieres recibir consejos de SEO y GEO por correo, marca la casilla; viene desmarcada.
+2. **Pasa la verificación anti-robots.** Casi siempre es automática.
+3. **Espera el rastreo.** La herramienta busca tu sitemap y lee hasta **10 páginas** del mismo dominio, sin renderizar JavaScript. Verás el avance en pantalla.
+4. **Revisa el resultado.** Gemini, la IA de Google, redacta el título, el resumen, las secciones y una descripción corta para cada enlace, en el idioma de tu sitio.
+5. **Cópialo o descárgalo** como `llms.txt`.
+
+A la IA solo se le envían la **URL, el title y la meta description** de cada página. Cualquier enlace que devuelva y que no se haya rastreado se descarta, así que no puede inventar páginas. Si la IA falla o no responde a tiempo, recibes un llms.txt armado solo con los títulos y descripciones de tus páginas, con un aviso, y ese uso no cuenta para tu límite diario.
+
+Antes de subirlo, **revísalo y edítalo**: ajusta el resumen, quita páginas que no aportan y agrega las que falten. Después súbelo a la raíz de tu sitio y **actualízalo** cuando cambien tus páginas.
+
+## Preguntas frecuentes
+
+### ¿Cuántos llms.txt puedo generar gratis?
+
+Hasta **2 al día** por visitante, y el contador se reinicia a medianoche UTC. Las páginas que se rastrean cuentan dentro del mismo cupo diario de **<CupoRastreo /> páginas** que la [auditoría SEO gratis](/auditoria-seo-gratis). Si tu sitio no tiene sitemap o el rastreo falla, no se descuenta nada del límite del generador.
+
+### ¿Qué pasa con mi correo?
+
+Se guarda como contacto y el llms.txt **no se envía por correo**: lo ves completo en la página. Solo recibes consejos si marcaste la casilla. Los detalles están en la [política de privacidad](/politica-de-privacidad).
+
+### ¿Se guarda el resultado?
+
+Solo por cerca de **una hora** y únicamente lo puede ver quien lo pidió. Descárgalo o cópialo antes de que expire.
+
+### ¿Tener llms.txt hace que la IA cite mi sitio?
+
+No hay garantía. Es una propuesta que algunos sistemas leen y otros no. Ayuda a que tu sitio sea más fácil de entender, pero no asegura citas ni posiciones.
+
+### Mi sitio tiene más de 10 páginas, ¿qué hago?
+
+El generador gratuito trabaja con las primeras páginas que encuentra. Puedes agregar a mano las que falten siguiendo el mismo formato. En una cuenta de SEObab, la sección de GEO arma el llms.txt con todo tu sitio y el perfil de tu negocio.
+
+### ¿Mi sitio está hecho con JavaScript, funciona igual?
+
+La herramienta no renderiza JavaScript. Si tus titles y descripciones solo aparecen después de cargar scripts, el resultado puede salir incompleto. Una [auditoría SEO gratis](/auditoria-seo-gratis) te ayuda a ver qué encuentra un rastreador en tus páginas.

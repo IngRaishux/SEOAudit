@@ -35,6 +35,8 @@ interface ButtonProps extends React.ComponentPropsWithoutRef<'button'> {
   asChild?: boolean;
   isLoading?: boolean;
   loadingText?: string;
+  /** Aviso para lectores de pantalla mientras carga, si no hay `loadingText`. */
+  loadingLabel?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: React.ReactNode;
@@ -47,6 +49,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild,
       isLoading = false,
       loadingText,
+      loadingLabel = 'Loading',
       className,
       disabled,
       variant = 'primary',
@@ -91,7 +94,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className="size-4 shrink-0 animate-spin"
           aria-hidden="true"
         />
-        <span className="sr-only">{loadingText ? loadingText : 'Loading'}</span>
+        <span className="sr-only">{loadingText ? loadingText : loadingLabel}</span>
         {loadingText ? loadingText : children}
       </>
     ) : icon ? (

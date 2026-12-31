@@ -9,15 +9,19 @@ import { generateSEOSuggestions, type SEOSuggestion } from "@/lib/generateSEOSug
 import { applyDetectedAlternates } from "@/lib/hreflang/form";
 import type { HreflangAlternate } from "@/lib/hreflang/review";
 import { toastError, toastErrorWithRetry, toastSuccess } from '@/lib/toast';
+import { formatMessage } from '@/lib/i18n/format';
+import { useCurrentLanguage, useI18n } from '@/lib/i18n/useI18n';
+import { clientLanguage } from '@/lib/i18n/clientLanguage';
+import { translations } from '@/lib/i18n/ui';
 import { useSession } from 'next-auth/react';
 import { RiFileEditLine, RiSearchLine, RiPriceTag3Line, RiMagicLine, RiDownloadLine, RiPlayLine } from '@remixicon/react';
 
 type SugerenciaTabType = 'form' | 'serp' | 'meta';
 
 const sugerenciaTabs = [
-  { id: 'form', label: 'Sugerencia', icon: <RiFileEditLine className="size-4" /> },
-  { id: 'serp', label: 'Vista previa SERP', icon: <RiSearchLine className="size-4" /> },
-  { id: 'meta', label: 'Etiquetas meta', icon: <RiPriceTag3Line className="size-4" /> },
+  { id: 'form', labelKey: 'suggestionPage.tabs.form', icon: <RiFileEditLine className="size-4" /> },
+  { id: 'serp', labelKey: 'suggestionPage.tabs.serp', icon: <RiSearchLine className="size-4" /> },
+  { id: 'meta', labelKey: 'suggestionPage.tabs.meta', icon: <RiPriceTag3Line className="size-4" /> },
 ] as const;
 
 
@@ -65,6 +69,7 @@ function exportFileName(slug: string): string {
 function SugerenciaContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
+  const { t } = useI18n(useCurrentLanguage());
 
   const targetUrl = searchParams.get('url');
   const pageId = searchParams.get('pageId');
@@ -107,13 +112,14 @@ function SugerenciaContent() {
         }
       } catch (error) {
         console.error('Error fetching data:', error);
-        toastError('Error al cargar la información de la página');
+        toastError(translations[clientLanguage()].suggestionPage.loadError);
       } finally {
         setFetchingPage(false);
       }
     };
 
     fetchData();
+    // Sin `t`: cambiar de idioma no debe volver a pedir la página ni pisar lo editado
   }, [pageId, siteId]);
 
 
@@ -141,15 +147,15 @@ function SugerenciaContent() {
         });
 
         if (res.ok) {
-          toastSuccess('Sugerencia guardada correctamente');
+          toastSuccess(t('suggestionPage.saved'));
         } else {
           const data = await res.json();
           console.error('Error saving suggestion:', data.error);
-          toastError(data.error || 'Error al guardar la sugerencia');
+          toastError(data.error || t('suggestionPage.saveError'));
         }
       } catch (err) {
         console.error('Error persisting suggestion:', err);
-        toastError('Error al guardar la sugerencia');
+        toastError(t('suggestionPage.saveError'));
       }
     }
   };
@@ -158,26 +164,28 @@ function SugerenciaContent() {
     return (
       <div className="p-8 text-base-content/70">
         <span className="loading loading-spinner loading-md text-primary mr-2"></span>
-        Cargando información de la página...
+        {t('suggestionPage.loadingPage')}
       </div>
     );
   }
 
   if (!targetUrl) {
+    const [before, after] = t('suggestionPage.missingParam').split('{param}');
     return (
       <div className="alert alert-warning p-8">
-        <span>Falta el parámetro <code>url</code>.</span>
+        <span>{before}<code>url</code>{after}</span>
       </div>
     );
   }
 
   if (!mockPage) {
+    const [before, after] = t('suggestionPage.pageNotFound').split('{url}');
     return (
       <div className="alert alert-error p-8">
         <span>
-          No se encontró información para{" "}
-          <span className="font-mono">{targetUrl}</span>. Vuelve al listado del
-          sitio para regenerar.
+          {before}
+          <span className="font-mono">{targetUrl}</span>
+          {after}
         </span>
       </div>
     );
@@ -250,12 +258,12 @@ function SugerenciaContent() {
 
   const handleGenerateAndExport = async () => {
     if (!mockPage) {
-      toastError("No se ha cargado la información de la página");
+      toastError(t('suggestionPage.pageNotLoaded'));
       return;
     }
 
     if (!session?.user?.organizations || session.user.organizations.length === 0) {
-      toastError("No se pudo obtener la información de tu organización");
+      toastError(t('suggestionPage.organizationError'));
       return;
     }
 
@@ -320,9 +328,9 @@ function SugerenciaContent() {
       URL.revokeObjectURL(downloadUrl);
 
       // Mostrar confirmación
-      toastSuccess('Sugerencia guardada correctamente');
+      toastSuccess(t('suggestionPage.saved'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error generating suggestions';
+      const message = err instanceof Error ? err.message : t('suggestionPage.generateError');
       toastError(message);
       console.error('Error:', err);
     } finally {
@@ -337,24 +345,24 @@ function SugerenciaContent() {
       <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
         <div className="bg-base-100 rounded-lg p-8 flex flex-col items-center gap-4">
           <span className="loading loading-spinner loading-xl text-primary"></span>
-          <span className="skeleton skeleton-text p-2">Generando sugerencias...</span>
+          <span className="skeleton skeleton-text p-2">{t('suggestionPage.generatingOverlay')}</span>
         </div>
       </div>
     )}
       {/* Pegado arriba al hacer scroll, para volver sin subir hasta la cabecera */}
       <div className="sticky top-20 z-40 w-fit">
-        <BackButton />
+        <BackButton label={t('common.backArrow')} />
       </div>
       {/* Content */}
       <div className="border border-base-300 rounded-lg p-4 bg-base-100">
         <div className="text-xs uppercase tracking-wide text-base-content/70">
-          Generando SEO para
+          {t('suggestionPage.generatingFor')}
         </div>
         <h1 className="text-xl font-bold mt-1 font-mono break-all">
           {mockPage.url}
         </h1>
         <div className="flex gap-4 text-sm text-base-content/70 mt-2">
-          <span>Status: {mockPage.statusCode || '—'}</span>
+          <span>{t('common.status')}: {mockPage.statusCode || '—'}</span>
         </div>
       </div>
 
@@ -372,7 +380,7 @@ function SugerenciaContent() {
               }`}
             >
               <span className="mr-2">{tab.icon}</span>
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -385,46 +393,46 @@ function SugerenciaContent() {
               {/* Columna izquierda: valor original */}
               <div className="flex flex-col gap-3">
                 <h2 className="text-sm font-bold uppercase tracking-wide text-base-content/70">
-                  Original (del crawl)
+                  {t('suggestionPage.original')}
                 </h2>
 
-                <Field label="Title" value={mockPage.title || null} />
-                <Field label="Description" value={mockPage.description || null} multiline />
-                <Field label="Canonical" value={mockPage.canonical || null} />
-                <Field label="Slug" value={slug || "home"} />
+                <Field label={t('suggestionPage.fields.title')} value={mockPage.title || null} />
+                <Field label={t('suggestionPage.fields.description')} value={mockPage.description || null} multiline />
+                <Field label={t('suggestionPage.fields.canonical')} value={mockPage.canonical || null} />
+                <Field label={t('suggestionPage.fields.slug')} value={slug || "home"} />
               </div>
 
               {/* Columna derecha: sugerencia editable */}
               <div className="flex flex-col gap-3">
                 <h2 className="text-sm font-bold uppercase tracking-wide text-primary">
-                  Sugerencia (editable)
+                  {t('suggestionPage.editable')}
                 </h2>
 
                 <EditableField
-                  label="Slug"
+                  label={t('suggestionPage.fields.slug')}
                   value={form.slug.S}
                   onChange={(v) => updateSimpleField("slug", v)}
                 />
                 <EditableField
-                  label="Title"
+                  label={t('suggestionPage.fields.title')}
                   value={form.title.S}
                   onChange={(v) => updateSimpleField("title", v)}
-                  hint={`${form.title.S.length} chars (ideal 50-60)`}
+                  hint={formatMessage(t('suggestionPage.titleHint'), { count: form.title.S.length })}
                 />
                 <EditableField
-                  label="Description"
+                  label={t('suggestionPage.fields.description')}
                   value={form.description.S}
                   onChange={(v) => updateSimpleField("description", v)}
-                  hint={`${form.description.S.length} chars (ideal 150-160)`}
+                  hint={formatMessage(t('suggestionPage.descriptionHint'), { count: form.description.S.length })}
                   multiline
                 />
                 <EditableField
-                  label="Canonical URL"
+                  label={t('suggestionPage.fields.canonicalUrl')}
                   value={form.canonicalUrl.S}
                   onChange={(v) => updateSimpleField("canonicalUrl", v)}
                 />
                 <EditableField
-                  label="Keywords (separados por coma)"
+                  label={t('suggestionPage.fields.keywords')}
                   value={form.keywords.SS.join(", ")}
                   onChange={(v) =>
                     updateKeywords(
@@ -434,11 +442,11 @@ function SugerenciaContent() {
                         .filter(Boolean),
                     )
                   }
-                  hint={`${form.keywords.SS.length} keywords`}
+                  hint={formatMessage(t('suggestionPage.keywordsHint'), { count: form.keywords.SS.length })}
                 />
                 <div className="border border-primary/40 rounded p-3">
                   <h3 className="text-xs font-semibold text-primary mb-2">
-                    Lenguajes Alternos
+                    {t('suggestionPage.alternateLanguages')}
                   </h3>
                   <EditableField
                     label="en-US"
@@ -463,8 +471,8 @@ function SugerenciaContent() {
           {/* SERP Preview Tab */}
           {activeTab === 'serp' && (
             <SERPPreview
-              title={form.title.S || mockPage.title || 'Sin título'}
-              description={form.description.S || mockPage.description || 'Sin descripción'}
+              title={form.title.S || mockPage.title || t('suggestionPage.noTitle')}
+              description={form.description.S || mockPage.description || t('suggestionPage.noDescription')}
               url={mockPage.url}
             />
           )}
@@ -488,7 +496,7 @@ function SugerenciaContent() {
               ) : (
                 <div className="p-8 text-center">
                   <p className="text-base-content/70">
-                    Sin etiquetas meta disponibles para esta página.
+                    {t('suggestionPage.noMetaTags')}
                   </p>
                 </div>
               )}
@@ -504,12 +512,12 @@ function SugerenciaContent() {
               <Button
                 disabled={loading}
                 isLoading={loading}
-                loadingText="Generando..."
+                loadingText={t('suggestionPage.generating')}
                 variant="secondary"
                 size="sm"
                 icon={<RiMagicLine className="size-4" />}
               >
-                Generar Sugerencias
+                {t('suggestionPage.generate')}
               </Button>
             </DialogTrigger>
             <DialogSugestion
@@ -533,7 +541,7 @@ function SugerenciaContent() {
             size="sm"
             icon={<RiDownloadLine className="size-4" />}
           >
-            Exportar JSON
+            {t('suggestionPage.exportJson')}
           </Button>
           <Button
             onClick={handleGenerateAndExport}
@@ -542,7 +550,7 @@ function SugerenciaContent() {
             size="sm"
             icon={<RiPlayLine className="size-4" />}
           >
-            Generar y Exportar
+            {t('suggestionPage.generateAndExport')}
           </Button>
         </div>
     </div>
@@ -558,6 +566,7 @@ function Field({
   value: string | null;
   multiline?: boolean;
 }) {
+  const { t } = useI18n(useCurrentLanguage());
   const empty = !value;
   return (
     <div className="flex flex-col gap-2">
@@ -569,7 +578,7 @@ function Field({
             : "border-base-300 bg-base-100"
         } ${multiline ? "min-h-[64px]" : ""}`}
       >
-        {value || "(vacío)"}
+        {value || t('suggestionPage.empty')}
       </div>
     </div>
   );
@@ -590,7 +599,7 @@ function EditableField({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex justify-between items-baseline">
+      <div className="flex flex-wrap justify-between items-baseline gap-x-2">
         <label className="text-xs font-semibold text-base-content">{label}</label>
         {hint && <span className="text-xs text-base-content/70">{hint}</span>}
       </div>
@@ -613,13 +622,14 @@ function EditableField({
 }
 
 export default function SugerenciaPage() {
+  const { t } = useI18n(useCurrentLanguage());
   return (
     <Suspense
       fallback={
         <div className="min-h-screen bg-base-100 p-8 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <span className="loading loading-spinner loading-lg text-primary mb-2"></span>
-            <p className="text-base-content/70">Cargando...</p>
+            <p className="text-base-content/70">{t('common.loading')}</p>
           </div>
         </div>
       }

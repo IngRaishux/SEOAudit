@@ -43,7 +43,7 @@ Cuando un análisis gratuito no puede iniciarse o termina con error, el sistema 
 - **THEN** no se envía el evento de análisis fallido, sino el de límite alcanzado
 
 ### Requirement: Límite diario alcanzado
-Cuando el visitante intenta usar una herramienta gratuita con su cupo diario agotado, el sistema SHALL enviar un evento de límite alcanzado que indique la herramienta: `crawl` (análisis) o `suggestions` (sugerencias con IA). El evento MUST enviarse como máximo una vez por herramienta en cada carga de la página.
+Cuando el visitante intenta usar una herramienta gratuita con su cupo diario agotado, el sistema SHALL enviar un evento de límite alcanzado que indique la herramienta: `crawl` (análisis), `suggestions` (sugerencias con IA) o `llms_txt` (generador de llms.txt). El evento MUST enviarse como máximo una vez por herramienta en cada carga de la página.
 
 #### Scenario: Análisis sin cupo
 - **WHEN** un visitante sin análisis disponibles intenta lanzar uno
@@ -60,6 +60,10 @@ Cuando el visitante intenta usar una herramienta gratuita con su cupo diario ago
 #### Scenario: Cupo de sugerencias agotado en el servidor
 - **WHEN** el servidor rechaza una sugerencia porque el cupo de sugerencias se agotó
 - **THEN** se envía el evento de límite alcanzado con la herramienta `suggestions`, salvo que ya se hubiera enviado en esa carga de la página
+
+#### Scenario: Generador de llms.txt sin cupo
+- **WHEN** el servidor rechaza un llms.txt por el límite del visitante o el global
+- **THEN** se envía el evento de límite alcanzado con la herramienta `llms_txt`
 
 ### Requirement: Sugerencia con IA generada
 Cuando el visitante recibe una sugerencia con IA en el analizador gratuito, el sistema SHALL enviar un evento de sugerencia generada, sin la URL de la página sugerida ni el texto sugerido.
@@ -89,11 +93,11 @@ Cuando el visitante envía el formulario de registro con los datos válidos, o p
 - **THEN** se envía el evento de inicio de registro con el método `google` antes de salir hacia Google
 
 ### Requirement: Acciones medidas en la política de privacidad
-La política de privacidad, en español y en inglés, SHALL enumerar las acciones que se envían a la analítica: iniciar, completar o no completar un análisis gratuito, alcanzar el límite diario, generar una sugerencia con IA, pedir el reporte por correo, pulsar una invitación a mejorar, y empezar y terminar el registro. También MUST repetir que no se envía el nombre, el correo ni el sitio analizado.
+La política de privacidad (ES y EN) SHALL enumerar las acciones medidas: análisis gratuito (inicio, fin o fallo), límite diario, sugerencia con IA, reporte por correo, invitación a mejorar, registro desde agencias, calculadora de ahorro, formulario de contacto, uso de una herramienta gratuita, llms.txt generado, e inicio y fin del registro. MUST aclarar que no se envían nombre, correo, sitio analizado, textos escritos, mensaje ni cifras de la calculadora.
 
 #### Scenario: Lectura de la política
 - **WHEN** un visitante abre la política de privacidad en español o en inglés
-- **THEN** el apartado de medición lista todas las acciones que se envían a la analítica y aclara que no incluyen el sitio analizado ni sus datos personales
+- **THEN** el apartado de medición lista todas las acciones que se envían a la analítica y aclara que no incluyen el sitio analizado, lo escrito en las herramientas, sus datos personales ni las cifras de la calculadora
 
 ### Requirement: Reporte por correo solicitado
 Cuando el servidor confirma el envío del reporte del análisis gratuito, el sistema SHALL enviar un evento de reporte solicitado que indique si el visitante aceptó recibir consejos. El evento MUST NOT incluir el correo ni el dominio.
@@ -112,3 +116,46 @@ Cuando el visitante pulsa una acción de una invitación a mejorar del analizado
 #### Scenario: Ver planes desde el aviso de límite
 - **WHEN** el visitante pulsa "Ver planes" en el aviso de páginas no analizadas
 - **THEN** se envía el evento de clic de mejora con lugar `limit` y acción `plans`
+
+### Requirement: Clic en registrarse desde la página de agencias
+Cuando un visitante sin sesión pulsa "Crear cuenta gratis" en la página de agencias, el sistema SHALL enviar un evento de clic de agencias que indique el lugar: `hero`, `plan` o `final`.
+
+#### Scenario: Acción del hero
+- **WHEN** un visitante con consentimiento pulsa "Crear cuenta gratis" en el hero de `/agencias`
+- **THEN** se envía el evento de clic de agencias con lugar `hero`
+
+#### Scenario: Usuario con sesión
+- **WHEN** un usuario autenticado pulsa "Ir al panel" en la página de agencias
+- **THEN** no se envía el evento de clic de agencias
+
+### Requirement: Uso de la calculadora de ahorro
+La primera vez que el visitante cambia un valor de la calculadora de ahorro en cada carga de la página, el sistema SHALL enviar un evento de uso de la calculadora. El evento MUST NOT incluir los valores escritos ni el resultado.
+
+#### Scenario: Varios cambios
+- **WHEN** un visitante cambia tres valores de la calculadora
+- **THEN** se envía un solo evento de uso de la calculadora, sin cifras
+
+### Requirement: Mensaje de contacto enviado
+Cuando el servidor confirma el envío de un mensaje del formulario de contacto, el sistema SHALL enviar un evento de contacto enviado. El evento MUST NOT incluir el nombre, el correo ni el mensaje.
+
+#### Scenario: Mensaje enviado
+- **WHEN** un visitante con consentimiento de analítica envía el formulario y el servidor confirma el envío
+- **THEN** se envía el evento de contacto enviado sin parámetros con datos del visitante
+
+#### Scenario: Envío rechazado
+- **WHEN** el servidor rechaza el envío por límite o por fallo del correo
+- **THEN** no se envía el evento
+
+### Requirement: Uso de una herramienta gratuita
+La primera vez que el visitante usa una herramienta del navegador en cada carga de la página (escribir en el simulador SERP o en el contador, o cambiar una opción del generador de robots.txt), el sistema SHALL enviar un evento de uso con el identificador de la herramienta: `serp_simulator`, `character_counter` o `robots_txt`. El evento MUST NOT incluir lo escrito.
+
+#### Scenario: Varios cambios en el simulador
+- **WHEN** un visitante con consentimiento escribe varias veces en el simulador SERP
+- **THEN** se envía un solo evento de uso con la herramienta `serp_simulator`, sin el texto
+
+### Requirement: llms.txt generado
+Cuando el servidor entrega un llms.txt, el sistema SHALL enviar un evento de llms.txt generado que indique si se usó la IA o el respaldo y si el visitante aceptó recibir consejos. El evento MUST NOT incluir la URL, el dominio ni el correo.
+
+#### Scenario: Generado con IA
+- **WHEN** un visitante con consentimiento de analítica recibe un llms.txt redactado por la IA
+- **THEN** se envía el evento de llms.txt generado con el modo `ai` y sin la URL ni el correo

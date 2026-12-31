@@ -1,0 +1,98 @@
+---
+title: 'SEO para tiendas en línea: más visitas sin pagar cada clic'
+navTitle: SEO para tiendas en línea
+description: 'Audita gratis el SEO de tu tienda en línea: estado, title, description, H1 y canonicals de cada página, y con una cuenta gratis tu JSON-LD. ¡Empieza!'
+publishedAt: 2026-12-30
+translation: seo-for-online-stores
+---
+
+Una tienda en línea puede vivir de anuncios, pero cada clic se paga. El tráfico orgánico es el que sigue llegando cuando apagas la campaña, y en una tienda se gana o se pierde en cientos de páginas: categorías, colecciones, productos y filtros. Basta con que una plantilla tenga un error para que se repita en todo el catálogo.
+
+Esta página te explica los problemas SEO más comunes en tiendas en línea y qué puedes revisar gratis con SEObab.
+
+## Problemas típicos de las tiendas en línea
+
+- **Filtros y parámetros que duplican páginas.** Ordenar por precio, filtrar por talla o por color crea URLs nuevas con el mismo contenido. Si no tienen una canonical que apunte a la página principal, Google las trata como páginas distintas que compiten entre sí.
+- **Un producto en varias URLs.** El mismo producto dentro de dos colecciones, con dos direcciones diferentes. La canonical decide cuál cuenta.
+- **Titles demasiado largos o repetidos.** El nombre completo del producto, más la categoría, más la marca de la tienda: Google lo corta. O al revés: todas las colecciones con el mismo title.
+- **Descripciones del fabricante.** El mismo texto que usan otras cien tiendas, y una meta description vacía o idéntica en todo el catálogo.
+- **Productos agotados que devuelven error.** Al quitar un producto, su página responde 404 o redirige a la portada, y pierdes lo que ya había ganado en Google.
+- **Contenido que solo aparece con JavaScript.** Algunos temas cargan la descripción o el precio después de que la página se abre. Si el HTML inicial llega casi vacío, el buscador puede ver mucho menos que tus clientes.
+
+## Qué detecta SEObab
+
+### En el análisis gratis, sin registrarte
+
+Escribe la URL de tu tienda al final de esta página. SEObab lee tu sitemap y revisa cada página que encuentra:
+
+- el **estado HTTP**, para ver qué páginas responden con error o redirección;
+- el **title**, si existe y si mide entre 30 y 70 caracteres;
+- la **meta description**, si existe y si mide entre 120 y 170 caracteres;
+- el **H1**, si hay uno y solo uno;
+- la **canonical**, si falta, si apunta a otra URL de tu sitio o a otro dominio.
+
+También te enseña cómo se ve cada página en los resultados de Google. El análisis gratis no renderiza JavaScript: lee el HTML tal como lo entrega tu servidor, y si tu sitemap tiene más páginas que tu cupo, revisa las primeras.
+
+### En el panel, con una cuenta gratis
+
+Con una [cuenta gratis](/register) puedes guardar tu tienda, rastrearla renderizando cada página como un navegador y usar la revisión GEO:
+
+- un **perfil del negocio** donde eliges el tipo: `OnlineStore` si solo vendes en línea, o `Store` para cada tienda física, con su dirección y su horario;
+- la **revisión del JSON-LD de la tienda en cada página**: si falta, si no es válido, si declara otro tipo, si le faltan propiedades requeridas (como el logo) o recomendadas, y si sus datos no coinciden con el perfil;
+- **sugerencias opcionales del tipo**, como `paymentAccepted`, y `openingHoursSpecification` en una tienda física;
+- **bloques de JSON-LD listos para pegar** en tu sitio, generados desde el perfil;
+- tu archivo **`llms.txt`**, para que los buscadores con IA encuentren tus páginas clave. También puedes probar el [generador de llms.txt](/herramientas/generador-llms-txt) sin cuenta.
+
+SEObab no revisa los datos estructurados de producto (`Product` y `Offer`). Esos datos los suele generar tu plataforma, como Shopify, Tiendanube o WooCommerce, en cada página de producto. La revisión del panel se centra en la tienda como negocio: quién vende, cómo contactarla y dónde está.
+
+## Ejemplo de JSON-LD para tiendas en línea
+
+Este es un ejemplo de datos estructurados para una tienda que solo vende en línea. Todos los datos son ficticios: cámbialos por los tuyos y pégalo en un `<script type="application/ld+json">` de tu portada o del layout de tu sitio.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": "https://ejemplo.com/#organization",
+  "name": "Tienda Ejemplo",
+  "url": "https://ejemplo.com/",
+  "logo": "https://ejemplo.com/img/logo.png",
+  "description": "Ropa de algodón hecha en México, con envíos a todo el país.",
+  "email": "hola@ejemplo.com",
+  "telephone": "+52 55 0000 0000",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer service",
+    "telephone": "+52 55 0000 0000",
+    "availableLanguage": ["es"]
+  },
+  "paymentAccepted": "Tarjeta de crédito, tarjeta de débito, transferencia",
+  "sameAs": ["https://www.instagram.com/tiendaejemplo"]
+}
+```
+
+Si además tienes una tienda física, declárala como `Store` en la página de esa sucursal, con su dirección, su teléfono y su horario, y enlázala a la tienda en línea con `parentOrganization`.
+
+## Preguntas frecuentes
+
+### ¿Uso `OnlineStore` o `Store`?
+
+`OnlineStore` describe a la tienda que vende por internet y no necesita dirección. `Store` es un local al que los clientes pueden ir, así que necesita dirección y teléfono. Si tienes las dos cosas, usa los dos tipos, cada uno en su página.
+
+### ¿SEObab revisa el schema de mis productos?
+
+No. SEObab no revisa `Product` ni `Offer`. En la mayoría de las plataformas ese marcado viene del tema o de una app de la tienda. Para revisarlo producto por producto, usa la prueba de resultados enriquecidos de Google.
+
+### Mi tienda tiene miles de productos, ¿puedo auditarla gratis?
+
+Sí, por partes. El análisis gratis rastrea hasta <CupoRastreo /> páginas al día, empezando por las primeras de tu sitemap. Como los errores de una tienda suelen venir de la plantilla, lo que encuentres en esas páginas suele repetirse en el resto del catálogo.
+
+### ¿Funciona con Shopify, Tiendanube o WooCommerce?
+
+Sí. SEObab lee tu tienda desde fuera, como lo hace Google, y no necesita instalar nada ni acceso a tu plataforma. Solo necesita que tu tienda tenga un sitemap público.
+
+## Audita tu sitio
+
+Escribe la URL de tu tienda. Puedes rastrear hasta <CupoRastreo /> páginas al día sin registrarte.
+
+<Analizador />

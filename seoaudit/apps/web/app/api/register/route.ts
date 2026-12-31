@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import clientPromise from '@/lib/db/mongo';
 import { hashPassword } from '@/lib/password';
-import { createOrganizationWithOwner } from '@/lib/org/createOrganization';
-import { hasPendingInvitation } from '@/lib/invitations/service';
+import { PASSWORD_MIN_LENGTH } from '@/lib/auth/validation';
+import { defaultNameFromEmail, NAME_MAX_LENGTH } from '@/lib/auth/defaultName';
 
+// El registro no crea organizaciones: zod descarta `organizationName` si un cliente viejo lo envía
 const registerSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
+  // Opcional para no romper clientes viejos; sin él se deduce del correo
+  name: z.string().trim().max(NAME_MAX_LENGTH).optional(),
   email: z.string().email('Invalid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  organizationName: z.string().optional(),
+  password: z.string().min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
 });
 
 export const runtime = 'nodejs';
@@ -21,7 +22,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const { name, email, password, organizationName } = registerSchema.parse(body);
+    const parsed = registerSchema.parse(body);
+    const { email, password } = parsed;
+    const name = parsed.name || defaultNameFromEmail(email);
 
     const mongoClient = await clientPromise;
     const db = mongoClient.db(process.env.MONGODB_DB_NAME);
@@ -47,18 +50,8 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     });
 
-    const userId = result.insertedId.toString();
-
-    // Solo se crea organización si se pidió y el email no llega por una invitación:
-    // quien fue invitado entra directo a la organización que lo invitó
-    let organizationId = null;
-    if (organizationName && !(await hasPendingInvitation(email))) {
-      const { organization } = await createOrganizationWithOwner(organizationName, userId);
-      organizationId = organization._id;
-    }
-
     return NextResponse.json(
-      { id: result.insertedId, email, name, organizationId },
+      { id: result.insertedId, email, name },
       { status: 201 }
     );
   } catch (error) {

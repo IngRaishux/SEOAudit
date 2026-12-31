@@ -10,7 +10,7 @@ import { useTeamData, useTeamT, type TeamOrg } from './useTeam';
 
 /** Pestaña Miembros: lista, invitaciones y zona de peligro según el rol del usuario. */
 export function MembersPanel({ org }: { org: TeamOrg }) {
-  const { tt } = useTeamT();
+  const { t, tt } = useTeamT();
   const { members, invitations, currentUserId, currentRole, loading, error, reload } = useTeamData(org.id);
   // El token no se guarda en claro: el link solo existe en esta sesión tras crear o reenviar
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -19,7 +19,7 @@ export function MembersPanel({ org }: { org: TeamOrg }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <span className="loading loading-spinner loading-md" aria-label="Loading" />
+        <span className="loading loading-spinner loading-md" aria-label={t('a11y.loading')} />
       </div>
     );
   }

@@ -71,6 +71,41 @@ describe('auditPage — cascada', () => {
   });
 });
 
+describe('auditPage — tipos de sector', () => {
+  const restaurant = {
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    '@id': 'https://ejemplo.com/#business',
+    name: 'Restaurante Ejemplo',
+    url: 'https://ejemplo.com/',
+    address: { '@type': 'PostalAddress', streetAddress: 'Calle 1' },
+    telephone: '+52 55 0000 0000',
+    alternateName: 'Ejemplo',
+    description: 'Cocina mexicana',
+    image: 'https://ejemplo.com/foto.jpg',
+    geo: { '@type': 'GeoCoordinates', latitude: 19.4, longitude: -99.1 },
+    openingHours: 'Mo-Su 13:00-23:00',
+    sameAs: ['https://instagram.com/ejemplo'],
+    parentOrganization: { '@id': 'https://ejemplo.com/#organization' },
+    servesCuisine: 'Mexicana',
+  };
+
+  it('Restaurant completo sin hasMenu queda ok y lo sugiere', () => {
+    const result = audit(page('/', [block(restaurant)]), null);
+    expect(result.status).toBe('ok');
+    expect(result.suggestions).toContain('hasMenu');
+    expect(result.suggestions).not.toContain('servesCuisine');
+  });
+
+  it('MedicalClinic sin teléfono queda incompleta', () => {
+    const clinic = { ...omit(restaurant, 'telephone', 'servesCuisine'), '@type': 'MedicalClinic' };
+    const result = audit(page('/', [block(clinic)]), null);
+    expect(result.status).toBe('incomplete');
+    expect(result.missingRequired).toEqual(['telephone']);
+    expect(result.suggestions).toContain('medicalSpecialty');
+  });
+});
+
 describe('auditPage — consistencia', () => {
   it('teléfono distinto es inconsistente con ambos valores', () => {
     const result = audit(page('/acapulco/', [block({ ...resort, telephone: '+52 744 469 6901' })]));

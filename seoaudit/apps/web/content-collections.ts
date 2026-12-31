@@ -2,7 +2,7 @@ import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX } from '@content-collections/mdx';
 import { z } from 'zod';
 import { CONTENT_DIRECTORIES, locateContent } from './lib/content/location';
-import { frontmatterSchema, type ContentKind } from './lib/content/schema';
+import { frontmatterSchemaFor, type ContentKind } from './lib/content/schema';
 import { validateContentSet } from './lib/content/validate';
 
 /**
@@ -10,7 +10,8 @@ import { validateContentSet } from './lib/content/validate';
  * - índice: solo frontmatter (parser `frontmatter-only`); la usan el índice del blog, el sitemap,
  *   llms.txt, el pie y generateStaticParams, que así no cargan el cuerpo de cada artículo;
  * - cuerpo: el MDX compilado; solo lo importa la página del contenido.
- * El tipo, el idioma y el slug salen de la ruta del archivo (`es/<slug>.mdx`).
+ * El tipo, el idioma y el slug salen de la ruta del archivo (`es/<slug>.mdx`). Las herramientas
+ * (`content/herramientas`) exigen además el campo `tool`.
  */
 
 function indexCollection<TName extends string>(name: TName, kind: ContentKind) {
@@ -19,7 +20,7 @@ function indexCollection<TName extends string>(name: TName, kind: ContentKind) {
     directory: CONTENT_DIRECTORIES[kind],
     include: '**/*.mdx',
     parser: 'frontmatter-only',
-    schema: frontmatterSchema,
+    schema: frontmatterSchemaFor(kind),
     transform: ({ _meta, lang: declaredLang, slug: declaredSlug, ...frontmatter }) => {
       const location = locateContent(kind, _meta.filePath, { lang: declaredLang, slug: declaredSlug });
       return { ...frontmatter, ...location };
@@ -49,5 +50,7 @@ export default defineConfig({
     bodyCollection('pageBody', 'page'),
     indexCollection('postIndex', 'post'),
     bodyCollection('postBody', 'post'),
+    indexCollection('toolIndex', 'tool'),
+    bodyCollection('toolBody', 'tool'),
   ],
 });

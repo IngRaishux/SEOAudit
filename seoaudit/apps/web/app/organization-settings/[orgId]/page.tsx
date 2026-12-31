@@ -35,6 +35,7 @@ function OrganizationSettingsContent() {
   const [org, setOrg] = useState<Organization | null>(null);
   const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState(true);
+  // Clave de traducción, para que el texto siga al idioma actual
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,8 +43,8 @@ function OrganizationSettingsContent() {
       try {
         const res = await fetch(`/api/organizations/${orgId}/info`);
         if (!res.ok) {
-          setError('Failed to load organization');
-          toastError('Failed to load organization');
+          setError('organizationSettings.loadFailed');
+          toastError(t('organizationSettings.loadFailed'));
           return;
         }
         const data = await res.json();
@@ -51,8 +52,8 @@ function OrganizationSettingsContent() {
         setMembership(data.membership);
       } catch (err) {
         console.error('Error fetching organization data:', err);
-        setError('Error loading organization');
-        toastError('Error loading organization');
+        setError('organizationSettings.loadError');
+        toastError(t('organizationSettings.loadError'));
       } finally {
         setLoading(false);
       }
@@ -61,14 +62,14 @@ function OrganizationSettingsContent() {
     if (orgId) {
       fetchData();
     }
-  }, [orgId]);
+  }, [orgId, t]);
 
   const isOwner = membership?.role === 'owner';
 
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
-        <div className="text-zinc-600 dark:text-zinc-400">Loading...</div>
+        <div className="text-zinc-600 dark:text-zinc-400">{t('common.loading')}</div>
       </div>
     );
   }
@@ -76,7 +77,7 @@ function OrganizationSettingsContent() {
   if (error || !org) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
-        <div className="text-red-600">{error || 'Error loading organization'}</div>
+        <div className="text-red-600">{t(error ?? 'organizationSettings.loadError')}</div>
       </div>
     );
   }
@@ -90,7 +91,7 @@ function OrganizationSettingsContent() {
             href={`/dashboard?org=${org.id}`}
             className="text-primary hover:text-primary/80 text-sm font-medium mb-4 inline-block"
           >
-            ← Back to Dashboard
+            {t('siteDetails.backToDashboard')}
           </Link>
           <h1 className="text-3xl sm:text-4xl font-bold break-words">{org.name}</h1>
           {membership && (
@@ -128,7 +129,7 @@ function OrganizationSettingsContent() {
           {/* Organization Settings Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Organization Settings</CardTitle>
+              <CardTitle>{t('organizationSettings.title')}</CardTitle>
             </CardHeader>
             <CardContent>
               {isOwner ? (
@@ -150,16 +151,16 @@ function OrganizationSettingsContent() {
           {/* Organization Information Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Organization Information</CardTitle>
+              <CardTitle>{t('organizationSettings.information')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-base-content/70 mb-1">Name</p>
+                  <p className="text-sm text-base-content/70 mb-1">{t('common.name')}</p>
                   <p className="text-base-content font-medium">{org.name}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-base-content/70 mb-1">Slug</p>
+                  <p className="text-sm text-base-content/70 mb-1">{t('organizationSettings.slug')}</p>
                   <p className="text-base-content font-medium font-mono break-all">{org.slug}</p>
                 </div>
                 <div>
@@ -177,8 +178,9 @@ function OrganizationSettingsContent() {
 }
 
 export default function OrganizationSettingsPage() {
+  const { t } = useI18n(useCurrentLanguage());
   return (
-    <Suspense fallback={<div className="text-zinc-600 dark:text-zinc-400 p-8">Loading...</div>}>
+    <Suspense fallback={<div className="text-zinc-600 dark:text-zinc-400 p-8">{t('common.loading')}</div>}>
       <OrganizationSettingsContent />
     </Suspense>
   );

@@ -13,6 +13,7 @@ import { Dispatch, SetStateAction } from "react";
 import { useSession } from "next-auth/react";
 import { generateSEOSuggestions, type SEOSuggestion } from "@/lib/generateSEOSuggestions";
 import { toastError, toastErrorWithRetry } from "@/lib/toast";
+import { useCurrentLanguage, useI18n } from "@/lib/i18n/useI18n";
 
 type DialogSugestionProps = {
   setIsOpen: Dispatch<SetStateAction<boolean>>;
@@ -30,10 +31,12 @@ type DialogSugestionProps = {
 
 const DialogSugestion = ({ setIsOpen, onSuggestionsGenerated, pageData, setIsLoading, organizationName, siteId }: DialogSugestionProps) => {
   const { data: session } = useSession();
+  const { t } = useI18n(useCurrentLanguage());
+  const [descriptionStart, descriptionEnd] = t('suggestionPage.dialog.description').split('{organization}');
 
   const handleGenerateAndSave = async () => {
     if (!session?.user?.organizations || session.user.organizations.length === 0) {
-      toastError("No se pudo obtener la información de tu organización");
+      toastError(t('suggestionPage.organizationError'));
       return;
     }
 
@@ -58,7 +61,7 @@ const DialogSugestion = ({ setIsOpen, onSuggestionsGenerated, pageData, setIsLoa
     } catch (err) {
       // Fallo de red o de la propia acción: también se puede reintentar
       console.error('Error generating SEO suggestions:', err);
-      toastErrorWithRetry('No se pudo generar la sugerencia. Intenta de nuevo.', handleGenerateAndSave);
+      toastErrorWithRetry(t('suggestionPage.dialog.error'), handleGenerateAndSave);
     } finally {
       setIsLoading(false);
     }
@@ -67,9 +70,9 @@ const DialogSugestion = ({ setIsOpen, onSuggestionsGenerated, pageData, setIsLoa
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Generar Sugerencias SEO</DialogTitle>
+        <DialogTitle>{t('suggestionPage.dialog.title')}</DialogTitle>
         <DialogDescription className="mt-1 text-sm leading-6">
-          Se generarán sugerencias SEO optimizadas para <span className="font-semibold">{organizationName}</span>.
+          {descriptionStart}<span className="font-semibold">{organizationName}</span>{descriptionEnd}
         </DialogDescription>
       </DialogHeader>
 
@@ -79,14 +82,14 @@ const DialogSugestion = ({ setIsOpen, onSuggestionsGenerated, pageData, setIsLoa
             className="mt-2 w-full sm:mt-0 sm:w-fit"
             variant="neutral"
           >
-            Cancelar
+            {t('common.cancel')}
           </Button>
         </DialogClose>
         <Button
           className="px-4 py-2 rounded-md hover:primary-content disabled:opacity-50 disabled:cursor-not-allowed font-medium"
           onClick={handleGenerateAndSave}
         >
-          Generar Automáticamente
+          {t('suggestionPage.dialog.submit')}
         </Button>
       </DialogFooter>
     </DialogContent>

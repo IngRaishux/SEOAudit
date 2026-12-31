@@ -1,0 +1,87 @@
+---
+title: 'AI llms.txt generator for your website'
+navTitle: llms.txt generator
+description: 'Generate your site llms.txt with AI: we crawl your pages and write the summary and descriptions.'
+publishedAt: 2026-12-29
+tool: llms-txt
+translation: generador-llms-txt
+---
+
+AI assistants like ChatGPT and Perplexity now answer many questions people used to type into Google. An **llms.txt** file gives them a tidy summary of your site in a format they can read easily. With this generator you enter your site URL and, in a few minutes, get a draft ready to review, copy and upload.
+
+## What it is
+
+**llms.txt** is a proposed standard published at [llmstxt.org](https://llmstxt.org). It's a Markdown file that lives at the root of your site, for example `https://www.example.com/llms.txt`, and tells language models what your site is about and which pages matter most.
+
+The format is simple:
+
+- A **title** (H1) with the name of the site or business.
+- A short **summary** inside a blockquote (`>`).
+- **Sections** (H2) with lists of links, each with a one-line description.
+
+Here's an example:
+
+```markdown
+# Maple Street Bakery
+
+> Family bakery in Portland offering sourdough bread, custom cakes and local delivery.
+
+## Products
+
+- [Sourdough bread](https://www.example.com/bread): daily varieties and baking times.
+- [Custom cakes](https://www.example.com/cakes): flavors, sizes and how to order.
+
+## About
+
+- [Contact](https://www.example.com/contact): address, phone and opening hours.
+```
+
+Keep one thing in mind: llms.txt is **a proposal, not an official standard** of any search engine. Each AI system decides whether to read it, and there's no guarantee it will.
+
+## Why it matters
+
+**GEO** (generative engine optimization) is about helping AI search, such as ChatGPT, Perplexity and Google AI Overviews, understand your site. An llms.txt file saves them work: instead of guessing which pages matter, they find a curated list with clear descriptions.
+
+It's one piece, not the whole picture. These also count:
+
+- **Crawl access for AI bots.** If your `robots.txt` blocks them, they can't read your site even if you have an llms.txt. Choose which ones to allow with the [robots.txt generator](/en/tools/robots-txt-generator).
+- **Structured data (JSON-LD)**, which describes your business, products or articles in a way machines understand without ambiguity.
+- **Good titles and meta descriptions.** Besides helping you in Google, they're the raw material for your llms.txt. Check their length with the [SEO character counter](/en/tools/seo-character-counter) and how they look in results with the [SERP simulator](/en/tools/serp-simulator).
+
+## How to use it
+
+1. **Enter your site URL and your email.** If you'd like SEO and GEO tips by email, tick the checkbox; it starts unchecked.
+2. **Pass the anti-bot check.** It's almost always automatic.
+3. **Wait for the crawl.** The tool finds your sitemap and reads up to **10 pages** on the same host, without rendering JavaScript. You'll see the progress on screen.
+4. **Review the result.** Gemini, Google's AI, writes the title, summary, sections and a short description for each link, in your site's language.
+5. **Copy it or download it** as `llms.txt`.
+
+Only the **URL, title and meta description** of each page are sent to the AI. Any link it returns that wasn't crawled is discarded, so it can't make up pages. If the AI fails or doesn't answer in time, you get an llms.txt built only from your page titles and descriptions, with a short notice, and that use doesn't count against your daily limit.
+
+Before uploading it, **review and edit it**: tweak the summary, remove pages that don't add much and add any that are missing. Then upload it to your site root and **keep it updated** when your pages change.
+
+## Frequently asked questions
+
+### How many llms.txt files can I generate for free?
+
+Up to **2 a day** per visitor, and the counter resets at midnight UTC. The crawled pages count against the same daily allowance of **<CupoRastreo /> pages** as the [free SEO audit](/en). If your site has no sitemap or the crawl fails, nothing is charged to the generator limit.
+
+### What happens to my email?
+
+It's stored as a contact, and the llms.txt **isn't emailed**: you see it in full on the page. You only get tips if you ticked the checkbox. See the [privacy policy](/en/privacy-policy) for details.
+
+### Is the result saved?
+
+Only for about **one hour**, and only the person who requested it can see it. Download or copy it before it expires.
+
+### Will having an llms.txt make AI cite my site?
+
+There's no guarantee. It's a proposal that some systems read and others don't. It makes your site easier to understand, but it doesn't ensure citations or rankings.
+
+### My site has more than 10 pages. What should I do?
+
+The free generator works with the first pages it finds. You can add the missing ones by hand using the same format. In a SEObab account, the GEO section builds the llms.txt from your whole site plus your business profile.
+
+### My site is built with JavaScript. Will it work?
+
+The tool doesn't render JavaScript. If your titles and descriptions only appear after scripts load, the result may come out incomplete. A [free SEO audit](/en) shows you what a crawler finds on your pages.
