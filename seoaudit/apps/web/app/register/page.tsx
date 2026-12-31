@@ -15,16 +15,14 @@ export default async function RegisterPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const lang = await getRequestLanguage();
   const invite = await resolveInviteParam((await searchParams).invite);
-  const { auth } = getServerTranslations(lang);
   const legalPaths = {
     es: { terms: legalPath('terms', 'es'), privacy: legalPath('privacy', 'es') },
     en: { terms: legalPath('terms', 'en'), privacy: legalPath('privacy', 'en') },
   };
 
   return (
-    <AuthLayout lang={lang} title={auth.registerTitle} subtitle={auth.registerSubtitle}>
+    <AuthLayout page="register">
       <RegisterForm invite={invite} legalPaths={legalPaths} />
     </AuthLayout>
   );

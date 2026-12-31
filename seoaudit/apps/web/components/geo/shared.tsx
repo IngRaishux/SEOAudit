@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { localizeApiMessage } from '@/lib/i18n/apiMessages';
+import { clientLanguage } from '@/lib/i18n/clientLanguage';
 import { toastError, toastSuccess } from '@/lib/toast';
 
 export type Translate = (path: string, defaultValue?: string) => string;
@@ -19,8 +21,12 @@ export async function requestJson<T>(url: string, init?: RequestInit): Promise<T
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const details = (data as { details?: unknown }).details;
-    const message = (data as { error?: string }).error ?? `HTTP ${res.status}`;
-    throw new ApiError(Array.isArray(details) ? `${message}: ${details.join('; ')}` : message, res.status, details);
+    const lang = clientLanguage();
+    const message = localizeApiMessage((data as { error?: string }).error ?? `HTTP ${res.status}`, lang);
+    const detailText = Array.isArray(details)
+      ? details.map((d) => (typeof d === 'string' ? localizeApiMessage(d, lang) : d)).join('; ')
+      : null;
+    throw new ApiError(detailText === null ? message : `${message}: ${detailText}`, res.status, details);
   }
   return data as T;
 }

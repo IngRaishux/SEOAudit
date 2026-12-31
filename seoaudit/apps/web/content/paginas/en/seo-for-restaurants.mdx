@@ -1,0 +1,108 @@
+---
+title: 'SEO for restaurants: show up when people search where to eat'
+navTitle: SEO for restaurants
+description: 'Audit your restaurant or café SEO for free: title, description, H1 and canonicals, and with a free account your Restaurant JSON-LD. Start now!'
+publishedAt: 2026-12-30
+translation: seo-para-restaurantes
+---
+
+"Tacos near me", "Italian restaurant in Polanco", "café with wifi in Guadalajara". People looking for a place to eat want three facts fast: what food you serve, where you are and whether you're open. If your site doesn't make those clear, Google shows other restaurants, and AI, when asked for a recommendation, mentions the ones that did.
+
+This page covers the most common SEO problems on restaurant and café websites, and what you can check for free with SEObab.
+
+## Common SEO problems for restaurants
+
+- **The menu is an image or a PDF.** It's a restaurant's most visited page, and Google often can't read it well. If your menu only exists as a photo, your dishes don't show up in any search.
+- **Outdated opening hours.** You changed your hours on your Google profile but not on your site, or the other way around. Conflicting data erodes trust, for Google and for your customers.
+- **One site for several locations.** Every location on a single page, without an address, phone and opening hours for each one.
+- **Titles with no cuisine or neighborhood.** "Home" or just the restaurant's name doesn't tell anyone you serve seafood in Ensenada.
+- **Reservations live on another platform.** That's fine, but if your site doesn't link to it or declare it, people coming from Google don't know they can book.
+- **No structured data.** Without a `Restaurant` JSON-LD with your cuisine, menu and hours, Google and AI have to work them out from the text.
+
+## What SEObab checks
+
+### In the free analysis, no sign-up
+
+Enter your site's URL at the bottom of this page. SEObab reads your sitemap and checks every page it finds:
+
+- the **HTTP status**, to see which pages return an error or a redirect;
+- the **title**, whether it exists and is between 30 and 70 characters;
+- the **meta description**, whether it exists and is between 120 and 170 characters;
+- the **H1**, whether there is exactly one;
+- the **canonical**, whether it is missing or points to another URL on your site or to another domain.
+
+It also shows how each page looks in Google's results. The free analysis does not check structured data or render JavaScript: it reads the HTML exactly as your server delivers it.
+
+### In the dashboard, with a free account
+
+With a [free account](/register) you can save your site and use the GEO review:
+
+- a **business profile** where you choose the type of each location, `Restaurant` or `CafeOrCoffeeShop`, and confirm its name, address, phone and opening hours;
+- a **review of each page's JSON-LD**: whether it is missing, invalid, declares another type, lacks required properties (such as phone or address) or recommended ones, or has data that doesn't match the profile;
+- **optional suggestions for the type**: `servesCuisine`, `hasMenu`, `acceptsReservations` and `openingHoursSpecification`;
+- **ready-to-paste JSON-LD blocks**, generated from the profile;
+- your **`llms.txt`** file, so AI search engines find your key pages. You can also try the [llms.txt generator](/en/tools/llms-txt-generator) without an account.
+
+The type's suggestions don't count toward the page's status: they point out what's worth adding, so you can add it to the JSON-LD on your site.
+
+## JSON-LD example for restaurants
+
+Here is an example of structured data for a restaurant. All the data is fictional: replace it with your own and paste it inside a `<script type="application/ld+json">` on the restaurant's page. For a café use `CafeOrCoffeeShop`.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "@id": "https://example.com/#business",
+  "name": "Example Restaurant",
+  "url": "https://example.com/",
+  "description": "Contemporary Mexican cuisine with seasonal ingredients.",
+  "telephone": "+52 55 0000 0000",
+  "image": "https://example.com/img/dining-room.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Ejemplo 789",
+    "addressLocality": "Guadalajara",
+    "addressRegion": "JAL",
+    "postalCode": "44100",
+    "addressCountry": "MX"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 20.6767,
+    "longitude": -103.3475
+  },
+  "openingHours": ["Tu-Sa 13:00-23:00", "Su 13:00-18:00"],
+  "servesCuisine": ["Mexican"],
+  "hasMenu": "https://example.com/menu/",
+  "acceptsReservations": true,
+  "priceRange": "$$",
+  "sameAs": ["https://www.instagram.com/examplerestaurant"]
+}
+```
+
+`hasMenu` points to your menu page. If that page is text, and not just an image or a PDF, your dishes are more likely to show up in search.
+
+## Frequently asked questions
+
+### Should I use `Restaurant` or `CafeOrCoffeeShop`?
+
+`CafeOrCoffeeShop` if coffee is the main thing; `Restaurant` for everything else, from a taco stand to a chef's restaurant. Both are local businesses, so they need an address and a phone number.
+
+### My menu is a PDF. Is that a problem?
+
+Google can read some PDFs, but a text page is easier to index, loads faster on a phone and can be linked with `hasMenu`. If you want to keep the PDF, publish both versions.
+
+### Does SEObab check my Google profile or my reviews?
+
+No. SEObab checks your website: the pages in your sitemap and, in the dashboard, their structured data. Keep your Google Business Profile with the same name, address, phone and hours as your site.
+
+### I have several locations. How do I declare them?
+
+Each location gets its own node, with its own address, phone and hours, on that location's page. The brand is declared as an `Organization` and each location links to it with `parentOrganization`.
+
+## Audit your site
+
+Enter your restaurant's URL. You can crawl up to <CupoRastreo /> pages a day without signing up.
+
+<Analizador />

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { LlmsTxtReport, LlmsTxtStatus } from '@/lib/geo/llmsTxt';
+import { localizeApiMessage } from '@/lib/i18n/apiMessages';
+import { useCurrentLanguage } from '@/lib/i18n/useI18n';
 import { toastError, toastErrorWithRetry } from '@/lib/toast';
 import { Alert, ApiError, CodeBlock, requestJson, type Translate } from './shared';
 
@@ -31,6 +33,7 @@ export function LlmsTxtSection({
   reloadKey: number;
   canEdit?: boolean;
 }) {
+  const uiLang = useCurrentLanguage();
   const [data, setData] = useState<LlmsResponse | null>(null);
   const [loadedKey, setLoadedKey] = useState<number | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -87,7 +90,7 @@ export function LlmsTxtSection({
           <p className="font-semibold">{t('geo.llms.problems')}</p>
           <ul className="list-disc ml-4">
             {report.problems.map((p) => (
-              <li key={p}>{p}</li>
+              <li key={p}>{localizeApiMessage(p, uiLang)}</li>
             ))}
           </ul>
         </Alert>
@@ -97,7 +100,7 @@ export function LlmsTxtSection({
           <p className="font-semibold">{t('geo.llms.warnings')}</p>
           <ul className="list-disc ml-4">
             {report.warnings.map((w) => (
-              <li key={w}>{w}</li>
+              <li key={w}>{localizeApiMessage(w, uiLang)}</li>
             ))}
           </ul>
         </Alert>

@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { Input } from '@seo-optimizer/ui';
+import { useCurrentLanguage, useI18n } from '@/lib/i18n/useI18n';
 
 interface FormFieldProps extends Omit<ComponentPropsWithoutRef<typeof Input>, 'id' | 'hasError'> {
   id: string;
@@ -12,6 +13,7 @@ interface FormFieldProps extends Omit<ComponentPropsWithoutRef<typeof Input>, 'i
 
 /** Campo con etiqueta y mensaje propio debajo (error o ayuda), sin validación nativa del navegador. */
 export function FormField({ id, label, error, hint, optionalLabel, className = '', ...inputProps }: FormFieldProps) {
+  const { t } = useI18n(useCurrentLanguage());
   const messageId = `${id}-message`;
   const message = error ?? hint;
 
@@ -25,6 +27,7 @@ export function FormField({ id, label, error, hint, optionalLabel, className = '
       </div>
       <Input
         id={id}
+        passwordLabels={{ toggle: t('a11y.togglePassword'), show: t('a11y.showPassword'), hide: t('a11y.hidePassword') }}
         hasError={Boolean(error)}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}

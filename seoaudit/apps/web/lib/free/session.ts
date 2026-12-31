@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const FREE_SESSION_COOKIE = 'free_session';
+/** Cookie propia del generador de llms.txt: así no pisa el análisis abierto en otra pestaña. */
+export const FREE_LLMS_SESSION_COOKIE = 'free_llms_session';
 export const FREE_SESSION_TTL_MS = 60 * 60 * 1000;
 
 export interface FreeSession {

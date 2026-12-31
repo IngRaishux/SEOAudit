@@ -12,8 +12,7 @@ import { isOrgRole } from '@/lib/auth/permissions';
 import { SiteDetailsTabs } from '@/components/SiteDetailsTabs';
 import { Card } from '@/components/Card';
 import type { ISite, IPage } from '@/lib/interfaces';
-import { getRequestLanguage, serverT } from '@/lib/i18n/server';
-import { formatMessage } from '@/lib/i18n/format';
+import { TranslatedText } from '@/components/TranslatedText';
 import { SITE_PAGE_LIMIT } from '@/lib/limits';
 import type { PageMetrics } from '@/lib/sitePages/metrics';
 
@@ -94,7 +93,9 @@ export default async function SiteDetailsPage({
     }
   }
   const showPageLimitNotice = siteTotal !== undefined && siteTotal > SITE_PAGE_LIMIT;
-  const language = await getRequestLanguage();
+  const crawledAt = new Date(site.createdAt);
+  const crawledOn = (locale: string) => `${crawledAt.toLocaleDateString(locale)} ${crawledAt.toLocaleTimeString(locale)}`;
+  const crawlStatus = site.crawlStatus || 'pending';
 
   // Serialize pages data for client component
   const serializedPages = JSON.parse(
@@ -108,23 +109,24 @@ export default async function SiteDetailsPage({
         {/* Header */}
         <div className="mb-8">
           <Link href={`/dashboard?org=${site.organizationId}`} className="link link-hover text-sm text-base-content/70 hover:text-base-content mb-4 inline-block">
-            ← Back to Dashboard
+            <TranslatedText path="siteDetails.backToDashboard" />
           </Link>
           <h1 className="text-2xl lg:text-4xl font-bold mb-2 break-all">{site.url}</h1>
           <p className="text-xs lg:text-sm text-base-content/70">
-            Crawled on {new Date(site.createdAt).toLocaleDateString()}{' '}
-            {new Date(site.createdAt).toLocaleTimeString()}
+            <TranslatedText
+              path="siteDetails.crawledOn"
+              values={{ date: { es: crawledOn('es-MX'), en: crawledOn('en-US') } }}
+            />
           </p>
         </div>
 
         {showPageLimitNotice && (
           <div role="status" className="alert alert-info mb-6 text-sm">
             <span>
-              {formatMessage(serverT(language, 'sites.pageLimitNotice'), {
-                shown: pages.length,
-                total: siteTotal ?? pages.length,
-                limit: SITE_PAGE_LIMIT,
-              })}
+              <TranslatedText
+                path="sites.pageLimitNotice"
+                values={{ shown: pages.length, total: siteTotal ?? pages.length, limit: SITE_PAGE_LIMIT }}
+              />
             </span>
           </div>
         )}
@@ -132,10 +134,10 @@ export default async function SiteDetailsPage({
         {site.crawlTruncated && (
           <div role="status" className="alert alert-warning mb-6 text-sm">
             <span>
-              {formatMessage(serverT(language, 'sites.partialNotice'), {
-                crawled: site.pageCount,
-                total: site.sitemapUrlCount ?? site.pageCount,
-              })}
+              <TranslatedText
+                path="sites.partialNotice"
+                values={{ crawled: site.pageCount, total: site.sitemapUrlCount ?? site.pageCount }}
+              />
             </span>
           </div>
         )}
@@ -143,14 +145,14 @@ export default async function SiteDetailsPage({
         {/* Site Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4 mb-8">
           <Card className="p-3 lg:p-4">
-            <p className="text-xs lg:text-sm text-base-content/70 mb-2">Total Pages</p>
+            <p className="text-xs lg:text-sm text-base-content/70 mb-2"><TranslatedText path="siteDetails.totalPages" /></p>
             <p className="text-2xl lg:text-3xl font-bold">{site.pageCount || pages.length}</p>
           </Card>
 
           <Card className="p-3 lg:p-4">
-            <p className="text-xs lg:text-sm text-base-content/70 mb-2">Status</p>
+            <p className="text-xs lg:text-sm text-base-content/70 mb-2"><TranslatedText path="siteDetails.status" /></p>
             <span
-              className={`badge ${
+              className={`badge lowercase ${
                 site.crawlStatus === 'completed'
                   ? 'badge-success'
                   : site.crawlStatus === 'failed'
@@ -158,13 +160,13 @@ export default async function SiteDetailsPage({
                     : 'badge-warning'
               }`}
             >
-              {site.crawlStatus || 'pending'}
+              <TranslatedText path={`sites.crawlStatus.${crawlStatus}`} fallback={crawlStatus} />
             </span>
           </Card>
 
           {site.title && (
             <Card className="p-3 lg:p-4 md:col-span-2 lg:col-span-2">
-              <p className="text-xs lg:text-sm text-base-content/70 mb-2">Page Title</p>
+              <p className="text-xs lg:text-sm text-base-content/70 mb-2"><TranslatedText path="siteDetails.pageTitle" /></p>
               <p className="text-xs lg:text-sm truncate">{site.title}</p>
             </Card>
           )}

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ObjectId } from 'mongodb';
@@ -7,7 +8,7 @@ import { connectToDatabase } from '@/lib/db/mongo';
 import { getInvitationPreview } from '@/lib/invitations/service';
 import { normalizeEmail } from '@/lib/invitations/state';
 import { getRequestLanguage, serverT } from '@/lib/i18n/server';
-import { formatMessage } from '@/lib/i18n/format';
+import { TranslatedText } from '@/components/TranslatedText';
 import { InviteResponse } from '@/components/invitations/InviteResponse';
 import { InviteSignOutButton } from '@/components/invitations/InviteSignOutButton';
 
@@ -39,8 +40,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const lang = await getRequestLanguage();
-  const tr = (key: string) => serverT(lang, `team.acceptPage.${key}`);
+  const tr = (key: string, values?: ComponentProps<typeof TranslatedText>['values']) => (
+    <TranslatedText path={`team.acceptPage.${key}`} values={values} />
+  );
   const preview = await getInvitationPreview(token);
 
   if (preview.status !== 'pending') {
@@ -63,7 +65,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     inviter: preview.inviterName,
     org: preview.organizationName,
     email: preview.email,
-    role: serverT(lang, `team.roles.${preview.role}`),
+    role: { es: serverT('es', `team.roles.${preview.role}`), en: serverT('en', `team.roles.${preview.role}`) },
   };
   const currentEmail = await sessionEmail();
   const encoded = encodeURIComponent(token);
@@ -72,8 +74,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     return (
       <Shell>
         <RiMailOpenLine className="size-10 text-primary" aria-hidden="true" />
-        <h1 className="card-title text-xl">{formatMessage(tr('signedOutTitle'), values)}</h1>
-        <p className="text-base-content/70">{formatMessage(tr('signedOutHint'), values)}</p>
+        <h1 className="card-title text-xl">{tr('signedOutTitle', values)}</h1>
+        <p className="text-base-content/70">{tr('signedOutHint', values)}</p>
         <div className="card-actions flex-col sm:flex-row sm:justify-end">
           <Link href={`/register?invite=${encoded}`} className="btn btn-outline w-full sm:w-auto">
             {tr('register')}
@@ -90,9 +92,9 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     return (
       <Shell>
         <RiErrorWarningLine className="size-10 text-warning" aria-hidden="true" />
-        <h1 className="card-title text-xl">{formatMessage(tr('wrongAccount'), values)}</h1>
+        <h1 className="card-title text-xl">{tr('wrongAccount', values)}</h1>
         <p className="text-base-content/70">
-          {formatMessage(tr('wrongAccountHint'), { ...values, current: currentEmail })}
+          {tr('wrongAccountHint', { ...values, current: currentEmail })}
         </p>
         <div className="card-actions justify-end">
           <InviteSignOutButton callbackUrl={`/login?invite=${encoded}`} label={tr('signOut')} />
@@ -104,8 +106,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   return (
     <Shell>
       <RiMailOpenLine className="size-10 text-primary" aria-hidden="true" />
-      <h1 className="card-title text-xl">{formatMessage(tr('question'), values)}</h1>
-      <p className="text-base-content/70">{formatMessage(tr('roleOffered'), values)}</p>
+      <h1 className="card-title text-xl">{tr('question', values)}</h1>
+      <p className="text-base-content/70">{tr('roleOffered', values)}</p>
       <InviteResponse token={token} />
     </Shell>
   );

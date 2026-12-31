@@ -20,21 +20,24 @@ interface HeaderProps {
   currentOrgId?: string;
   /** Enlaces del menú público por idioma, calculados en el servidor (ver `publicNavItems`). */
   navItems?: Record<Language, NavItem[]>;
+  /** Rutas públicas traducidas con selector ES/EN, calculadas en el servidor (ver `toolLanguagePairs`). */
+  translatedPaths?: Record<Language, string>[];
   /** Herramientas gratuitas activas: "Analizar gratis" en lugar de "Empezar gratis". */
   analyzerEnabled?: boolean;
 }
 
-export function Header({ currentOrganization, currentOrgId, navItems, analyzerEnabled = false }: HeaderProps) {
+export function Header({ currentOrganization, currentOrgId, navItems, translatedPaths, analyzerEnabled = false }: HeaderProps) {
   const { data: session } = useSession();
   const lang = useCurrentLanguage();
   const { t } = useI18n(lang);
   const pathname = usePathname() ?? '';
-  const switcherTarget = languageSwitcherTarget(pathname);
+  const switcherTarget = languageSwitcherTarget(pathname, translatedPaths);
   // Páginas públicas (landing, contenido, blog): menú del sitio. Aplicación y autenticación: null
   const publicLanguage = navItems ? routeLanguageForPath(pathname) : null;
   const publicItems = publicLanguage && navItems ? navItems[publicLanguage] : [];
-  // En las páginas públicas el nombre comparte fila con el menú: uno largo se recorta
-  const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-none';
+  // Un nombre largo se recorta para no sacar los botones de la pantalla; en las páginas públicas,
+  // más, porque comparte fila con el menú
+  const nameWidth = publicLanguage ? 'lg:max-w-48' : 'lg:max-w-md';
   const languageSwitcher = switcherTarget ? (
     <LandingLanguageSwitcher current={switcherTarget.current} paths={switcherTarget.paths} label={t('home.languageSwitcher.label')} />
   ) : null;
@@ -90,7 +93,10 @@ export function Header({ currentOrganization, currentOrgId, navItems, analyzerEn
           <>
             {/* User Info - Hidden on mobile */}
             <div className="hidden md:flex flex-col items-end px-4">
-              <p className={`text-xs lg:text-sm font-medium text-base-content truncate max-w-24 ${nameWidth}`}>
+              <p
+                title={session.user?.name || session.user?.email || undefined}
+                className={`text-xs lg:text-sm font-medium text-base-content truncate max-w-24 ${nameWidth}`}
+              >
                 {session.user?.name || session.user?.email}
               </p>
               {currentOrganization && (

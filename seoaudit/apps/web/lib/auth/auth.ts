@@ -7,8 +7,7 @@ import Organization from '@/lib/models/Organization';
 import Membership from '@/lib/models/Membership';
 import { SIGNUP_METHOD_COOKIE, SIGNUP_METHOD_MAX_AGE } from '@/lib/analytics/signupCookie';
 import { comparePasswords } from '@/lib/password';
-import { createOrganizationWithOwner } from '@/lib/org/createOrganization';
-import { hasPendingInvitation } from '@/lib/invitations/service';
+import { defaultNameFromEmail } from '@/lib/auth/defaultName';
 import { connectToDatabase } from '@/lib/db/mongo';
 import type { JWT } from 'next-auth/jwt';
 import type { Session, User } from 'next-auth';
@@ -82,20 +81,13 @@ export const authConfig = {
           if (!existingUser) {
             const newUser = {
               email: user.email,
-              name: user.name || '',
+              name: user.name?.trim() || defaultNameFromEmail(user.email ?? ''),
               createdAt: new Date(),
               updatedAt: new Date(),
             };
 
-            const result = await usersCollection.insertOne(newUser);
-
-            // Un invitado entra a la organización que lo invitó, sin organización personal
-            if (!(await hasPendingInvitation(user.email))) {
-              await createOrganizationWithOwner(
-                `${user.name || user.email}'s Organization`,
-                result.insertedId.toString()
-              );
-            }
+            // La organización se crea después, en /organizations; un invitado entra a la que lo invitó
+            await usersCollection.insertOne(newUser);
 
             // La medición nunca debe impedir el alta
             try {
@@ -121,11 +113,24 @@ export const authConfig = {
     async jwt({
       token,
       user,
+      trigger,
     }: {
       token: JWT;
       user?: User | null;
       account?: Account | null;
+      trigger?: 'signIn' | 'signUp' | 'update';
     }) {
+      // Tras cambiar el nombre en Ajustes, el cliente llama a update(): se relee de `users`, no se copia lo que envía
+      if (trigger === 'update' && token.email) {
+        try {
+          const { db } = await connectToDatabase();
+          const dbUser = await db.collection('users').findOne({ email: token.email });
+          if (typeof dbUser?.name === 'string' && dbUser.name) token.name = dbUser.name;
+        } catch (error) {
+          console.error('JWT callback - error refreshing user name:', error);
+        }
+      }
+
       if (user) {
         token.email = user.email;
         token.id = user.id;
@@ -134,7 +139,11 @@ export const authConfig = {
           try {
             const { db } = await connectToDatabase();
             const dbUser = await db.collection('users').findOne({ email: user.email });
-            if (dbUser) token.id = dbUser._id.toString();
+            if (dbUser) {
+              token.id = dbUser._id.toString();
+              // Con Google, user.name es el de Google: el nombre de la cuenta (editable en Ajustes) manda
+              if (typeof dbUser.name === 'string' && dbUser.name) token.name = dbUser.name;
+            }
           } catch (error) {
             console.error('JWT callback - error resolving user id:', error);
           }

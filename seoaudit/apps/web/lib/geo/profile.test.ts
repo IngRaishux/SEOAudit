@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import mongoose from 'mongoose';
-import { validateProfile, textIn } from './profile';
+import { parentCandidates, validateProfile, textIn } from './profile';
 import { brisasProfile } from './__fixtures__/profile';
 import BusinessProfile from '@/lib/models/BusinessProfile';
 
@@ -13,10 +13,25 @@ describe('validateProfile', () => {
 
   it('rechaza un tipo fuera del catálogo indicando los permitidos', () => {
     const input = clone();
-    (input.entities[1] as { type: string }).type = 'Restaurant';
+    (input.entities[1] as { type: string }).type = 'Product';
     const result = validateProfile(input);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors[0]).toMatch(/tipo no soportado; permitidos: Organization/);
+  });
+
+  it('acepta los tipos de sector', () => {
+    const input = clone();
+    (input.entities[1] as { type: string }).type = 'Restaurant';
+    expect(validateProfile(input)).toMatchObject({ ok: true });
+  });
+
+  it('una OnlineStore puede ser la organización padre; un negocio local no', () => {
+    const input = clone();
+    (input.entities[1] as { type: string }).type = 'OnlineStore';
+    const keys = parentCandidates(input.entities, { key: 'acapulco' }).map((e) => e.key);
+    expect(keys).toEqual(['grupo', 'org']);
+    expect(parentCandidates(input.entities, { key: 'org' }).map((e) => e.key)).not.toContain('org');
+    expect(parentCandidates(input.entities, { key: 'grupo' }).map((e) => e.key)).not.toContain('acapulco');
   });
 
   it('rechaza un padre inexistente', () => {

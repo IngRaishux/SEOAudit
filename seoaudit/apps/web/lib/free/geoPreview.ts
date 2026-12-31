@@ -1,10 +1,9 @@
 import type { PageSeo } from '@seo-optimizer/crawler';
-import { renderLlmsTxt } from '@/lib/geo/llmsTxt';
+import { buildFallbackLlmsTxt } from './llmsTxtTool';
 import type { FreeGeoPreview } from './types';
 
 export const PREVIEW_MAX_LINES = 12;
 const MAX_LINE_LENGTH = 160;
-const MAX_LINKS = 10;
 
 type PreviewPage = Pick<PageSeo, 'url' | 'title' | 'description'>;
 
@@ -30,21 +29,7 @@ export function buildGeoPreview(pages: readonly PreviewPage[]): FreeGeoPreview |
   const name = clean(home.title) ?? host;
   const description = clean(home.description);
 
-  const llmsTxt = renderLlmsTxt({
-    title: name,
-    summary: description,
-    details: [],
-    sections: [
-      {
-        title: host,
-        links: pages.slice(0, MAX_LINKS).map((page) => ({
-          title: clean(page.title) ?? page.url,
-          url: page.url,
-          description: clean(page.description),
-        })),
-      },
-    ],
-  });
+  const llmsTxt = buildFallbackLlmsTxt(pages);
   const entity = { name, url: origin, description };
   const jsonLd = JSON.stringify(
     { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', ...entity }, { '@type': 'Organization', ...entity }] },

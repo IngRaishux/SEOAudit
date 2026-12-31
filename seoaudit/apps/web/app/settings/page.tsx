@@ -4,10 +4,84 @@ import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { redirect } from 'next/navigation';
 import { useI18n, useCurrentLanguage, setLanguage } from '@/lib/i18n/useI18n';
-import type { Language } from '@/lib/i18n/ui';
+import { translations, type Language } from '@/lib/i18n/ui';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/Card';
 import { Button } from '@seo-optimizer/ui';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { FormField } from '@/components/auth/FormField';
+
+/** Nombre de la cuenta: se guarda en `users` y se copia al token de sesión sin cerrar sesión. */
+function ProfileCard({ initialName, t }: { initialName: string; t: (key: string) => string }) {
+  const { update } = useSession();
+  const [name, setName] = useState(initialName);
+  const [error, setError] = useState<string | undefined>();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError(t('validation.required'));
+      document.getElementById('profileName')?.focus();
+      return;
+    }
+
+    setError(undefined);
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/user/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setName(data.name);
+        await update({ name: data.name });
+        toastSuccess(t('userSettings.profile.saved'), t('common.success'));
+      } else if (data.code === 'VALIDATION_ERROR') {
+        setError(t('validation.required'));
+      } else {
+        toastError(t('errors.serverError'), t('common.error'));
+      }
+    } catch (err) {
+      console.error('Error saving profile:', err);
+      toastError(t('errors.serverError'), t('common.error'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('userSettings.profile.title')}</CardTitle>
+      </CardHeader>
+      <form noValidate onSubmit={handleSubmit}>
+        <CardContent>
+          <FormField
+            id="profileName"
+            type="text"
+            autoComplete="name"
+            label={t('userSettings.profile.name')}
+            value={name}
+            maxLength={100}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError(undefined);
+            }}
+            error={error}
+            disabled={isSaving}
+          />
+        </CardContent>
+        <CardFooter>
+          <Button type="submit" variant="primary" isLoading={isSaving} loadingText={t('common.loading')}>
+            {t('userSettings.profile.save')}
+          </Button>
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
 
 export default function UserSettingsPage() {
   const { data: session, status } = useSession();
@@ -26,8 +100,9 @@ export default function UserSettingsPage() {
     setLanguageState(currentLang);
   }
 
-  // Mientras useSession carga, session es undefined: redirigir entonces sacaba a usuarios con sesión
-  if (status === 'loading') {
+  // Mientras useSession carga, session es undefined: redirigir entonces sacaba a usuarios con sesión.
+  // update() también pone 'loading', pero conserva la sesión: ahí la página no debe desmontarse
+  if (status === 'loading' && !session) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <span className="loading loading-spinner loading-lg" aria-label={t('common.loading')} />
@@ -40,6 +115,8 @@ export default function UserSettingsPage() {
   }
 
   const handleSave = async () => {
+    // `t` es la del render anterior: los avisos usan el idioma recién elegido, como el resto de la página
+    const { userSettings, errors } = translations[language];
     try {
       setLanguage(language);
 
@@ -55,14 +132,14 @@ export default function UserSettingsPage() {
       });
 
       if (res.ok) {
-        toastSuccess(t('userSettings.saved'), t('common.success'));
+        toastSuccess(userSettings.saved);
         setTimeout(() => window.location.reload(), 800);
       } else {
-        toastError(t('errors.serverError'), t('common.error'));
+        toastError(errors.serverError);
       }
     } catch (error) {
       console.error('Error saving settings:', error);
-      toastError(t('errors.serverError'), t('common.error'));
+      toastError(errors.serverError);
     }
   };
 
@@ -72,6 +149,8 @@ export default function UserSettingsPage() {
         <h1 className="text-4xl font-bold mb-8">{t('userSettings.title')}</h1>
 
         <div className="space-y-6">
+          <ProfileCard initialName={session.user.name ?? ''} t={t} />
+
           {/* User Information Card */}
           <Card>
             <CardHeader>
@@ -81,17 +160,9 @@ export default function UserSettingsPage() {
               <div className="space-y-4">
                 <div>
                   <p className="text-sm text-base-content/70 mb-1">
-                    {t('common.name')}
-                  </p>
-                  <p className="text-base-content font-medium">
-                    {session.user.name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-base-content/70 mb-1">
                     {t('common.email')}
                   </p>
-                  <p className="text-base-content font-medium">
+                  <p className="text-base-content font-medium break-words">
                     {session.user.email}
                   </p>
                 </div>
@@ -144,9 +215,9 @@ export default function UserSettingsPage() {
                   }
                   className="select select-bordered w-full"
                 >
-                  <option value="system">System</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
+                  <option value="system">{t('userSettings.themes.system')}</option>
+                  <option value="light">{t('userSettings.themes.light')}</option>
+                  <option value="dark">{t('userSettings.themes.dark')}</option>
                 </select>
               </div>
 

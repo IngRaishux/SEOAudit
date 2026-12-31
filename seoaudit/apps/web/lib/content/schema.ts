@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TOOL_IDS } from '../tools/registry';
 
 /**
  * Frontmatter del contenido MDX (páginas de contenido y artículos del blog). El tipo, el idioma y
@@ -9,7 +10,7 @@ import { z } from 'zod';
 export const CONTENT_LANGUAGES = ['es', 'en'] as const;
 export type ContentLanguage = (typeof CONTENT_LANGUAGES)[number];
 
-export const CONTENT_KINDS = ['page', 'post'] as const;
+export const CONTENT_KINDS = ['page', 'post', 'tool'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
 
 /** Slug de URL: minúsculas, dígitos y guiones, sin guion al principio ni al final. */
@@ -46,27 +47,41 @@ const canonical = z
   .string()
   .refine((value) => value.startsWith('/') || /^https?:\/\//.test(value), 'Canonical no válida: usa una URL absoluta o una ruta que empiece por /');
 
-export const frontmatterSchema = z
-  .object({
-    title: z.string().trim().min(1, 'Falta el título'),
-    /** Nombre corto para enlaces de navegación (pie); sin él se usa el título. */
-    navTitle: z.string().trim().min(1).max(40, 'navTitle: máximo 40 caracteres').optional(),
-    description: z.string().trim().min(1, 'Falta la descripción'),
-    publishedAt: isoDate,
-    updatedAt: isoDate.optional(),
-    canonical: canonical.optional(),
-    author: z.string().trim().min(1).optional(),
-    /** Slug de la traducción en el otro idioma, del mismo tipo. */
-    translation: slug.optional(),
-    draft: z.boolean().default(false),
-    /** Página pública que no debe indexarse (legales): fuera del sitemap, de llms.txt y de "Recursos". */
-    noindex: z.boolean().default(false),
-    lang: z.enum(CONTENT_LANGUAGES).optional(),
-    slug: slug.optional(),
+const baseFrontmatter = z.object({
+  title: z.string().trim().min(1, 'Falta el título'),
+  /** Nombre corto para enlaces de navegación (pie); sin él se usa el título. */
+  navTitle: z.string().trim().min(1).max(40, 'navTitle: máximo 40 caracteres').optional(),
+  description: z.string().trim().min(1, 'Falta la descripción'),
+  publishedAt: isoDate,
+  updatedAt: isoDate.optional(),
+  canonical: canonical.optional(),
+  author: z.string().trim().min(1).optional(),
+  /** Slug de la traducción en el otro idioma, del mismo tipo. */
+  translation: slug.optional(),
+  draft: z.boolean().default(false),
+  /** Página pública que no debe indexarse (legales): fuera del sitemap, de llms.txt y de "Recursos". */
+  noindex: z.boolean().default(false),
+  lang: z.enum(CONTENT_LANGUAGES).optional(),
+  slug: slug.optional(),
+});
+
+/** Frontmatter de páginas y artículos. */
+export const frontmatterSchema = baseFrontmatter.strict();
+
+/** Frontmatter de las herramientas: además exige qué herramienta interactiva se muestra. */
+export const toolFrontmatterSchema = baseFrontmatter
+  .extend({
+    tool: z.enum(TOOL_IDS, {
+      errorMap: () => ({ message: `Herramienta desconocida: usa ${TOOL_IDS.join(', ')}` }),
+    }),
   })
   .strict();
 
-export type Frontmatter = z.output<typeof frontmatterSchema>;
+export function frontmatterSchemaFor(kind: ContentKind) {
+  return kind === 'tool' ? toolFrontmatterSchema : frontmatterSchema;
+}
+
+export type Frontmatter = z.output<typeof frontmatterSchema> & { tool?: z.output<typeof toolFrontmatterSchema>['tool'] };
 
 /** Error de contenido que nombra el archivo y, si aplica, el campo. */
 export class ContentError extends Error {
@@ -77,8 +92,8 @@ export class ContentError extends Error {
 }
 
 /** Valida un frontmatter fuera de content-collections (tests y validaciones de conjunto). */
-export function parseFrontmatter(file: string, data: unknown): Frontmatter {
-  const result = frontmatterSchema.safeParse(data);
+export function parseFrontmatter(file: string, data: unknown, kind: ContentKind = 'page'): Frontmatter {
+  const result = frontmatterSchemaFor(kind).safeParse(data);
   if (result.success) return result.data;
   const details = result.error.issues
     .map((issue) => `${issue.path.join('.') || '(raíz)'}: ${issue.message}`)

@@ -1,0 +1,108 @@
+---
+title: 'SEO para restaurantes: aparece cuando buscan dónde comer'
+navTitle: SEO para restaurantes
+description: 'Audita gratis el SEO de tu restaurante o cafetería: title, description, H1 y canonicals, y con una cuenta gratis tu JSON-LD de Restaurant. ¡Empieza!'
+publishedAt: 2026-12-30
+translation: seo-for-restaurants
+---
+
+"Tacos cerca de mí", "restaurante italiano en Polanco", "cafetería con wifi en Guadalajara". Quien busca dónde comer quiere tres datos rápido: qué cocina sirves, dónde estás y si estás abierto. Si tu sitio no los deja claros, Google muestra otros restaurantes, y la IA, cuando le piden una recomendación, menciona a quien sí los dejó claros.
+
+Esta página te explica los problemas SEO más comunes en sitios de restaurantes y cafeterías, y qué puedes revisar gratis con SEObab.
+
+## Problemas típicos de los restaurantes
+
+- **El menú es una imagen o un PDF.** Es la página más visitada de un restaurante y muchas veces Google no puede leerla bien. Si tu menú solo existe como foto, los platillos no aparecen en ninguna búsqueda.
+- **El horario está desactualizado.** Cambiaste el horario en tu perfil de Google, pero no en tu sitio, o al revés. Los datos contradictorios generan desconfianza en Google y en tus clientes.
+- **Un sitio para varias sucursales.** Todas las sucursales en una página, sin una dirección, un teléfono y un horario para cada una.
+- **Titles sin tipo de cocina ni zona.** "Inicio" o solo el nombre del restaurante no le dicen a nadie que sirves mariscos en Ensenada.
+- **Las reservas viven en otra plataforma.** No está mal, pero si tu sitio no enlaza a ellas ni lo declara, quien llega por Google no sabe que puede reservar.
+- **Sin datos estructurados.** Sin un JSON-LD de `Restaurant` con tu cocina, tu menú y tu horario, Google y la IA tienen que deducirlos del texto.
+
+## Qué detecta SEObab
+
+### En el análisis gratis, sin registrarte
+
+Escribe la URL de tu sitio al final de esta página. SEObab lee tu sitemap y revisa cada página que encuentra:
+
+- el **estado HTTP**, para ver qué páginas responden con error o redirección;
+- el **title**, si existe y si mide entre 30 y 70 caracteres;
+- la **meta description**, si existe y si mide entre 120 y 170 caracteres;
+- el **H1**, si hay uno y solo uno;
+- la **canonical**, si falta, si apunta a otra URL de tu sitio o a otro dominio.
+
+También te enseña cómo se ve cada página en los resultados de Google. El análisis gratis no revisa datos estructurados ni renderiza JavaScript: lee el HTML tal como lo entrega tu servidor.
+
+### En el panel, con una cuenta gratis
+
+Con una [cuenta gratis](/register) puedes guardar tu sitio y usar la revisión GEO:
+
+- un **perfil del negocio** donde eliges el tipo de cada sucursal, `Restaurant` o `CafeOrCoffeeShop`, y confirmas su nombre, dirección, teléfono y horario;
+- la **revisión del JSON-LD de cada página**: si falta, si no es válido, si declara otro tipo, si le faltan propiedades requeridas (como el teléfono o la dirección) o recomendadas, y si sus datos no coinciden con el perfil;
+- **sugerencias opcionales del tipo**: `servesCuisine`, `hasMenu`, `acceptsReservations` y `openingHoursSpecification`;
+- **bloques de JSON-LD listos para pegar** en tu sitio, generados desde el perfil;
+- tu archivo **`llms.txt`**, para que los buscadores con IA encuentren tus páginas clave. También puedes probar el [generador de llms.txt](/herramientas/generador-llms-txt) sin cuenta.
+
+Las sugerencias del tipo no cuentan para el estado de la página: te avisan de lo que vale la pena añadir, para que lo agregues tú en el JSON-LD de tu sitio.
+
+## Ejemplo de JSON-LD para restaurantes
+
+Este es un ejemplo de datos estructurados para un restaurante. Todos los datos son ficticios: cámbialos por los tuyos y pégalo en un `<script type="application/ld+json">` de la página del restaurante. Para una cafetería usa `CafeOrCoffeeShop`.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "@id": "https://ejemplo.com/#business",
+  "name": "Restaurante Ejemplo",
+  "url": "https://ejemplo.com/",
+  "description": "Cocina mexicana contemporánea con ingredientes de temporada.",
+  "telephone": "+52 55 0000 0000",
+  "image": "https://ejemplo.com/img/comedor.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Ejemplo 789",
+    "addressLocality": "Guadalajara",
+    "addressRegion": "JAL",
+    "postalCode": "44100",
+    "addressCountry": "MX"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 20.6767,
+    "longitude": -103.3475
+  },
+  "openingHours": ["Tu-Sa 13:00-23:00", "Su 13:00-18:00"],
+  "servesCuisine": ["Mexicana"],
+  "hasMenu": "https://ejemplo.com/menu/",
+  "acceptsReservations": true,
+  "priceRange": "$$",
+  "sameAs": ["https://www.instagram.com/restauranteejemplo"]
+}
+```
+
+`hasMenu` apunta a la página de tu menú. Que esa página sea texto, y no solo una imagen o un PDF, ayuda a que tus platillos aparezcan en las búsquedas.
+
+## Preguntas frecuentes
+
+### ¿Uso `Restaurant` o `CafeOrCoffeeShop`?
+
+`CafeOrCoffeeShop` si lo principal es el café; `Restaurant` para todo lo demás, desde una taquería hasta un restaurante de autor. Los dos son negocios locales, así que necesitan dirección y teléfono.
+
+### Mi menú está en PDF, ¿es un problema?
+
+Google puede leer algunos PDF, pero una página de texto es más fácil de indexar, carga más rápido en el celular y puedes enlazarla con `hasMenu`. Si no quieres quitar el PDF, publica las dos versiones.
+
+### ¿SEObab revisa mi perfil de Google o mis reseñas?
+
+No. SEObab revisa tu sitio web: las páginas de tu sitemap y, en el panel, sus datos estructurados. Mantén tu perfil de empresa en Google con el mismo nombre, dirección, teléfono y horario que tu sitio.
+
+### Tengo varias sucursales, ¿cómo lo declaro?
+
+Cada sucursal lleva su propio nodo, con su dirección, teléfono y horario, en la página de esa sucursal. La marca se declara como `Organization` y cada sucursal la enlaza con `parentOrganization`.
+
+## Audita tu sitio
+
+Escribe la URL de tu restaurante. Puedes rastrear hasta <CupoRastreo /> páginas al día sin registrarte.
+
+<Analizador />

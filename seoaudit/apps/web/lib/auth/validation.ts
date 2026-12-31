@@ -1,7 +1,7 @@
 // Reglas de validación de los formularios de acceso. Devuelven, por campo inválido,
 // la clave i18n del mensaje; un objeto vacío significa que el formulario es válido.
 
-export const PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_MIN_LENGTH = 8;
 
 // Solo descarta errores evidentes; la validación definitiva la hace el servidor
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,10 +14,8 @@ export interface LoginValues {
 }
 
 export interface RegistrationValues {
-  name: string;
   email: string;
   password: string;
-  confirmPassword: string;
 }
 
 function emailError(email: string): string | undefined {
@@ -38,24 +36,13 @@ export function validateLogin({ email, password }: LoginValues): FieldErrors<key
   });
 }
 
-export function validateRegistration({
-  name,
-  email,
-  password,
-  confirmPassword,
-}: RegistrationValues): FieldErrors<keyof RegistrationValues> {
+export function validateRegistration({ email, password }: RegistrationValues): FieldErrors<keyof RegistrationValues> {
   return withoutEmpty({
-    name: name.trim() ? undefined : 'validation.required',
     email: emailError(email),
     password: !password
       ? 'validation.required'
       : password.length < PASSWORD_MIN_LENGTH
         ? 'auth.passwordMinLength'
-        : undefined,
-    confirmPassword: !confirmPassword
-      ? 'validation.required'
-      : confirmPassword !== password
-        ? 'auth.passwordsDoNotMatch'
         : undefined,
   });
 }

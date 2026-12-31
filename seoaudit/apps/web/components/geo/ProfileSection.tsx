@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { BusinessKind, Facts, ProfileEntity, ProfileInput, Source, Texts } from '@/lib/geo/profile';
-import { BUSINESS_KINDS } from '@/lib/geo/profile';
+import { BUSINESS_KINDS, parentCandidates } from '@/lib/geo/profile';
 import { SUPPORTED_TYPES, familyOf } from '@/lib/geo/rules';
 import { entityId } from '@/lib/geo/url';
 import { toastError, toastErrorWithRetry, toastSuccess } from '@/lib/toast';
@@ -343,7 +343,7 @@ function EntityCard({
 
   const address = entity.facts.address;
   const geo = entity.facts.geo;
-  const parents = profile.entities.filter((e) => e.key !== entity.key && familyOf(e.type) === 'Organization' && e.type === 'Organization');
+  const parents = parentCandidates(profile.entities, entity);
   const text = <K extends keyof Texts>(key: K) =>
     (entity.texts[key] as Record<string, { value: unknown; source: Source }> | undefined)?.[lang];
 

@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next';
+import { agencyFaqItems } from '@/lib/agencies/faq';
 import { AGENCY_PATHS, agencyPath } from '@/lib/agencies/paths';
 import { BRAND_NAME, siteUrl } from '@/lib/brand';
+import { CONTACT_ADDRESS } from '@/lib/contact/config';
+import { legalPath } from '@/lib/content/legal';
 import { landingPath } from '@/lib/i18n/language';
 import { getServerTranslations } from '@/lib/i18n/server';
 import type { Language } from '@/lib/i18n/ui';
@@ -8,6 +11,7 @@ import {
   blogIndexPath,
   canonicalFor,
   contentPath,
+  toolsIndexPath,
   translationOf,
   type ContentEntry,
 } from '@/lib/content/entries';
@@ -41,8 +45,13 @@ export const AI_CRAWLERS = [
   'Bingbot',
 ];
 
-function absolute(path: string): string {
-  return new URL(path, siteUrl()).href;
+/**
+ * URL absoluta pública. La portada se escribe sin barra final (`https://seobab.com`), igual que
+ * Next en la canonical, `og:url` y hreflang: así coincide en sitemap, JSON-LD y llms.txt.
+ */
+export function publicUrl(path: string): string {
+  const url = new URL(path, siteUrl());
+  return url.pathname === '/' && !url.search && !url.hash ? url.origin : url.href;
 }
 
 export function robotsConfig(): MetadataRoute.Robots {
@@ -53,7 +62,6 @@ export function robotsConfig(): MetadataRoute.Robots {
       { userAgent: AI_CRAWLERS, allow: '/', disallow: PRIVATE_PATHS },
     ],
     sitemap: `${origin}/sitemap.xml`,
-    host: origin,
   };
 }
 
@@ -74,8 +82,8 @@ function lastModifiedOf(entry: Pick<ContentEntry, 'publishedAt' | 'updatedAt'>):
 
 /**
  * Todas las URLs públicas indexables: las dos landings, la página para agencias en los dos
- * idiomas, el índice del blog de cada idioma que
- * tenga artículos y el contenido publicado. `content` debe venir ya filtrado por
+ * idiomas, el índice del blog y el de herramientas de cada idioma que tenga contenido de ese tipo,
+ * y el contenido publicado. `content` debe venir ya filtrado por
  * `publishedContent()`, así un borrador nunca aparece ni como traducción.
  */
 export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
@@ -105,6 +113,19 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
     });
   }
 
+  const toolLanguages = LANDING_LANGUAGES.filter((lang) => content.some((e) => e.kind === 'tool' && e.lang === lang));
+  for (const lang of toolLanguages) {
+    const tools = content.filter((e) => e.kind === 'tool' && e.lang === lang);
+    routes.push({
+      path: toolsIndexPath(lang),
+      lang,
+      lastModified: tools.map(lastModifiedOf).sort().at(-1),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      ...(toolLanguages.length === 2 && { alternates: { es: toolsIndexPath('es'), en: toolsIndexPath('en') } }),
+    });
+  }
+
   for (const entry of content.filter((e) => !e.noindex)) {
     // `content` ya está filtrado: sin entorno, translationOf no vuelve a descartar borradores
     const translation = translationOf(content, entry, undefined);
@@ -112,8 +133,8 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
       path: contentPath(entry),
       lang: entry.lang,
       lastModified: lastModifiedOf(entry),
-      changeFrequency: entry.kind === 'page' ? 'weekly' : 'monthly',
-      priority: entry.kind === 'page' ? 0.9 : 0.6,
+      changeFrequency: entry.kind === 'post' ? 'monthly' : 'weekly',
+      priority: { page: 0.9, tool: 0.8, post: 0.6 }[entry.kind],
       ...(translation && {
         alternates: entry.lang === 'es'
           ? { es: contentPath(entry), en: contentPath(translation) }
@@ -126,16 +147,16 @@ export function publicRoutes(content: readonly ContentEntry[]): PublicRoute[] {
 
 export function sitemapEntries(content: readonly ContentEntry[]): MetadataRoute.Sitemap {
   return publicRoutes(content).map((route) => ({
-    url: absolute(route.path),
+    url: publicUrl(route.path),
     ...(route.lastModified && { lastModified: route.lastModified }),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
     ...(route.alternates && {
       alternates: {
         languages: {
-          es: absolute(route.alternates.es),
-          en: absolute(route.alternates.en),
-          'x-default': absolute(route.alternates.es),
+          es: publicUrl(route.alternates.es),
+          en: publicUrl(route.alternates.en),
+          'x-default': publicUrl(route.alternates.es),
         },
       },
     }),
@@ -149,10 +170,10 @@ export function sitemapEntries(content: readonly ContentEntry[]): MetadataRoute.
 export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
   const es = getServerTranslations('es').home.meta;
   const en = getServerTranslations('en').home.meta;
-  const esHome = absolute(landingPath('es'));
-  const enHome = absolute(landingPath('en'));
+  const esHome = publicUrl(landingPath('es'));
+  const enHome = publicUrl(landingPath('en'));
   const agencies = { es: getServerTranslations('es').agencies.meta, en: getServerTranslations('en').agencies.meta };
-  const registerUrl = absolute('/register');
+  const registerUrl = publicUrl('/register');
 
   return [
     `# ${BRAND_NAME}`,
@@ -167,15 +188,32 @@ export function buildLlmsTxt(content: readonly ContentEntry[] = []): string {
     '',
     `- [${BRAND_NAME} (Español)](${esHome}): Página principal en español: qué hace SEObab y sus funciones.`,
     `- [${BRAND_NAME} (English)](${enHome}): Home page in English: what SEObab does and its main features.`,
-    `- [${agencies.es.title} (Español)](${absolute(agencyPath('es'))}): ${agencies.es.description}`,
-    `- [${agencies.en.title} (English)](${absolute(agencyPath('en'))}): ${agencies.en.description}`,
+    `- [${agencies.es.title} (Español)](${publicUrl(agencyPath('es'))}): ${agencies.es.description}`,
+    `- [${agencies.en.title} (English)](${publicUrl(agencyPath('en'))}): ${agencies.en.description}`,
     '',
-    ...contentLlmsSection(content),
+    ...toolsLlmsSection(content),
+    ...contentLlmsSection(content.filter((e) => e.kind !== 'tool')),
     '## Opcional / Optional',
     '',
     `- [Crear cuenta / Create account](${registerUrl}): Alta de cuenta para empezar a rastrear un sitio. / Create an account to start crawling a site.`,
     '',
   ].join('\n');
+}
+
+/** Sección de llms.txt con los índices y las herramientas publicadas. */
+function toolsLlmsSection(content: readonly ContentEntry[]): string[] {
+  const tools = content.filter((e) => e.kind === 'tool' && !e.noindex);
+  if (tools.length === 0) return [];
+  const indexLines = LANDING_LANGUAGES.filter((lang) => tools.some((e) => e.lang === lang)).map((lang) => {
+    const { index } = getServerTranslations(lang).tools;
+    const language = lang === 'es' ? 'Español' : 'English';
+    return `- [${index.title} (${language})](${publicUrl(toolsIndexPath(lang))}): ${index.metaDescription}`;
+  });
+  const toolLines = tools.map((entry) => {
+    const language = entry.lang === 'es' ? 'Español' : 'English';
+    return `- [${entry.title} (${language})](${canonicalFor(entry)}): ${entry.description}`;
+  });
+  return ['## Herramientas / Tools', '', ...indexLines, ...toolLines, ''];
 }
 
 /** Sección de llms.txt con el contenido publicado (páginas primero, luego artículos). */
@@ -197,7 +235,7 @@ function contentLlmsSection(content: readonly ContentEntry[]): string[] {
 export function landingJsonLd(lang: Language): Record<string, unknown> {
   const { home } = getServerTranslations(lang);
   const origin = siteUrl().origin;
-  const homeUrl = absolute(landingPath(lang));
+  const homeUrl = publicUrl(landingPath(lang));
   const organizationId = `${origin}/#organization`;
   const websiteId = `${origin}/#website`;
   const applicationId = `${origin}/#application`;
@@ -205,7 +243,7 @@ export function landingJsonLd(lang: Language): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      ...siteNodes(),
+      ...siteNodes(lang),
       {
         '@type': 'WebPage',
         '@id': `${homeUrl}#webpage`,
@@ -221,12 +259,32 @@ export function landingJsonLd(lang: Language): Record<string, unknown> {
         '@id': applicationId,
         name: BRAND_NAME,
         description: home.meta.summary,
-        url: `${origin}/`,
+        url: publicUrl('/'),
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         publisher: { '@id': organizationId },
       },
+      faqNode(homeUrl, home.faq.items),
     ],
+  };
+}
+
+/** Pregunta y respuesta tal como se muestran en la página, con los marcadores ya resueltos. */
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+/** `FAQPage` con las mismas preguntas que muestra la página. */
+function faqNode(url: string, items: readonly FaqItem[]): Record<string, unknown> {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
   };
 }
 
@@ -235,25 +293,44 @@ function siteIds() {
   return { origin, organizationId: `${origin}/#organization`, websiteId: `${origin}/#website` };
 }
 
-/** Organization y WebSite: los mismos nodos (`@id`) en todas las páginas públicas. */
-function siteNodes(): Record<string, unknown>[] {
-  const { origin, organizationId, websiteId } = siteIds();
+/**
+ * Organization y WebSite: los mismos nodos (`@id`) en todas las páginas públicas. El contacto
+ * enlaza la página de contacto del idioma de la página; sin ella, solo queda el correo.
+ * Sin `sameAs`, `offers` ni `aggregateRating`: no hay perfiles, precios ni reseñas que declarar.
+ */
+function siteNodes(lang: Language): Record<string, unknown>[] {
+  const { organizationId, websiteId } = siteIds();
+  const home = publicUrl('/');
+  const contactPath = legalPath('contact', lang);
   return [
-    { '@type': 'Organization', '@id': organizationId, name: BRAND_NAME, url: `${origin}/` },
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: BRAND_NAME,
+      url: home,
+      logo: publicUrl('/brand/seobab-logo.svg'),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: CONTACT_ADDRESS,
+        availableLanguage: ['es', 'en'],
+        ...(contactPath && { url: publicUrl(contactPath) }),
+      },
+    },
     {
       '@type': 'WebSite',
       '@id': websiteId,
       name: BRAND_NAME,
-      url: `${origin}/`,
+      url: home,
       inLanguage: ['es', 'en'],
       publisher: { '@id': organizationId },
     },
   ];
 }
 
-const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string }> = {
-  es: { home: 'Inicio', blog: 'Blog' },
-  en: { home: 'Home', blog: 'Blog' },
+const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string; tools: string }> = {
+  es: { home: 'Inicio', blog: 'Blog', tools: 'Herramientas' },
+  en: { home: 'Home', blog: 'Blog', tools: 'Tools' },
 };
 
 /**
@@ -265,8 +342,8 @@ export function contentJsonLd(entry: ContentEntry): Record<string, unknown> {
   const url = canonicalFor(entry);
   const labels = BREADCRUMB_LABELS[entry.lang];
   const crumbs = [
-    { name: labels.home, url: absolute(landingPath(entry.lang)) },
-    ...(entry.kind === 'post' ? [{ name: labels.blog, url: absolute(blogIndexPath(entry.lang)) }] : []),
+    { name: labels.home, url: publicUrl(landingPath(entry.lang)) },
+    ...(entry.kind === 'post' ? [{ name: labels.blog, url: publicUrl(blogIndexPath(entry.lang)) }] : []),
     { name: entry.title, url },
   ];
   const breadcrumbId = `${url}#breadcrumb`;
@@ -304,7 +381,7 @@ export function contentJsonLd(entry: ContentEntry): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      ...siteNodes(),
+      ...siteNodes(entry.lang),
       main,
       breadcrumbNode(breadcrumbId, crumbs),
     ],
@@ -324,17 +401,99 @@ function breadcrumbNode(id: string, crumbs: { name: string; url: string }[]): Re
   };
 }
 
-/** JSON-LD de la página para agencias: `WebPage` y `BreadcrumbList`. Sin `offers`: no hay precios. */
-export function agencyJsonLd(lang: Language): Record<string, unknown> {
+/**
+ * JSON-LD de una herramienta: `WebPage`, `BreadcrumbList` (Inicio → Herramientas → herramienta) y
+ * `WebApplication` gratuita. Sin `offers` ni `FAQPage`: las preguntas frecuentes van en el texto.
+ */
+export function toolJsonLd(entry: ContentEntry): Record<string, unknown> {
   const { organizationId, websiteId } = siteIds();
-  const { agencies, publicNav } = getServerTranslations(lang);
-  const url = absolute(agencyPath(lang));
+  const url = canonicalFor(entry);
+  const labels = BREADCRUMB_LABELS[entry.lang];
+  const breadcrumbId = `${url}#breadcrumb`;
+  const applicationId = `${url}#application`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...siteNodes(entry.lang),
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        name: entry.title,
+        description: entry.description,
+        url,
+        inLanguage: entry.lang,
+        datePublished: entry.publishedAt,
+        dateModified: entry.updatedAt ?? entry.publishedAt,
+        isPartOf: { '@id': websiteId },
+        publisher: { '@id': organizationId },
+        breadcrumb: { '@id': breadcrumbId },
+        mainEntity: { '@id': applicationId },
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': applicationId,
+        name: entry.navTitle ?? entry.title,
+        description: entry.description,
+        url,
+        inLanguage: entry.lang,
+        applicationCategory: 'SEOTool',
+        operatingSystem: 'Web',
+        browserRequirements: 'Requires JavaScript',
+        isAccessibleForFree: true,
+        publisher: { '@id': organizationId },
+      },
+      breadcrumbNode(breadcrumbId, [
+        { name: labels.home, url: publicUrl(landingPath(entry.lang)) },
+        { name: labels.tools, url: publicUrl(toolsIndexPath(entry.lang)) },
+        { name: entry.navTitle ?? entry.title, url },
+      ]),
+    ],
+  };
+}
+
+/** JSON-LD del índice de herramientas: `CollectionPage` con sus herramientas y `BreadcrumbList`. */
+export function toolsIndexJsonLd(lang: Language, tools: readonly ContentEntry[]): Record<string, unknown> {
+  const { organizationId, websiteId } = siteIds();
+  const { tools: texts } = getServerTranslations(lang);
+  const url = publicUrl(toolsIndexPath(lang));
   const breadcrumbId = `${url}#breadcrumb`;
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      ...siteNodes(),
+      ...siteNodes(lang),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#webpage`,
+        name: texts.index.title,
+        description: texts.index.metaDescription,
+        url,
+        inLanguage: lang,
+        isPartOf: { '@id': websiteId },
+        publisher: { '@id': organizationId },
+        breadcrumb: { '@id': breadcrumbId },
+        hasPart: tools.map((tool) => ({ '@id': `${canonicalFor(tool)}#application` })),
+      },
+      breadcrumbNode(breadcrumbId, [
+        { name: BREADCRUMB_LABELS[lang].home, url: publicUrl(landingPath(lang)) },
+        { name: BREADCRUMB_LABELS[lang].tools, url },
+      ]),
+    ],
+  };
+}
+
+/** JSON-LD de la página para agencias: `WebPage` y `BreadcrumbList`. Sin `offers`: no hay precios. */
+export function agencyJsonLd(lang: Language): Record<string, unknown> {
+  const { organizationId, websiteId } = siteIds();
+  const { agencies, publicNav } = getServerTranslations(lang);
+  const url = publicUrl(agencyPath(lang));
+  const breadcrumbId = `${url}#breadcrumb`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...siteNodes(lang),
       {
         '@type': 'WebPage',
         '@id': `${url}#webpage`,
@@ -347,9 +506,10 @@ export function agencyJsonLd(lang: Language): Record<string, unknown> {
         breadcrumb: { '@id': breadcrumbId },
       },
       breadcrumbNode(breadcrumbId, [
-        { name: BREADCRUMB_LABELS[lang].home, url: absolute(landingPath(lang)) },
+        { name: BREADCRUMB_LABELS[lang].home, url: publicUrl(landingPath(lang)) },
         { name: publicNav.agencies, url },
       ]),
+      faqNode(url, agencyFaqItems(lang)),
     ],
   };
 }

@@ -1,6 +1,6 @@
 import { siteUrl } from '@/lib/brand';
 import type { ContentLocation } from './location';
-import { blogIndexPath, contentPath } from './paths';
+import { blogIndexPath, contentPath, toolsIndexPath } from './paths';
 import type { ContentKind, ContentLanguage, Frontmatter } from './schema';
 
 /**
@@ -19,7 +19,7 @@ export interface ContentBody {
   code: string;
 }
 
-export { blogIndexPath, contentPath };
+export { blogIndexPath, contentPath, toolsIndexPath };
 
 /** Entorno de Vercel (`production`, `preview`, `development`); fuera de Vercel no hay. */
 export type DeployEnv = string | undefined;

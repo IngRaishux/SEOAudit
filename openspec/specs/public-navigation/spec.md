@@ -30,7 +30,7 @@ En las páginas públicas, un usuario autenticado SHALL ver los mismos enlaces d
 - **AND** ve sus accesos de la aplicación y no ve "Iniciar sesión"
 
 ### Requirement: Enlaces que solo aparecen si su destino existe
-Cada enlace del menú SHALL mostrarse solo cuando su destino existe en el idioma de la ruta. "Herramientas" MUST apuntar a la sección `#free-tools` de la landing del idioma, "Planes" a su sección `#plans` y "Para agencias" ("For agencies") a la página de agencias del idioma (`/agencias` o `/en/agencies`). "Blog" MUST aparecer solo si hay al menos un artículo publicado en ese idioma. El menú MUST NOT mostrar enlaces a páginas que no existen.
+Cada enlace del menú SHALL mostrarse solo cuando su destino existe en el idioma de la ruta. "Herramientas" ("Tools") MUST apuntar al índice de herramientas del idioma (`/herramientas` o `/en/tools`), "Planes" a la sección `#plans` de la landing del idioma y "Para agencias" ("For agencies") a la página de agencias del idioma (`/agencias` o `/en/agencies`). "Blog" MUST aparecer solo si hay al menos un artículo publicado en ese idioma. El menú MUST NOT mostrar enlaces a páginas que no existen.
 
 #### Scenario: Sin artículos publicados
 - **WHEN** no hay artículos publicados en español y un visitante abre `/`
@@ -42,7 +42,11 @@ Cada enlace del menú SHALL mostrarse solo cuando su destino existe en el idioma
 
 #### Scenario: Herramientas desde una página de contenido
 - **WHEN** un visitante abre `/auditoria-seo-gratis` y elige "Herramientas"
-- **THEN** llega a `/#free-tools`
+- **THEN** llega a `/herramientas`
+
+#### Scenario: Herramientas en inglés
+- **WHEN** un visitante abre `/en` y elige "Tools"
+- **THEN** llega a `/en/tools`
 
 #### Scenario: Planes desde una página de contenido
 - **WHEN** un visitante abre `/en/blog` y elige "Plans"
@@ -58,8 +62,8 @@ Cada enlace del menú SHALL mostrarse solo cuando su destino existe en el idioma
 - **THEN** el menú muestra "Herramientas", "Planes", "Para agencias" y "Blog", en ese orden
 
 #### Scenario: Página aún no creada
-- **WHEN** una sección planificada, como el índice de herramientas gratis, todavía no tiene página
-- **THEN** el menú no muestra un enlace a ella
+- **WHEN** no hay ninguna herramienta publicada en inglés
+- **THEN** el menú de las páginas en inglés no muestra "Tools"
 
 ### Requirement: Botón "Analizar gratis" del menú
 El botón "Analizar gratis" del menú SHALL llevar al campo de URL del hero de la landing del idioma y dejarlo con el foco. Si las herramientas gratuitas están desactivadas, el botón MUST llevar a `/register` con el texto "Empezar gratis".

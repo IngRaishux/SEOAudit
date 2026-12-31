@@ -11,6 +11,8 @@ export interface IFreeUsage {
   reports: number;
   /** Mensajes del formulario de contacto. */
   contacts: number;
+  /** llms.txt generados. Con visitor 'global', el total del día entre todos los visitantes. */
+  llmsTxt: number;
   /** Mongo borra el documento al pasar esta fecha (índice TTL). */
   expiresAt: Date;
 }
@@ -22,6 +24,7 @@ const freeUsageSchema = new mongoose.Schema<IFreeUsage>({
   suggestions: { type: Number, default: 0 },
   reports: { type: Number, default: 0 },
   contacts: { type: Number, default: 0 },
+  llmsTxt: { type: Number, default: 0 },
   expiresAt: { type: Date, required: true },
 });
 

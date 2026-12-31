@@ -1,18 +1,19 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { RiCheckLine, RiMagicLine, RiSearchLine, RiSparklingLine } from '@remixicon/react';
-import { getServerTranslations } from '@/lib/i18n/server';
-import type { Language } from '@/lib/i18n/ui';
+import { translations } from '@/lib/i18n/ui';
+import { useCurrentLanguage } from '@/lib/i18n/useI18n';
 
 interface AuthLayoutProps {
-  lang: Language;
-  title: string;
-  subtitle: string;
+  page: 'login' | 'register';
   children: ReactNode;
 }
 
 /** Pantalla dividida de inicio de sesión y registro: panel de marca desde lg y tarjeta con el formulario. */
-export function AuthLayout({ lang, title, subtitle, children }: AuthLayoutProps) {
-  const { hero, tools } = getServerTranslations(lang).home;
+export function AuthLayout({ page, children }: AuthLayoutProps) {
+  const { auth, home } = translations[useCurrentLanguage()];
+  const { hero, tools } = home;
   const highlights = [
     { icon: RiSearchLine, ...tools.items.crawler },
     { icon: RiMagicLine, ...tools.items.ai },
@@ -54,8 +55,8 @@ export function AuthLayout({ lang, title, subtitle, children }: AuthLayoutProps)
         <div className="card w-full max-w-md bg-base-100 border border-base-300 shadow-xl">
           <div className="card-body gap-6 p-6 sm:p-8">
             <header>
-              <h1 className="text-2xl font-bold text-base-content">{title}</h1>
-              <p className="mt-1 text-base-content/70">{subtitle}</p>
+              <h1 className="text-2xl font-bold text-base-content">{auth[`${page}Title`]}</h1>
+              <p className="mt-1 text-base-content/70">{auth[`${page}Subtitle`]}</p>
             </header>
             {children}
           </div>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { rememberPendingSite, takePendingSite } from './pendingSite';
+import { peekPendingSite, rememberPendingSite, takePendingSite } from './pendingSite';
 
 let store: Map<string, string>;
 
@@ -42,5 +42,20 @@ describe('pendingSite', () => {
     });
     expect(() => rememberPendingSite('https://ejemplo.com')).not.toThrow();
     expect(takePendingSite()).toBeNull();
+    expect(peekPendingSite()).toBeNull();
+  });
+
+  it('peek lee sin borrar y valida igual que take', () => {
+    rememberPendingSite('https://ejemplo.com/');
+    expect(peekPendingSite()).toBe('https://ejemplo.com');
+    expect(peekPendingSite()).toBe('https://ejemplo.com');
+    expect(takePendingSite()).toBe('https://ejemplo.com');
+    expect(peekPendingSite()).toBeNull();
+  });
+
+  it('peek descarta un valor que no es http(s) sin borrarlo', () => {
+    store.set('seobab:pending-site', 'javascript:alert(1)');
+    expect(peekPendingSite()).toBeNull();
+    expect(store.size).toBe(1);
   });
 });
