@@ -44,9 +44,9 @@ export function RobotsTxtGenerator({ lang }: { lang: Language }) {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div className="space-y-8">
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-3 text-lg font-semibold text-base-content">{t.bots}</legend>
           <div className="overflow-x-auto rounded-box border border-base-300">
             <table className="table table-sm">

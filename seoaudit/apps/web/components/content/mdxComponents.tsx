@@ -33,18 +33,19 @@ export function mdxComponents(lang: Language) {
       </div>
     ),
     th: (props: ComponentPropsWithoutRef<'th'>) => <th className="bg-base-200 text-base-content" {...props} />,
+    // Un bloque sin lenguaje llega sin `language-*` y su code toma el estilo de línea: el pre lo neutraliza
     pre: (props: ComponentPropsWithoutRef<'pre'>) => (
       <pre
-        className="not-prose my-6 max-w-full overflow-x-auto rounded-box bg-base-200 p-4 font-mono text-sm leading-relaxed text-base-content"
+        className="not-prose my-6 max-w-full overflow-x-auto rounded-box bg-base-200 p-4 font-mono text-sm leading-relaxed text-base-content [&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]"
         {...props}
       />
     ),
-    // El code de un bloque trae `language-*` y hereda los estilos del pre; el de línea lleva fondo propio
+    // El code de un bloque con `language-*` hereda los estilos del pre; el de línea lleva fondo propio
     code: ({ className, ...props }: ComponentPropsWithoutRef<'code'>) =>
       className?.startsWith('language-') ? (
         <code className={className} {...props} />
       ) : (
-        <code className="rounded bg-base-200 px-1.5 py-0.5 font-mono text-[0.9em] text-base-content" {...props} />
+        <code className="rounded bg-base-200 px-1.5 py-0.5 font-mono text-[0.9em] text-base-content break-words" {...props} />
       ),
     a: ({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) =>
       href.startsWith('/') || href.startsWith('#') ? (
