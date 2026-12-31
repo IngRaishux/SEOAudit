@@ -18,7 +18,7 @@ El sistema SHALL asociar cada perfil de negocio a una organización y al origen 
 - **THEN** el sistema responde con acceso denegado
 
 ### Requirement: Entidades tipadas
-El perfil SHALL contener una o más entidades, cada una con un tipo de schema.org de un catálogo soportado: `Organization`, `LocalBusiness` y la familia `LodgingBusiness` (`Hotel`, `Resort`, `BedAndBreakfast`, `Hostel`, `Motel`, `VacationRental`). Cada entidad tiene un `@id` estable.
+El perfil SHALL contener una o más entidades, cada una con un tipo de schema.org de un catálogo soportado: `Organization`, `LocalBusiness`, la familia `LodgingBusiness` (`Hotel`, `Resort`, `BedAndBreakfast`, `Hostel`, `Motel`, `VacationRental`) y los tipos de negocio de la spec `geo-business-types` (`Restaurant`, `CafeOrCoffeeShop`, `MedicalClinic`, `Dentist`, `Physician`, `Store`, `OnlineStore`). Cada entidad tiene un `@id` estable.
 
 #### Scenario: Hotel independiente
 - **WHEN** el usuario configura un sitio de un solo hotel
@@ -47,7 +47,7 @@ Antes de asignar una página a una entidad, el sistema SHALL quitar un primer se
 - **THEN** se asigna al Resort con idioma `es`
 
 ### Requirement: Identificador único sin idioma
-El `@id` de cada entidad interna SHALL derivarse del origen y del scope sin segmento de idioma, con un fragmento por tipo (`#organization` para organizaciones, `#hotel` para la familia de hospedaje, `#business` en otros casos), y ser el mismo en todas las versiones de idioma.
+El `@id` de cada entidad interna SHALL derivarse del origen y del scope sin segmento de idioma, con un fragmento según la familia del tipo (`#organization` para la familia `Organization`, `#hotel` para la familia de hospedaje, `#business` en otros casos), y ser el mismo en todas las versiones de idioma.
 
 #### Scenario: @id de un hotel de cadena
 - **WHEN** se crea el Resort con scope `/acapulco/` en `https://www.lasbrisashotels.com.mx`
